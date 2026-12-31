@@ -45,7 +45,7 @@ android {
         manifestPlaceholders["appLabel"] = if (testCopy) "Abyssal Teste" else if (testerBuild) "Abyssal Motion Tester" else "Abyssal Motion"
         minSdk = 33
         targetSdk = 37
-        versionCode = appVersion.getProperty("versionCode").toInt()
+        versionCode = providers.gradleProperty("amVersionCode").orNull?.toInt() ?: appVersion.getProperty("versionCode").toInt()
         versionName = appVersion.getProperty("versionName")
         buildConfigField("boolean", "COMPATIBLE", "false")
         buildConfigField("boolean", "TOOL_VERIFY_OFF", "false")

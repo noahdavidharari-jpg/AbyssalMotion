@@ -1027,6 +1027,32 @@ Icons
 
 The icon sets used in the user interface, and their licences, are listed in docs/ICON_SOURCES.md.
 
+Phosphor Icons 2.1.1 (https://github.com/phosphor-icons/core):
+
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The pictures of the Vignette Blur, Clarity, Color Looks and Impact effects are made from two CC0 photographs shipped with scikit-image: "Chelsea" by Stefan van der Walt and "Coffee" by Rachel Michetti.
+
 Preset placeholder pictures
 ---------------------------
 
@@ -4378,6 +4404,7 @@ ICON SOURCES
 
 Every icon in AbsentMotion is either taken from an open icon set whose licence allows redistribution, or drawn for this project. Nothing is copied or traced from another app. This file is the single list of where each icon comes from; the third-party notices file is generated from it.
 
+- Phosphor Icons (https://phosphoricons.com, https://github.com/phosphor-icons/core), MIT licence, version 2.1.1. Used by Abyssal Motion for every icon drawn with duoIcon(...) in the *Icons.kt files, in the duotone, regular and fill styles. For those icons the Lucide and Tabler rows below describe the original AbsentMotion drawing, which is no longer used.
 - Lucide (https://lucide.dev, https://github.com/lucide-icons/lucide), ISC licence, version 1.59.0 (SVG files at https://cdn.jsdelivr.net/npm/lucide-static@1.59.0/icons/<name>.svg, pages at https://lucide.dev/icons/<name>). Lucide's licence file marks a few icons as derived from Feather (https://github.com/feathericons/feather); those are also under the MIT licence below, so both notices apply to them. The Licence column says "ISC and MIT (Feather)" for those.
 - Tabler Icons (https://tabler.io/icons, https://github.com/tabler/tabler-icons), MIT licence, version 3.31.0 (SVG files at https://cdn.jsdelivr.net/npm/@tabler/icons@3.31.0/icons/outline/<name>.svg). Used the same way as the Lucide shapes.
 - Simple Icons (https://simpleicons.org, https://github.com/simple-icons/simple-icons), CC0-1.0: the Discord, TikTok and YouTube logos (used as published, to link to the project's own pages there) and the website download-list platform logos (android, googlechrome, apple, linux, ios).
@@ -4410,7 +4437,7 @@ LAUNCHER ICON
 -------------
 
 - adaptive icon mark (own drawing (tools/icon/make_icon.py)) - Apache-2.0 (own) - android/src/main/res/drawable/ic_launcher_foreground.xml
-- flat colour #FF5A36 (own) - Apache-2.0 (own) - android/src/main/res/drawable/ic_launcher_background.xml
+- sea gradient (own (Abyssal Motion)) - Apache-2.0 (own) - android/src/main/res/drawable/ic_launcher_background.xml
 - the mark on its background (own drawing) - Apache-2.0 (own) - tools/icon/mark.svg
 
 ICONS

@@ -1,0 +1,133 @@
+{
+ "id": "impact",
+ "name": "Impact",
+ "category": "move",
+ "since": "6.2.0",
+ "description": "A hit for the beat of the music: the picture punches in, shakes, splits its colors and flashes, then settles. On its own it plays at the start of the layer, so cut the clip on the beat. Pick Keyframes to drive it yourself with Hit.",
+ "aliases": [
+  "Hit",
+  "Punch",
+  "Beat Drop",
+  "Velocity Hit"
+ ],
+ "params": [
+  {
+   "id": "mode",
+   "label": "Plays",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "At the Start",
+    "Repeating",
+    "Keyframes"
+   ]
+  },
+  {
+   "id": "hit",
+   "label": "Hit",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "when": {
+    "mode": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "delay",
+   "label": "Delay",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 60,
+   "step": 0.01,
+   "unit": "s",
+   "when": {
+    "mode": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "duration",
+   "label": "Duration",
+   "type": "float",
+   "default": 0.45,
+   "min": 0.05,
+   "max": 5,
+   "step": 0.01,
+   "unit": "s",
+   "when": {
+    "mode": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "every",
+   "label": "Repeat Every",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 10,
+   "step": 0.01,
+   "unit": "s",
+   "when": {
+    "mode": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 0.25,
+   "min": -0.8,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "smear",
+   "label": "Zoom Blur",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "shake",
+   "label": "Shake",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "split",
+   "label": "Color Split",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "flash",
+   "label": "Flash",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float mode;\nuniform float hit;\nuniform float delay;\nuniform float duration;\nuniform float every;\nuniform float zoom;\nuniform float smear;\nuniform float shake;\nuniform float split;\nuniform float flash;\nfloat hash(float2 p) { return fract(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }\nhalf4 main(float2 coord) {\n    float t = time - delay;\n    if (mode > 0.5 && mode < 1.5 && t >= 0.0) t = mod(t, max(every, 0.05));\n    float k = clamp(t / max(duration, 0.05), 0.0, 1.0);\n    float e = mode > 1.5 ? clamp(hit, 0.0, 1.0) : (t < 0.0 ? 0.0 : (1.0 - k) * (1.0 - k) * (1.0 - k));\n    if (e <= 0.0005) return image.eval(coord);\n    float2 mid = size * 0.5;\n    float base = min(size.x, size.y);\n    float step_ = floor((time + 0.0005) * 30.0);\n    float2 jolt = float2(hash(float2(step_, 1.0)) - 0.5, hash(float2(step_, 2.0)) - 0.5) * shake * e * 0.09 * base;\n    float turn = (hash(float2(step_, 3.0)) - 0.5) * shake * e * 0.07;\n    float grow = max(1.0 + zoom * e + abs(shake) * e * 0.10, 0.05);\n    float2 d = coord - mid;\n    d = float2(cos(turn) * d.x - sin(turn) * d.y, sin(turn) * d.x + cos(turn) * d.y);\n    float2 p = mid + d / grow + jolt / grow;\n    float2 way = p - mid;\n    float far = smear * e * 0.22;\n    float apart = split * e * 0.035;\n    float grain = fract(52.9829189 * fract(dot(coord, float2(0.06711056, 0.00583715))));\n    half4 sum = half4(0.0);\n    for (int i = 0; i < 16; i++) {\n        float s = (float(i) + grain) / 16.0 - 0.5;\n        float2 q = p - way * far * s;\n        half4 m = image.eval(q);\n        half4 r = image.eval(q - way * apart);\n        half4 b = image.eval(q + way * apart);\n        sum += half4(r.r, m.g, b.b, max(m.a, max(r.a, b.a)));\n    }\n    sum /= 16.0;\n    float glow = clamp(flash * e, 0.0, 1.0);\n    sum.rgb += (sum.a - sum.rgb) * half(glow);\n    return sum;\n}\n"
+}

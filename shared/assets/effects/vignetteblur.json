@@ -1,0 +1,139 @@
+{
+ "id": "vignetteblur",
+ "name": "Vignette Blur",
+ "category": "blur",
+ "since": "6.2.0",
+ "description": "Keeps a circle or a band sharp and blurs everything outside it, like a vignette made of blur. Pick the kind of blur, where the sharp part sits, how big it is and how softly it fades. Show Mask paints the blurred part red while you place it.",
+ "aliases": [
+  "Tilt Shift",
+  "Blur Vignette",
+  "Radial Mask Blur"
+ ],
+ "params": [
+  {
+   "id": "kind",
+   "label": "Blur Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Gaussian",
+    "Spin",
+    "Zoom",
+    "Directional",
+    "Lens"
+   ]
+  },
+  {
+   "id": "blur",
+   "label": "Strength",
+   "type": "float",
+   "default": 45,
+   "min": 0,
+   "max": 300,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "when": {
+    "kind": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Circle",
+    "Band"
+   ]
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": -1,
+   "max": 2,
+   "step": 0.001
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "type": "float",
+   "default": 0.45,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "oval",
+   "label": "Oval",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "when": {
+    "shape": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "turn",
+   "label": "Shape Rotation",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1
+  },
+  {
+   "id": "darken",
+   "label": "Darken",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "showMask",
+   "label": "Show Mask",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nuniform float kind;\nuniform float blur;\nuniform float angle;\nuniform float shape;\nuniform float2 center;\nuniform float radius;\nuniform float feather;\nuniform float oval;\nuniform float turn;\nuniform float darken;\nuniform float invert;\nuniform float showMask;\nhalf4 flat4(float3 c, half a) { return half4(half3(clamp(c, 0.0, 1.0)) * a, a); }\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return half4(0.0);\n    float2 c = center * size;\n    float2 d = coord - c;\n    float rot = radians(turn);\n    float2 q = float2(cos(rot) * d.x + sin(rot) * d.y, cos(rot) * d.y - sin(rot) * d.x) / (0.5 * min(size.x, size.y));\n    float o = shape > 0.5 ? 0.0 : clamp(oval, -1.0, 1.0);\n    q *= float2(exp2(-o), exp2(o));\n    float reach = shape > 0.5 ? abs(q.y) : length(q);\n    float m = feather > 0.001 ? smoothstep(radius, radius + feather, reach) : step(radius, reach);\n    if (invert > 0.5) m = 1.0 - m;\n    float3 base = float3(src.rgb / src.a);\n    float r = max(blur, 0.0) * m;\n    float3 outc = base;\n    if (r > 0.4) {\n        float grain = fract(52.9829189 * fract(dot(coord, float2(0.06711056, 0.00583715))));\n        float4 sum = float4(0.0);\n        float total = 0.0;\n        if (kind < 0.5 || kind > 3.5) {\n            float spin = grain * 6.2831853;\n            for (int i = 0; i < 48; i++) {\n                float k = (float(i) + 0.5) / 48.0;\n                float a = float(i) * 2.3999632 + spin;\n                float far = sqrt(k);\n                float4 s = float4(image.eval(coord + far * r * float2(cos(a), sin(a))));\n                float w = kind < 0.5 ? exp(-3.0 * k) : 1.0 + 7.0 * pow(max(dot(s.rgb, float3(0.299, 0.587, 0.114)), 0.0), 5.0);\n                sum += s * w;\n                total += w;\n            }\n        } else {\n            float2 way = kind < 1.5 ? float2(-d.y, d.x) : kind < 2.5 ? d : float2(cos(radians(angle)), sin(radians(angle)));\n            float far = kind < 2.5 ? clamp(r / 150.0, 0.0, 1.5) * 0.35 : r;\n            for (int i = 0; i < 40; i++) {\n                float k = (float(i) + grain) / 40.0 - 0.5;\n                float2 p = coord + way * k * far;\n                if (kind < 1.5) {\n                    float a = k * far;\n                    p = c + float2(cos(a) * d.x - sin(a) * d.y, sin(a) * d.x + cos(a) * d.y);\n                }\n                sum += float4(image.eval(p));\n                total += 1.0;\n            }\n        }\n        if (sum.a > 0.0001) outc = mix(base, sum.rgb / sum.a, clamp(r, 0.0, 1.0));\n        if (kind < 0.5) {\n            half4 soft = blurred.eval(coord);\n            if (soft.a > 0.001) outc = mix(outc, float3(soft.rgb / soft.a), smoothstep(0.65, 1.0, m));\n        }\n    }\n    outc *= 1.0 - clamp(darken, 0.0, 1.0) * m;\n    if (showMask > 0.5) outc = mix(outc, float3(1.0, 0.15, 0.2), 0.55 * m);\n    return flat4(outc, src.a);\n}\n"
+}

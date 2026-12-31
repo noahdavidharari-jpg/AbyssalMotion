@@ -21,6 +21,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.2.0] - Abyssal Motion
+
+- First version of Abyssal Motion, based on AbsentMotion 6.1.1.
+- New effects: Vignette Blur, Clarity, Color Looks, Smooth Skin, Film Look and Impact.
+- New duotone icons (Phosphor Icons, MIT) and sea colours.
+
 ## [6.1.1]
 
 ### Added

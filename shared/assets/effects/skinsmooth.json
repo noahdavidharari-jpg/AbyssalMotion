@@ -1,0 +1,81 @@
+{
+ "id": "skinsmooth",
+ "name": "Smooth Skin",
+ "category": "blur",
+ "since": "6.2.0",
+ "description": "Evens out skin while eyes, hair and edges stay sharp. Keep Texture brings back some pores so it does not look plastic. Turn Only Skin off to smooth the whole picture.",
+ "aliases": [
+  "Beauty",
+  "Skin Retouch",
+  "Soften Skin"
+ ],
+ "params": [
+  {
+   "id": "amount",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "reach",
+   "label": "Area",
+   "type": "float",
+   "default": 9,
+   "min": 1,
+   "max": 40,
+   "step": 0.1
+  },
+  {
+   "id": "edges",
+   "label": "Protect Edges",
+   "type": "float",
+   "default": 0.55,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "texture",
+   "label": "Keep Texture",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "blush",
+   "label": "Warmth",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "onlySkin",
+   "label": "Only Skin",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "showMask",
+   "label": "Show Mask",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float amount;\nuniform float reach;\nuniform float edges;\nuniform float texture;\nuniform float glow;\nuniform float blush;\nuniform float onlySkin;\nuniform float showMask;\nfloat skin(float3 c) {\n    float y = dot(c, float3(0.299, 0.587, 0.114));\n    float cb = (c.b - y) * 0.564;\n    float cr = (c.r - y) * 0.713;\n    float2 e = float2(cb + 0.075, cr - 0.085) / float2(0.085, 0.078);\n    float2 t = float2(0.8 * e.x + 0.6 * e.y, 0.8 * e.y - 0.6 * e.x);\n    return (1.0 - smoothstep(0.55, 1.35, length(t))) * smoothstep(0.1, 0.24, y);\n}\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return half4(0.0);\n    float3 c = float3(src.rgb / src.a);\n    float keep = mix(6.0, 200.0, clamp(edges, 0.0, 1.0) * clamp(edges, 0.0, 1.0));\n    float3 sum = c;\n    float total = 1.0;\n    float mask = skin(c);\n    float near = 1.0;\n    for (int i = 0; i < 40; i++) {\n        float k = (float(i) + 0.5) / 40.0;\n        float a = float(i) * 2.3999632;\n        half4 s = image.eval(coord + sqrt(k) * reach * float2(cos(a), sin(a)));\n        if (s.a > 0.001) {\n            float3 v = float3(s.rgb / s.a);\n            float3 gap = v - c;\n            float w = exp(-dot(gap, gap) * keep - 1.2 * k);\n            sum += v * w;\n            total += w;\n            mask += skin(v) * (1.0 - k);\n            near += 1.0 - k;\n        }\n    }\n    mask = onlySkin > 0.5 ? smoothstep(0.25, 0.75, mask / near) : 1.0;\n    float3 smooth_ = sum / total;\n    float3 o = smooth_ + (c - smooth_) * clamp(texture, 0.0, 1.0) * 0.6;\n    o = 1.0 - (1.0 - o) * (1.0 - 0.28 * clamp(glow, 0.0, 1.0) * o);\n    o += float3(0.05, 0.005, -0.03) * blush;\n    o = mix(c, o, clamp(amount, 0.0, 1.0) * mask);\n    if (showMask > 0.5) o = mix(o, float3(0.2, 0.9, 0.8), 0.6 * mask);\n    return half4(half3(clamp(o, 0.0, 1.0)) * src.a, src.a);\n}\n"
+}

@@ -1598,6 +1598,33 @@
     }
    }
   },
+  "clarity": {
+   "aliases": [
+    "Textura",
+    "Tirar Névoa",
+    "Qualidade HD",
+    "Nitidez"
+   ],
+   "description": "Deixa nítida uma imagem apagada: Clareza realça a textura, Detalhe fino afia as linhas pequenas e Tirar névoa limpa imagem esbranquiçada. Abaixo de zero, a Clareza deixa um visual macio, de sonho.",
+   "name": "Clareza",
+   "params": {
+    "amount": {
+     "label": "Clareza"
+    },
+    "blur": {
+     "label": "Área"
+    },
+    "detail": {
+     "label": "Detalhe fino"
+    },
+    "dehaze": {
+     "label": "Tirar névoa"
+    },
+    "saturation": {
+     "label": "Saturação"
+    }
+   }
+  },
   "clouds": {
    "description": "Cobre as partes opacas da camada com um padrão suave de nuvens, útil também como fonte de ruído.",
    "name": "Nuvens",
@@ -1818,6 +1845,54 @@
       "Luz e sombra",
       "Manter brilho"
      ]
+    }
+   }
+  },
+  "colorlooks": {
+   "aliases": [
+    "Filtros",
+    "LUT",
+    "CC",
+    "Correção de Cor",
+    "Coloração"
+   ],
+   "description": "Cores prontas em um toque. Escolha o filtro, ajuste a força e depois acerte a luz e a cor sem precisar empilhar outros efeitos.",
+   "name": "Filtros de Cor",
+   "params": {
+    "look": {
+     "label": "Filtro",
+     "options": [
+      "Azul e Laranja",
+      "Hora Dourada",
+      "Noite Fria",
+      "Filme Desbotado",
+      "P&B Forte",
+      "Pastel Suave",
+      "Vintage",
+      "Vivo",
+      "Verde Sombrio",
+      "Sonho Rosa",
+      "Prata",
+      "Quente Limpo"
+     ]
+    },
+    "strength": {
+     "label": "Força"
+    },
+    "light": {
+     "label": "Brilho"
+    },
+    "contrast": {
+     "label": "Contraste"
+    },
+    "warmth": {
+     "label": "Temperatura"
+    },
+    "colorfulness": {
+     "label": "Saturação"
+    },
+    "fade": {
+     "label": "Desbotar"
     }
    }
   },
@@ -3540,6 +3615,49 @@
     },
     "speed": {
      "label": "Velocidade"
+    }
+   }
+  },
+  "filmlook": {
+   "aliases": [
+    "Halation",
+    "Super 8",
+    "35mm",
+    "Analógico",
+    "Filme Antigo"
+   ],
+   "description": "Deixa vídeo de celular com cara de filme: brilho vermelho em volta das luzes, grão, preto desbotado, luz quente, cantos escuros, balanço leve e poeira. Coloque em zero o que não quiser.",
+   "name": "Look de Filme",
+   "params": {
+    "halation": {
+     "label": "Brilho das luzes"
+    },
+    "blur": {
+     "label": "Tamanho do brilho"
+    },
+    "grain": {
+     "label": "Grão"
+    },
+    "fade": {
+     "label": "Preto desbotado"
+    },
+    "warmth": {
+     "label": "Calor"
+    },
+    "corners": {
+     "label": "Cantos escuros"
+    },
+    "weave": {
+     "label": "Balanço do filme"
+    },
+    "dust": {
+     "label": "Poeira e riscos"
+    },
+    "flicker": {
+     "label": "Tremulação"
+    },
+    "rate": {
+     "label": "Quadros por segundo"
     }
    }
   },
@@ -5455,6 +5573,53 @@
    "params": {
     "hue": {
      "label": "Deslocamento de matiz"
+    }
+   }
+  },
+  "impact": {
+   "aliases": [
+    "Batida",
+    "Soco",
+    "Drop",
+    "Pancada"
+   ],
+   "description": "Uma pancada na batida da música: a imagem dá zoom, treme, separa as cores, pisca e volta ao normal. Ele toca sozinho no começo da camada, então é só cortar o clipe na batida. Em Keyframes, você controla pelo ajuste Pancada.",
+   "name": "Impacto",
+   "params": {
+    "mode": {
+     "label": "Toca",
+     "options": [
+      "No começo",
+      "Repetindo",
+      "Keyframes"
+     ]
+    },
+    "hit": {
+     "label": "Pancada"
+    },
+    "delay": {
+     "label": "Atraso"
+    },
+    "duration": {
+     "label": "Duração"
+    },
+    "every": {
+     "label": "Repetir a cada"
+    },
+    "zoom": {
+     "label": "Zoom"
+    },
+    "smear": {
+     "label": "Blur de zoom"
+    },
+    "shake": {
+     "label": "Tremor"
+    },
+    "split": {
+     "label": "Separar cores"
+    },
+    "flash": {
+     "label": "Flash"
     }
    }
   },
@@ -9240,6 +9405,41 @@
     }
    }
   },
+  "skinsmooth": {
+   "aliases": [
+    "Beleza",
+    "Retoque de Pele",
+    "Pele Lisa"
+   ],
+   "description": "Uniformiza a pele e mantém olhos, cabelo e contornos nítidos. Manter textura devolve um pouco dos poros, pra não parecer plástico. Desligue Só a pele para suavizar a imagem toda.",
+   "name": "Suavizar Pele",
+   "params": {
+    "amount": {
+     "label": "Suavização"
+    },
+    "reach": {
+     "label": "Área"
+    },
+    "edges": {
+     "label": "Proteger contornos"
+    },
+    "texture": {
+     "label": "Manter textura"
+    },
+    "glow": {
+     "label": "Luminosidade"
+    },
+    "blush": {
+     "label": "Calor"
+    },
+    "onlySkin": {
+     "label": "Só a pele"
+    },
+    "showMask": {
+     "label": "Mostrar máscara"
+    }
+   }
+  },
   "smear": {
    "description": "Arrasta a camada em uma direção por um comprimento fixo, como se ela se movesse rápido.",
    "name": "Rastro",
@@ -11901,6 +12101,64 @@
     },
     "tint": {
      "label": "Matiz"
+    }
+   }
+  },
+  "vignetteblur": {
+   "aliases": [
+    "Tilt Shift",
+    "Vinheta de Desfoque",
+    "Máscara de Blur"
+   ],
+   "description": "Mantém um círculo ou uma faixa nítida e desfoca tudo em volta, como uma vinheta feita de blur. Escolha o tipo de blur, onde fica a parte nítida, o tamanho e a suavidade. Mostrar máscara pinta de vermelho a parte desfocada enquanto você posiciona.",
+   "name": "Blur de Vinheta",
+   "params": {
+    "kind": {
+     "label": "Tipo de blur",
+     "options": [
+      "Gaussiano",
+      "Giro",
+      "Zoom",
+      "Direcional",
+      "Lente"
+     ]
+    },
+    "blur": {
+     "label": "Força"
+    },
+    "angle": {
+     "label": "Ângulo"
+    },
+    "shape": {
+     "label": "Forma",
+     "options": [
+      "Círculo",
+      "Faixa"
+     ]
+    },
+    "center": {
+     "label": "Centro"
+    },
+    "radius": {
+     "label": "Tamanho"
+    },
+    "feather": {
+     "label": "Suavidade"
+    },
+    "oval": {
+     "label": "Oval"
+    },
+    "turn": {
+     "label": "Girar a forma"
+    },
+    "darken": {
+     "label": "Escurecer"
+    },
+    "invert": {
+     "label": "Inverter"
+    },
+    "showMask": {
+     "label": "Mostrar máscara"
     }
    }
   },

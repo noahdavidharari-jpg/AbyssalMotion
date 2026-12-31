@@ -1,0 +1,108 @@
+{
+ "id": "filmlook",
+ "name": "Film Look",
+ "category": "color",
+ "since": "6.2.0",
+ "description": "Turns a phone video into film: a red halo around bright lights, grain, faded blacks, warm light, dark corners, a gentle shake and dust. Set any of them to zero to leave it out.",
+ "aliases": [
+  "Halation",
+  "Super 8",
+  "35mm",
+  "Analog",
+  "Old Film"
+ ],
+ "params": [
+  {
+   "id": "halation",
+   "label": "Light Halo",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Halo Size",
+   "type": "float",
+   "default": 45,
+   "min": 3,
+   "max": 200,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "grain",
+   "label": "Grain",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "fade",
+   "label": "Faded Blacks",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "warmth",
+   "label": "Warmth",
+   "type": "float",
+   "default": 0.35,
+   "min": -1,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "corners",
+   "label": "Dark Corners",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "weave",
+   "label": "Film Shake",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "dust",
+   "label": "Dust and Scratches",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "flicker",
+   "label": "Flicker",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "rate",
+   "label": "Film Frame Rate",
+   "type": "float",
+   "default": 24,
+   "min": 1,
+   "max": 60,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nuniform float halation;\nuniform float blur;\nuniform float grain;\nuniform float fade;\nuniform float warmth;\nuniform float corners;\nuniform float weave;\nuniform float dust;\nuniform float flicker;\nuniform float rate;\nfloat hash(float3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nhalf4 main(float2 coord) {\n    float unit = min(size.x, size.y) / 1080.0;\n    float frame = mod(floor((time + 0.0005) * max(rate, 1.0)), 4096.0);\n    float2 sway = float2(sin(frame * 0.9) + hash(float3(frame, 1.0, 2.0)) - 0.5, cos(frame * 0.63) + 1.6 * hash(float3(frame, 5.0, 3.0)) - 0.8) * weave * 2.2 * unit;\n    float grow = 1.0 + weave * 0.006;\n    float2 mid = size * 0.5;\n    float2 at = mid + (coord + sway - mid) / grow;\n    half4 src = image.eval(at);\n    if (src.a <= 0.0) return half4(0.0);\n    float3 c = float3(src.rgb / src.a);\n    half4 b4 = blurred.eval(at);\n    float3 b = b4.a > 0.001 ? float3(b4.rgb / b4.a) : c;\n    float hot = smoothstep(0.42, 0.95, luma(b));\n    float edge = clamp(luma(b) - 0.55 * luma(c), 0.0, 1.0);\n    float3 halo = float3(1.0, 0.27, 0.10) * hot * (0.25 + edge) * halation;\n    c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - clamp(halo, 0.0, 0.95));\n    float g = luma(c);\n    c = mix(c, c * c * (3.0 - 2.0 * c), 0.35 * fade);\n    c += float3(0.085, 0.022, -0.085) * warmth * (0.25 + 0.75 * g);\n    c = float3(0.065, 0.062, 0.078) * fade + c * (1.0 - 0.11 * fade);\n    float2 v = (coord - mid) / (0.5 * size);\n    c *= 1.0 - corners * 0.75 * smoothstep(0.35, 1.9, dot(v, v));\n    float2 p = coord / max(1.6 * unit, 1.0) - 0.5;\n    float2 i = floor(p);\n    float2 f = fract(p);\n    f = f * f * (3.0 - 2.0 * f);\n    float n = mix(mix(hash(float3(i, frame)), hash(float3(i + float2(1.0, 0.0), frame)), f.x), mix(hash(float3(i + float2(0.0, 1.0), frame)), hash(float3(i + 1.0, frame)), f.x), f.y);\n    c += (n - 0.5) * grain * 0.34 * (1.0 - 0.6 * abs(2.0 * g - 1.0));\n    if (dust > 0.0) {\n        for (int j = 0; j < 5; j++) {\n            float s = float(j) * 17.0 + 3.0;\n            if (hash(float3(frame, s, 7.0)) < dust * 0.45) {\n                float2 o = float2(hash(float3(frame, s, 11.0)), hash(float3(s, frame, 13.0))) * size;\n                float2 e = (coord - o) / unit;\n                float bend = hash(float3(s, 2.0, frame)) * 6.2831853;\n                e = float2(cos(bend) * e.x + sin(bend) * e.y, cos(bend) * e.y - sin(bend) * e.x);\n                float len = 3.0 + 12.0 * hash(float3(s, frame, 19.0));\n                float spot = 1.0 - smoothstep(1.4, 3.2, length(float2(e.x / len * 3.0, e.y + 0.05 * e.x * e.x / len)));\n                c = mix(c, hash(float3(s, 9.0, frame)) > 0.4 ? float3(0.93) : float3(0.05), spot * 0.7);\n            }\n        }\n        float beat = floor(frame / 5.0);\n        if (hash(float3(beat, 41.0, 5.0)) < dust * 0.5) {\n            float x = hash(float3(beat, 43.0, 1.0)) * size.x + 3.0 * unit * sin(coord.y / (90.0 * unit) + frame);\n            c += 0.22 * (1.0 - smoothstep(0.5, 1.7, abs(coord.x - x) / unit)) * hash(float3(floor(coord.y / (60.0 * unit)), beat, 3.0));\n        }\n    }\n    c *= 1.0 + (hash(float3(frame, 77.0, 1.0)) - 0.5) * flicker * 0.22;\n    return half4(half3(clamp(c, 0.0, 1.0)) * src.a, src.a);\n}\n"
+}

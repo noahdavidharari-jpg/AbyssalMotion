@@ -62,23 +62,45 @@ jobs:
         with:
           path: third_party/skia
           key: ${{ steps.skia.outputs.cache-primary-key }}
-      - name: Make a throwaway key for the test build
+      - name: Prepare the signing key
+        id: key
+        env:
+          ABYSSAL_KEY: ${{ secrets.ABYSSAL_KEY }}
         run: |
-          pass=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')
-          echo "::add-mask::$pass"
-          keytool -genkeypair -keystore /tmp/test.p12 -storetype PKCS12 -storepass "$pass" -keypass "$pass" -alias test -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Abyssal Motion Test"
-          printf 'storeFile=/tmp/test.p12\nstorePassword=%s\nkeyAlias=test\nkeyPassword=%s\n' "$pass" "$pass" > signing.properties
-      - name: Build the test APK
-        run: ./gradlew -PamTest=true :app:assembleFossRelease --no-daemon --stacktrace
+          if [ -n "$ABYSSAL_KEY" ]; then
+            code=$(printf '%s' "$ABYSSAL_KEY" | tr -d ' \r\n\t')
+            pass=${code%%:*}
+            echo "::add-mask::$pass"
+            printf '%s' "${code#*:}" | base64 -d > /tmp/abyssal.p12
+            alias=abyssal
+            echo "flags=-PamVersionCode=$((100000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+            echo "file=AbyssalMotion.apk" >> "$GITHUB_OUTPUT"
+            echo "The final key is used."
+          else
+            pass=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')
+            echo "::add-mask::$pass"
+            alias=test
+            keytool -genkeypair -keystore /tmp/abyssal.p12 -storetype PKCS12 -storepass "$pass" -keypass "$pass" -alias test -keyalg EC -groupname secp256r1 -validity 3650 -dname "CN=Abyssal Motion Test"
+            echo "flags=-PamTest=true" >> "$GITHUB_OUTPUT"
+            echo "file=AbyssalMotion-Teste.apk" >> "$GITHUB_OUTPUT"
+            echo "No ABYSSAL_KEY secret: making the test app with a throwaway key."
+          fi
+          keytool -list -keystore /tmp/abyssal.p12 -storepass "$pass" -alias "$alias" > /dev/null
+          printf 'storeFile=/tmp/abyssal.p12\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$pass" "$alias" "$pass" > signing.properties
+      - name: Build the APK
+        run: ./gradlew ${{ steps.key.outputs.flags }} :app:assembleFossRelease --no-daemon --stacktrace
+      - name: Remove the key
+        if: always()
+        run: rm -f signing.properties /tmp/abyssal.p12
       - name: Check and name the APK
         run: |
           mkdir out
-          cp android/build/outputs/apk/foss/release/*.apk out/AbyssalMotion-Teste.apk
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose out/AbyssalMotion-Teste.apk | head -5
-          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging out/AbyssalMotion-Teste.apk | grep -E "^package|^application-label:|native-code|sdkVersion|^minSdk"
+          cp android/build/outputs/apk/foss/release/*.apk "out/${{ steps.key.outputs.file }}"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs out/*.apk | head -4
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging out/*.apk | grep -E "^package|^application-label:|native-code|^minSdk"
           ls -lh out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: AbyssalMotion-Teste
+          name: AbyssalMotion
           path: out/*.apk
           compression-level: 0

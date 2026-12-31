@@ -4,6 +4,9 @@ Every icon in AbsentMotion is either taken from an open icon set whose licence a
 project. Nothing is copied or traced from another app. This file is the single list of where each icon comes from; the
 third-party notices file is generated from it.
 
+- **Phosphor Icons** (https://phosphoricons.com, https://github.com/phosphor-icons/core), MIT licence, version **2.1.1**. Used by
+  Abyssal Motion for every icon drawn with `duoIcon(...)` in the `*Icons.kt` files, in the duotone, regular and fill styles. For
+  those icons the Lucide and Tabler rows below describe the original AbsentMotion drawing, which is no longer used.
 - **Lucide** (https://lucide.dev, https://github.com/lucide-icons/lucide), ISC licence, version **1.59.0** (SVG files at
   `https://cdn.jsdelivr.net/npm/lucide-static@1.59.0/icons/<name>.svg`, pages at `https://lucide.dev/icons/<name>`).
   Lucide's licence file marks a few icons as derived from Feather (https://github.com/feathericons/feather); those are also
@@ -53,7 +56,7 @@ listing and the README; the macOS and Linux icons keep their own padded frame.
 | File | What | Source | Licence |
 | --- | --- | --- | --- |
 | `android/src/main/res/drawable/ic_launcher_foreground.xml` | adaptive icon mark | own drawing (`tools/icon/make_icon.py`) | Apache-2.0 (own) |
-| `android/src/main/res/drawable/ic_launcher_background.xml` | flat colour #FF5A36 | own | Apache-2.0 (own) |
+| `android/src/main/res/drawable/ic_launcher_background.xml` | sea gradient | own (Abyssal Motion) | Apache-2.0 (own) |
 | `tools/icon/mark.svg` | the mark on its background | own drawing | Apache-2.0 (own) |
 
 ## Icons
