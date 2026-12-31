@@ -21,6 +21,18 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.4.0] - Abyssal Motion
+
+### Added
+- Objects: 3D Shapes, 34 ready-made shapes, and 3D Stage, a floor with a light that casts shadows and a camera.
+- Turn into 3D: a picture, text, drawing or group becomes a 3D object by extrusion, inflation or relief, with an optional depth map.
+- 3D model materials: ready materials, metal, roughness, transparency, glow, relief strength, and texture repeat and offset, all with keyframes. Normal, depth (also as real displacement), roughness, glow and shadow maps.
+- Reflection, Transparency and Edge Light in 16 3D effects.
+
+### Fixed
+- Shadows of a point light fall on a large floor or room when the light is within the size of the model, and shadows on large models are sharper.
+- A new 3D model intersects the other layers.
+
 ## [6.3.0] - Abyssal Motion
 
 - 28 new effects: Ink Reveal, Burn Away, Shape Reveal, Strips Reveal, Tiles Reveal, TV Switch Off, CRT Screen, Reeded Glass, Oil Painting, Pencil Sketch, Comic Book, Thermal Vision, Star Glints, Heat Haze, Prism Lens, Slice Shift, Infinite Zoom, Pixel Stretch, Rim Light, Inner Shadow, Neon Sign, Metal, Glitter, Fire, Hologram, Triple Outline, Retro Grid and Frost.

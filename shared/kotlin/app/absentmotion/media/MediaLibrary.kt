@@ -251,7 +251,9 @@ private const val MODEL_MAP_LIMIT = 1024
 internal fun loadModel(resolver: ContentResolver, uri: String, limit: Int, budget: Int = ModelDetail.budget.value): Pair<Mesh, List<Bitmap?>>? = try {
     val source = modelSource(uri)
     val (bytes, open) = modelFiles(resolver, source)
-    val mesh = decimated(parseModel(source.substringAfterLast('/'), bytes, open, modelSkinned(uri), modelLooks(uri), modelReal(uri)), budget)
+    val mesh = dressed(decimated(parseModel(source.substringAfterLast('/'), bytes, open, modelSkinned(uri), modelLooks(uri), modelReal(uri)), budget), modelMaps(uri), budget, open) { map ->
+        decodeBytes(map, MODEL_MAP_LIMIT / 2)?.let(::pixelsOf)
+    }
     Log.i("AMMedia", "model $uri ${mesh.triangleCount} triangles ${mesh.textures.size} pictures")
     val painted = mesh.slots.toHashSet()
     val pictures = mesh.textures.mapIndexed { slot, bytes -> decodeBytes(bytes, if (slot in painted) limit else minOf(limit, MODEL_MAP_LIMIT)) }
@@ -288,6 +290,18 @@ internal fun copyModelPicture(resolver: ContentResolver, folder: java.io.File, u
         target.delete()
         null
     }
+}
+
+internal fun pixelsOf(bitmap: Bitmap): Pixels {
+    val argb = IntArray(bitmap.width * bitmap.height)
+    bitmap.getPixels(argb, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    val rgba = ByteArray(argb.size * 4)
+    for (i in argb.indices) {
+        val alpha = argb[i] ushr 24
+        for (c in 0..2) rgba[i * 4 + c] = (((argb[i] shr (16 - 8 * c)) and 0xff) * alpha / 255).toByte()
+        rgba[i * 4 + 3] = alpha.toByte()
+    }
+    return Pixels(bitmap.width, bitmap.height, rgba)
 }
 
 private fun decodeBytes(bytes: ByteArray, limit: Int): Bitmap? = try {

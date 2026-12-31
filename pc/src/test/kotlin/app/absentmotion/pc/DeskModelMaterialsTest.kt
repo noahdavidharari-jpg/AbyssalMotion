@@ -121,8 +121,8 @@ class DeskModelMaterialsTest {
         val plain = parseModel("balls.gltf", file.readBytes(), { null })
         assertEquals(0, plain.surfaces.size)
         val real = parseModel("balls.gltf", file.readBytes(), { null }, real = true)
-        assertEquals(16 * 14, real.surfaces.size)
-        assertEquals(listOf(1f, 0.25f), real.surfaces.slice(2 * 14 until 2 * 14 + 2))
+        assertEquals(16 * 16, real.surfaces.size)
+        assertEquals(listOf(1f, 0.25f), real.surfaces.slice(2 * 16 until 2 * 16 + 2))
         val engine = EngineThread(0xff000000.toInt(), Desk.context)
         try {
             engine.effects.first { it.definitions.isNotEmpty() }

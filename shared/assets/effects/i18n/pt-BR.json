@@ -1133,6 +1133,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -2474,6 +2489,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -2660,6 +2690,21 @@
     },
     "rounded": {
      "label": "Bordas arredondadas"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -2826,6 +2871,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -3556,6 +3616,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -4090,6 +4165,21 @@
       "Clássico",
       "Padrão"
      ]
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -5161,6 +5251,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -5512,6 +5617,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -5792,6 +5912,21 @@
       "Clássico",
       "Padrão"
      ]
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    },
    "presets": {
@@ -7436,6 +7571,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -8916,6 +9066,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -9340,6 +9505,21 @@
     },
     "rounded": {
      "label": "Bordas arredondadas"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    },
    "shortcuts": {
@@ -10808,6 +10988,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -11385,6 +11580,21 @@
       "Clássico",
       "Padrão"
      ]
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -11538,6 +11748,21 @@
     },
     "rounded": {
      "label": "Bordas arredondadas"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },
@@ -12849,6 +13074,21 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    },
+    "mirror": {
+     "label": "Reflexo"
+    },
+    "mirrorBlur": {
+     "label": "Desfoque do reflexo"
+    },
+    "clearness": {
+     "label": "Transparência"
+    },
+    "edgeLight": {
+     "label": "Luz na borda"
+    },
+    "edgeColor": {
+     "label": "Cor da luz na borda"
     }
    }
   },

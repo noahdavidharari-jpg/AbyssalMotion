@@ -283,7 +283,10 @@ private fun childArea(name: String, before: List<XmlNode>, after: List<XmlNode>)
     "gain" -> R.string.history_volume
     "speedMap" -> R.string.history_speed
     "content" -> R.string.history_text
-    "property" -> if (((before - after.toSet()) + (after - before.toSet())).all { it["name"]?.startsWith("bone.") == true }) R.string.model_pose else R.string.history_shape
+    "property" -> ((before - after.toSet()) + (after - before.toSet())).let { changed ->
+        if (changed.all { it["name"]?.startsWith("bone.") == true }) R.string.model_pose
+        else if (changed.all { it["name"]?.startsWith("mat.") == true }) R.string.model_textures else R.string.history_shape
+    }
     "material" -> R.string.model_textures
     AI_TAG -> R.string.history_ai
     else -> null

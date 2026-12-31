@@ -404,12 +404,12 @@ bool SetModelParts(Model* model, std::vector<int> parts, std::vector<int> ints, 
 }
 
 bool SetModelSurfaces(Model* model, const std::vector<float>& values) {
-    constexpr size_t kValues = 14;
+    constexpr size_t kValues = 16;
     if (values.size() % kValues || values.size() / kValues > 65536 || !std::all_of(values.begin(), values.end(), [](float v) { return std::isfinite(v); })) return false;
     model->surfaces.resize(values.size() / kValues);
     for (size_t i = 0; i < model->surfaces.size(); i++) {
         const float* v = &values[i * kValues];
-        model->surfaces[i] = {v[0], v[1], {v[2], v[3], v[4]}, v[5], v[6], (int)v[7], v[8], (int)v[9], (int)v[10], (int)v[11], (int)v[12], v[13] > 0.5f};
+        model->surfaces[i] = {v[0], v[1], {v[2], v[3], v[4]}, v[5], v[6], (int)v[7], v[8], (int)v[9], (int)v[10], (int)v[11], (int)v[12], v[13] > 0.5f, v[14] > 0.5f, v[15] > 0.5f};
     }
     return true;
 }
@@ -765,11 +765,21 @@ constexpr char kCoverShader[] = R"(
     uniform float painted;
     uniform float shaded;
     uniform float lift;
+    uniform float only;
+    uniform float tall;
+    uniform float2 texel;
     half4 main(float2 p) {
         half4 c = image.eval(p);
         half4 seen = painted > 0.5 ? c : half4(map.eval(p).rgb, 1);
+        if (only > 0.5) seen.b = 1;
         if (shaded >= 0) seen.r = mix(1, dim.eval(p).r, shaded);
-        if (lift != 1) seen.rg = saturate((seen.rg - 0.5) * lift + 0.5);
+        if (tall > 0.5) {
+            float3 weight = float3(0.3, 0.59, 0.11);
+            float across = dot(float3(map.eval(p - float2(texel.x, 0)).rgb - map.eval(p + float2(texel.x, 0)).rgb), weight);
+            float down = dot(float3(map.eval(p + float2(0, texel.y)).rgb - map.eval(p - float2(0, texel.y)).rgb), weight);
+            float3 slope = normalize(float3(float2(across, down) / (2 * texel) * 0.035 * lift, 1));
+            seen.rgb = half3(slope * 0.5 + 0.5);
+        } else if (lift != 1) seen.rg = saturate((seen.rg - 0.5) * lift + 0.5);
         if (see < 0.5) return half4(seen.rgb / max(seen.a, 0.001), 1);
         if (see < 1.5) return c.a >= cutoff ? half4(seen.rgb / max(seen.a, 0.001), 1) : half4(0);
         return painted > 0.5 ? c : c.a > 0.02 ? seen : half4(0);
@@ -1113,7 +1123,7 @@ struct Developed {
     std::vector<char> sheer;
 };
 
-Developed Develop(SkCanvas* canvas, const Model& model, const std::vector<Triangle>& triangles, const Studio& studio, float reach, const SkIRect& area, int fine, bool apart) {
+Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, const std::vector<Triangle>& triangles, const Studio& studio, float reach, const SkIRect& area, int fine, bool apart) {
     static const sk_sp<SkRuntimeEffect> cover = Shader(kCoverShader), sharing = Shader(kShareShader);
     const bool veiled = std::any_of(studio.veils.begin(), studio.veils.end(), [](const sk_sp<SkImage>& v) { return v != nullptr; });
     const sk_sp<SkRuntimeEffect>& lighting = Surface(veiled, studio.around != nullptr);
@@ -1126,14 +1136,14 @@ Developed Develop(SkCanvas* canvas, const Model& model, const std::vector<Triang
         return surface;
     };
     ModelSurface plainSurface;
-    if (model.surfaces.empty()) plainSurface.see = 2;
-    const auto look = [&](int part) -> const ModelSurface& { return part >= 0 && (size_t)part < model.surfaces.size() ? model.surfaces[(size_t)part] : plainSurface; };
+    if (surfaces.empty()) plainSurface.see = 2;
+    const auto look = [&](int part) -> const ModelSurface& { return part >= 0 && (size_t)part < surfaces.size() ? surfaces[(size_t)part] : plainSurface; };
     const auto tile = [](SkImage* image) {
         return image->makeShader(SkTileMode::kRepeat, SkTileMode::kRepeat, SkSamplingOptions(SkFilterMode::kLinear, SkMipmapMode::kLinear), SkMatrix::Scale(1.0f / image->width(), 1.0f / image->height()));
     };
     Developed out;
     std::vector<char>& sheer = out.sheer;
-    sheer.resize(model.surfaces.size());
+    sheer.resize(surfaces.size());
     for (size_t i = 0; i < sheer.size(); i++) sheer[i] = studio.tint((int)i) >> 24 < 255;
     const auto glass = [&](const Triangle& tri) { return tri.part >= 0 && (size_t)tri.part < sheer.size() && sheer[(size_t)tri.part]; };
     for (const Triangle& tri : triangles) {
@@ -1215,6 +1225,9 @@ Developed Develop(SkCanvas* canvas, const Model& model, const std::vector<Triang
                 b.uniform("painted") = kind == kBase ? 1.0f : 0.0f;
                 b.uniform("shaded") = kind == kSurface ? own.shade : -1.0f;
                 b.uniform("lift") = kind == kBump ? own.bump : 1.0f;
+                b.uniform("only") = kind == kSurface && map && own.roughOnly ? 1.0f : 0.0f;
+                b.uniform("tall") = kind == kBump && map && own.tall ? 1.0f : 0.0f;
+                b.uniform("texel") = map ? SkV2{std::max(1.0f / map->width(), 1.0f / 384), std::max(1.0f / map->height(), 1.0f / 384)} : SkV2{1, 1};
                 paint.setShader(b.makeShader());
             } else {
                 paint.setColor(SK_ColorWHITE);
@@ -1223,7 +1236,7 @@ Developed Develop(SkCanvas* canvas, const Model& model, const std::vector<Triang
         }
         return Snapshot(canvas, surface.get());
     };
-    const auto any = [&](auto test) { return std::any_of(model.surfaces.begin(), model.surfaces.end(), test); };
+    const auto any = [&](auto test) { return std::any_of(surfaces.begin(), surfaces.end(), test); };
     const bool bumped = any([&](const ModelSurface& s) { return s.bumpMap >= 0 && studio.map(s.bumpMap); });
     const bool glowing = any([](const ModelSurface& s) { return s.plain || s.glow[0] + s.glow[1] + s.glow[2] > 0; });
     const bool near = std::any_of(studio.lights.begin(), studio.lights.end(), [](const Light& l) { return l.type == 2; });
@@ -1383,6 +1396,47 @@ static SkM44 InWorld(const Layer& l, Placement p, double timeMs) {
     return Body(l, p, timeMs);
 }
 
+static std::map<int, uint32_t> Tints(const Layer& l, const Model& m, float t) {
+    std::map<int, uint32_t> tints;
+    if (m.parts.empty()) return tints;
+    for (const auto& [index, tint] : l.tints) if (index >= 0) tints[index] = tint;
+    if (std::none_of(l.props.begin(), l.props.end(), [](const Property& p) { return p.name.compare(0, 4, "mat.") == 0 && p.name.size() > 6 && p.name.compare(p.name.size() - 6, 6, ".clear") == 0; })) return tints;
+    const float every = l.value("mat.all.clear", 0, t, 0);
+    const int count = std::max((int)m.surfaces.size(), 1 + *std::max_element(m.parts.begin(), m.parts.end()));
+    for (int part = 0; part < count; part++) {
+        const float clear = std::clamp(l.value(("mat." + std::to_string(part) + ".clear").c_str(), 0, t, every), 0.0f, 1.0f);
+        if (clear <= 0) continue;
+        uint32_t& tint = tints.try_emplace(part, 0xffffffff).first->second;
+        tint = (tint & 0xffffff) | (uint32_t)std::lround((tint >> 24) * (1 - clear)) << 24;
+    }
+    return tints;
+}
+
+static std::vector<ModelSurface> Worn(const Layer& l, const Model& m, const std::map<int, uint32_t>& tints, float t) {
+    std::vector<ModelSurface> surfaces = m.surfaces;
+    if (surfaces.empty() || std::none_of(l.props.begin(), l.props.end(), [](const Property& p) { return p.name.compare(0, 4, "mat.") == 0; })) return surfaces;
+    for (size_t i = 0; i < surfaces.size(); i++) {
+        ModelSurface& s = surfaces[i];
+        const std::string at = "mat." + std::to_string(i) + ".";
+        const auto set = [&](const char* name, float own, float low, float high) { return std::clamp(l.value((at + name).c_str(), 0, t, l.value((std::string("mat.all.") + name).c_str(), 0, t, own)), low, high); };
+        s.metal = set("metal", s.metal, 0, 1);
+        s.rough = set("rough", s.rough, 0, 1);
+        s.bump = set("relief", s.bump, 0, 8);
+        s.shade = set("shade", s.shade, 0, 1);
+        const float own = std::max({s.glow[0], s.glow[1], s.glow[2]}), glow = set("glow", own, 0, 16);
+        if (glow != own) {
+            const auto tint = tints.find((int)i);
+            const uint32_t color = tint == tints.end() ? 0xffffffff : tint->second;
+            for (int c = 0; c < 3; c++) s.glow[c] = own > 0 ? s.glow[c] * glow / own : glow * std::pow(((color >> (16 - 8 * c)) & 0xff) / 255.0f, 2.2f);
+        }
+        s.tileX = set("tileX", 1, -100, 100);
+        s.tileY = set("tileY", 1, -100, 100);
+        s.moveX = set("moveX", 0, -1000, 1000);
+        s.moveY = set("moveY", 0, -1000, 1000);
+    }
+    return surfaces;
+}
+
 static void DrawOutline(SkCanvas* canvas, const Layer& l, const Model& m, const Placement& p, double timeMs, float alpha, const MediaPictures& pictures) {
     const Lamp& lamp = *l.sight.lamp;
     const bool coded = lamp.span != 0;
@@ -1421,10 +1475,11 @@ static void DrawOutline(SkCanvas* canvas, const Layer& l, const Model& m, const 
         }
         ring.swap(kept);
     };
+    const std::map<int, uint32_t> tints = Tints(l, m, l.localTime(timeMs));
     for (size_t k = 0; k + 2 < m.triangles.size(); k += 3) {
         const int part = m.parts.empty() ? -1 : m.parts[k / 3];
-        const auto tint = std::find_if(l.tints.rbegin(), l.tints.rend(), [&](const auto& t) { return part >= 0 && t.first == part; });
-        const float solid = tint == l.tints.rend() ? 1 : (tint->second >> 24) / 255.0f;
+        const auto tint = part >= 0 ? tints.find(part) : tints.end();
+        const float solid = tint == tints.end() ? 1 : (tint->second >> 24) / 255.0f;
         if (solid <= 0) continue;
         const bool sheer = part < 0 || (size_t)part >= m.surfaces.size() || m.surfaces[(size_t)part].see > 0;
         ring = {corners[(size_t)m.triangles[k]], corners[(size_t)m.triangles[k + 1]], corners[(size_t)m.triangles[k + 2]]};
@@ -1484,6 +1539,7 @@ constexpr char kVeilShader[] = R"(
         if (a.a <= 0) return half4(0);
         float2 b = second.eval(p).xy;
         float4 at = lamp * float4(float3(a.xy, b.x) / b.y * 2 - 1, 1);
+        if (at.w <= 0) return half4(0);
         at.xyz /= at.w;
         float sum = 0, start = 6.283185 * fract(52.9829189 * fract(dot(floor(p), float2(0.06711056, 0.00583715))));
         for (int i = 0; i < 32; i++) {
@@ -1553,15 +1609,34 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
         to->drawVertices(builder.detach(), SkBlendMode::kModulate, paint);
         prints[k] = Snapshot(canvas, surface.get());
     }
+    struct Ball { SkV3 middle; float radius; };
+    std::vector<Ball> balls;
+    Ball about{{0, 0, 0}, 0};
+    for (const Layer& other : *l.sight.layers) {
+        Ball ball;
+        if (other.id == l.id || other.clippingMask || !ThrowsShadow(l.sight, other, timeMs) || !ThrownBall(l.sight, other, timeMs, &ball.middle, &ball.radius)) continue;
+        about.middle = about.middle + ball.middle;
+        about.radius = std::max(about.radius, ball.radius);
+        balls.push_back(ball);
+    }
+    if (!balls.empty()) about.middle = about.middle * (1.0f / balls.size());
     for (int i = 0; i < lights.count; i++) {
         const Light& light = lights.lights[(size_t)i];
         Lamp lamp;
-        if (!light.shadow || !AimLamp(light, middle, reach + 8.0f * std::max(l.sight.width, l.sight.height), &lamp)) continue;
-        if (light.type == 2 && (light.position - middle).length() <= within) continue;
+        const bool point = light.type == 2, inside = point && (light.position - middle).length() <= within;
+        if (!light.shadow || (inside && balls.empty())) continue;
+        const bool narrow = !balls.empty() && (inside || within > 3 * about.radius);
+        const SkV3 towards = narrow ? about.middle : middle;
+        if (!AimLamp(light, towards, reach + (towards - middle).length() + 8.0f * std::max(l.sight.width, l.sight.height), &lamp)) continue;
         const SkM44 lens = LampMatrix(lamp, l.sight.width, l.sight.height);
         float left = INFINITY, top = INFINITY, right = -INFINITY, bottom = -INFINITY, near = INFINITY, far = 0;
+        bool around = false;
         for (const SkV3& place : places) {
             const SkV4 at = lens.map(place.x + middle.x, place.y + middle.y, place.z + middle.z, 1);
+            if (point && at.z < kNear) {
+                around = true;
+                continue;
+            }
             left = std::min(left, at.x / at.w);
             top = std::min(top, at.y / at.w);
             right = std::max(right, at.x / at.w);
@@ -1570,7 +1645,24 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
             far = std::max(far, at.z);
         }
         const float room = lift + light.softness + 1;
-        const SkRect seen = SkRect::MakeLTRB(left - room, top - room, right + room, bottom + room);
+        SkRect seen = SkRect::MakeLTRB(left - room, top - room, right + room, bottom + room);
+        if (narrow) {
+            const float widest = 3 * lamp.focal;
+            SkRect cast = SkRect::MakeEmpty();
+            if (around) seen = SkRect::MakeLTRB(-INFINITY, -INFINITY, INFINITY, INFINITY);
+            for (const Ball& ball : balls) {
+                const SkV4 at = lens.map(ball.middle.x, ball.middle.y, ball.middle.z, 1);
+                if (point && at.z < -ball.radius) continue;
+                near = std::min(near, at.z - ball.radius);
+                far = std::max(far, at.z);
+                const bool close = point && at.z < 1.2f * ball.radius;
+                const float size = close ? 0 : room + ball.radius * (point ? lamp.focal / (at.z - ball.radius) : 1 / at.w);
+                cast.join(close ? SkRect::MakeLTRB(-widest, -widest, widest, widest) : SkRect::MakeLTRB(at.x / at.w - size, at.y / at.w - size, at.x / at.w + size, at.y / at.w + size));
+            }
+            if (point && !cast.intersect(SkRect::MakeLTRB(-widest, -widest, widest, widest))) continue;
+            if (!seen.intersect(cast)) continue;
+            near = std::max(near, 0.02f * far);
+        }
         const float fit = side / std::max(seen.width(), seen.height());
         near = lamp.orthographic ? near - room : std::max(near - room, kNear);
         far += room;
@@ -1635,10 +1727,8 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     const Model& m = tree ? tree->mesh : source;
     const float* vertexAt = tree ? m.positions.data() : shape.positions(source);
     const float* normalAt = tree ? m.normals.data() : shape.normals(source);
-    std::map<int, uint32_t> tints;
-    if (!l.tints.empty() && !m.parts.empty()) {
-        for (const auto& [index, tint] : l.tints) if (index >= 0) tints[index] = tint;
-    }
+    const std::map<int, uint32_t> tints = Tints(l, m, t);
+    const std::vector<ModelSurface> worn = Worn(l, source, tints, t);
     const int count = (int)(m.positions.size() / 3);
     std::vector<SkV4> clip(count);
     for (int v = 0; v < count; v++) clip[v] = full.map(vertexAt[v * 3], vertexAt[v * 3 + 1], vertexAt[v * 3 + 2], 1);
@@ -1871,6 +1961,10 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
             for (int i = 0; i < 3; i++) {
                 const ClipVertex v = f.clipped >= 0 ? clipped[(size_t)f.clipped].v[i] : makeClipVertex(m.triangles[f.index * 3 + i]);
                 tri.corners[i] = {{v.clip.x / v.clip.w, v.clip.y / v.clip.w}, v.uv, v.normal, v.world, v.color};
+                if (tri.part >= 0 && (size_t)tri.part < worn.size()) {
+                    const ModelSurface& s = worn[(size_t)tri.part];
+                    tri.corners[i].uv = {v.uv.x * s.tileX - s.moveX, v.uv.y * s.tileY - s.moveY};
+                }
             }
             const SkPoint p[3] = {tri.corners[0].at, tri.corners[1].at, tri.corners[2].at};
             const SkRect own = SkRect::BoundsOrEmpty(p);
@@ -1969,7 +2063,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
             made.image = Snapshot(target, surface.get());
             return made;
         };
-        if (const Developed made = real ? Develop(target, source, triangles, studio, reach, area, fine, pass != nullptr) : plainly(); made.image) {
+        if (const Developed made = real ? Develop(target, worn, triangles, studio, reach, area, fine, pass != nullptr) : plainly(); made.image) {
             const SkSamplingOptions smooth(fine > 1 ? SkFilterMode::kLinear : SkFilterMode::kNearest);
             SkPaint paint;
             paint.setAlphaf(std::clamp(alpha, 0.0f, 1.0f));

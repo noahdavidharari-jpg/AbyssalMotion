@@ -88,17 +88,17 @@ object MultiSelect {
     }
 }
 
-private fun EditorState.numbered(base: String): String {
+internal fun EditorState.numbered(base: String): String {
     val used = scene.layers.mapNotNull { it.label.removePrefix("$base ").toIntOrNull().takeIf { _ -> it.label.startsWith("$base ") } }
     return "$base ${(used.maxOrNull() ?: 0) + 1}"
 }
 
-private fun EditorState.newLayerAttrs(label: String): LinkedHashMap<String, String> = linkedMapOf(
+internal fun EditorState.newLayerAttrs(label: String): LinkedHashMap<String, String> = linkedMapOf(
     "id" to "${Layer.newId()}", "label" to label,
     "startTime" to "${scene.frameStart(frame)}", "endTime" to "${scene.endTimeFor(frame, settings.defaultLayerDuration * 1000)}",
 )
 
-private fun EditorState.addAndSelect(node: XmlNode) {
+internal fun EditorState.addAndSelect(node: XmlNode) {
     val layer = Layer(node)
     edit { it.add(layer) }
     selectedId = layer.id
@@ -120,6 +120,7 @@ fun EditorState.addModel(uri: String, name: String) {
             value("size", min(scene.width, scene.height) * 0.3f), value("lightAngle", 135f), value("ambient", 0.35f), value("intensity", 1f), value("spin", 0f),
         )),
     )
+    selectedId?.let { id -> if (!inGroup) edit { it.withMixing(id, true) } }
 }
 
 internal val Scene.cameraZoom: Float get() = max(width, height) / tan(Math.toRadians(30.0)).toFloat() / 2f

@@ -1,0 +1,1 @@
+34 ready-made 3D shapes. Turn any layer into a 3D object. Materials, glass, metal, normal and depth maps. Reflection and transparency in 16 3D effects. Shadows now fall on large floors.

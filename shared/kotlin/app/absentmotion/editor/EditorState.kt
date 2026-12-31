@@ -576,6 +576,8 @@ class EditorState(
 
     var loopOpen by mutableStateOf(false)
 
+    var solidOpen by mutableStateOf(false)
+
     var beatMarkersOpen by mutableStateOf(false)
 
     var beatLinkOpen by mutableStateOf(false)

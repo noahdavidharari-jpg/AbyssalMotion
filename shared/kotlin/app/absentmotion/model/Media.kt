@@ -64,7 +64,7 @@ internal fun Scene.previewImages(timeMs: Int): Set<String> = buildSet {
 fun XmlNode.modelUris(): Set<String> = scan().models
 
 fun XmlNode.modelKey(): String? = this["src"]?.let { src ->
-    app.absentmotion.media.modelKey(src, this["pose"], children.mapNotNull { m -> if (m.name == "material") m["index"]?.let { i -> m["picture"]?.let { i to it } } else null }, this["look"])
+    app.absentmotion.media.modelKey(src, this["pose"], children.flatMap { m -> if (m.name == "material") m["index"]?.let { i -> MaterialMaps.mapNotNull { (name, kind) -> m[name]?.let { i + kind to it } } }.orEmpty() else emptyList() }, this["look"])
 }
 
 internal class EngineSceneWalk(

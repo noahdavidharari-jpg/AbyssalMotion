@@ -172,8 +172,9 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     val scope = rememberCoroutineScope()
     val ai = remember(state, context, scope) { app.absentmotion.ai.AiTools(context.applicationContext, state, scope) }
     if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
-    androidx.compose.runtime.LaunchedEffect(state.selectedId) { state.loopOpen = false }
+    androidx.compose.runtime.LaunchedEffect(state.selectedId) { state.loopOpen = false; state.solidOpen = false }
     if (state.loopOpen) still?.let { LoopSheet(state, it) { state.loopOpen = false } }
+    if (state.solidOpen) still?.let { SolidSheet(state, it) { state.solidOpen = false } }
     if (properties) {
         ElementProperties(state, { properties = false }, modifier)
         return
@@ -418,6 +419,7 @@ internal fun moreTools(state: EditorState, still: app.absentmotion.model.Layer?,
         if (state.scene.depthOrder && kind in setOf("shape", "text", "drawing", "embedScene")) Tile(ThreeDLayer, active = still?.node?.get("threeD") == "true") {
             state.editSelected { it.copy(node = it.node.with("threeD", if (it.node["threeD"] == "true") null else "true")) }
         } else null,
+        if (kind in setOf("shape", "text", "drawing", "embedScene")) Tile(SolidTool) { state.solidOpen = true } else null,
         if (still?.canCrop == true) Tile(Crop) { state.openCrop() } else null,
         if (app.absentmotion.platform.PlatformFeatures.ai && still?.mediaFill != null) Tile(AiTools) { openEffectBrowser(state, "ai") } else null,
         if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(CaptionTools) { state.playing = false; acts.captions() } else null,
@@ -455,6 +457,7 @@ private val AiTools = Tool(R.string.ai, PanelIcons.Bot, 19.4f)
 private val BeatMarkersTool = Tool(R.string.beat_markers_title, AudioIcons.BeatMarker, 19.4f)
 private val BeatLinkTool = Tool(R.string.beat_link, AudioIcons.Beat, 19.4f)
 private val LoopTool = Tool(R.string.loop, PanelIcons.Animate, 19.4f)
+private val SolidTool = Tool(R.string.solid_make, ChromeIcons.Model3d, 19.4f)
 private const val ToolPageSnapMs = 120
 private val EditGroup = Tool(R.string.layer_tool_edit_group, SelectionIcons.EnterGroup, 18.1f)
 private val FramePick = Tool(R.string.layer_tool_frame, app.absentmotion.ui.home.HomeIcons.FrameRate, 18.1f)

@@ -40,11 +40,13 @@ class ModelMaterial(val index: Int, val name: String, val picture: String?, val 
 class ModelSurface(
     val metal: Float = 0f, val rough: Float = 0.6f, val glow: FloatArray = floatArrayOf(0f, 0f, 0f), val bump: Float = 1f, val shade: Float = 1f,
     val see: Int = SOLID, val cutoff: Float = 0.5f, val metalMap: Int = -1, val bumpMap: Int = -1, val glowMap: Int = -1, val shadeMap: Int = -1, val plain: Boolean = false,
+    val roughOnly: Boolean = false, val tall: Boolean = false,
 ) {
     fun floats(): FloatArray = floatArrayOf(metal, rough, glow[0], glow[1], glow[2], bump, shade, see.toFloat(), cutoff, metalMap.toFloat(), bumpMap.toFloat(), glowMap.toFloat(),
-        shadeMap.toFloat(), if (plain) 1f else 0f)
+        shadeMap.toFloat(), if (plain) 1f else 0f, if (roughOnly) 1f else 0f, if (tall) 1f else 0f)
 
     companion object {
+        const val VALUES = 16
         const val SOLID = 0
         const val CUT = 1
         const val CLEAR = 2
@@ -115,6 +117,16 @@ fun modelLooks(key: String): Map<Int, String> = key.substringAfter(LOOKS, "").sp
     look.substringBefore(FIELD).toIntOrNull()?.takeIf { FIELD in look }?.let { it to look.substringAfter(FIELD) }
 }.toMap()
 
+fun modelMaps(key: String): Map<Int, Map<Char, String>> {
+    val maps = java.util.TreeMap<Int, HashMap<Char, String>>()
+    for (look in key.substringAfter(LOOKS, "").split(LOOK)) {
+        val at = look.substringBefore(FIELD)
+        val index = at.substringBefore(':').toIntOrNull() ?: continue
+        if (FIELD in look && at.length > 2 && at[at.length - 2] == ':') maps.getOrPut(index) { HashMap() }[at.last()] = look.substringAfter(FIELD)
+    }
+    return maps
+}
+
 fun parseModel(name: String, bytes: ByteArray, open: (String) -> ByteArray?, skin: Boolean = false, looks: Map<Int, String> = emptyMap(), real: Boolean = false): Mesh {
     val limit = modelWorkLimit()
     val mesh = when (name.substringAfterLast('.').lowercase()) {
@@ -128,7 +140,7 @@ fun parseModel(name: String, bytes: ByteArray, open: (String) -> ByteArray?, ski
 
 fun readModel(name: String, bytes: ByteArray, open: (String) -> ByteArray?): Mesh = decimated(parseModel(name, bytes, open), ModelDetail.budget.value)
 
-private class Floats {
+internal class Floats {
     var data = FloatArray(4096)
     var size = 0
     fun reserve(extra: Int) { if (size + extra > data.size) data = data.copyOf(size + extra) }
@@ -139,7 +151,7 @@ private class Floats {
     fun array() = data.copyOf(size)
 }
 
-private class Ints {
+internal class Ints {
     var data = IntArray(4096)
     var size = 0
     fun reserve(extra: Int) { if (size + extra > data.size) data = data.copyOf(size + extra) }

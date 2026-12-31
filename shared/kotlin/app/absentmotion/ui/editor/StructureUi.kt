@@ -80,6 +80,7 @@ import app.absentmotion.editor.addEmptyGroup
 import app.absentmotion.editor.addAdjustmentBlock
 import app.absentmotion.editor.addModel
 import app.absentmotion.editor.addNull
+import app.absentmotion.editor.addStage
 import app.absentmotion.editor.alignSelection
 import app.absentmotion.editor.distributeSelection
 import app.absentmotion.editor.groupAsFrames
@@ -194,17 +195,27 @@ internal fun rememberObjectImport(state: EditorState): ObjectImport {
 @Composable
 internal fun ObjectPage(state: EditorState, modifier: Modifier) {
     var picking by remember { mutableStateOf(false) }
+    var solids by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val import = rememberObjectImport(state)
-    Swap(picking, modifier, rise = 0.dp) { if (picking) ElementPicker(state, Modifier.fillMaxSize()) else ObjectTiles(state, import.reading, { picking = true }, import.svg, import.model) { speaking = true } }
+    Swap(if (solids) 2 else if (picking) 1 else 0, modifier, rise = 0.dp) {
+        when {
+            solids -> SolidPicker(state, Modifier.fillMaxSize()) { solids = false }
+            picking -> ElementPicker(state, Modifier.fillMaxSize())
+            else -> ObjectTiles(state, import.reading, { picking = true }, { solids = true }, import.svg, import.model) { speaking = true }
+        }
+    }
     if (speaking) VoiceSheet(state) { speaking = false }
 }
 
 @Composable
-private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, importSvg: () -> Unit, importModel: () -> Unit, speak: () -> Unit) = BoxWithConstraints {
+private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, solids: () -> Unit, importSvg: () -> Unit, importModel: () -> Unit, speak: () -> Unit) = BoxWithConstraints {
     val context = LocalContext.current
+    val scope = LocalEditorScope.current
+    var staging by remember { mutableStateOf(false) }
+    val floor = stringResource(R.string.solid_floor)
     val tile = Modifier.size(minOf(70.dp, (maxWidth - 44.dp) / 4), 80.dp)
-    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ObjectTile(stringResource(R.string.camera), PanelIcons.Camera, tile, enabled = !state.inGroup) { state.addCamera() }
             ObjectTile(stringResource(R.string.light_layer), PanelIcons.Brightness, tile) { state.addLight() }
@@ -217,7 +228,14 @@ private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, 
             ObjectTile(stringResource(R.string.structure_3d_model), ChromeIcons.Model3d, tile, enabled = !reading, onClick = importModel)
             ObjectTile(stringResource(R.string.text_to_speech), ChromeIcons.Captions, tile, onClick = speak)
         }
-        ObjectTile(stringResource(R.string.adjustment_block), PanelIcons.Effects, tile) { state.addAdjustmentBlock() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ObjectTile(stringResource(R.string.solid_shapes), app.absentmotion.ui.home.HomeIcons.Squares, tile, onClick = solids)
+            ObjectTile(stringResource(R.string.solid_stage), PanelIcons.TabTilt, tile, enabled = !staging) {
+                staging = true
+                scope.launch { try { state.addStage(context, floor) } finally { staging = false } }
+            }
+            ObjectTile(stringResource(R.string.adjustment_block), PanelIcons.Effects, tile) { state.addAdjustmentBlock() }
+        }
     }
 }
 

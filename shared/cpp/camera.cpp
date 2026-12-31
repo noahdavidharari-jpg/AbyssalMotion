@@ -346,6 +346,18 @@ bool TakesShadow(const Layer& l, double timeMs) {
     return l.sight.layers && l.sight.layer && l.kind != "model" && !Deep(l, timeMs) && !FacesForward(l) && ThrowsShadow(l.sight, *l.sight.layer, timeMs);
 }
 
+bool ThrownBall(const Sight& s, const Layer& l, double timeMs, SkV3* middle, float* radius) {
+    const Placement p = EffectivePlacement(*s.layers, l, timeMs);
+    const float t = l.localTime(timeMs), sx = std::fabs(p.scale.fX), sy = std::fabs(p.scale.fY), large = std::max({sx, sy, std::sqrt(sx * sy)});
+    const bool model = l.kind == "model";
+    SkRect box = model ? SkRect::MakeEmpty() : ShapePath(l, t).getBounds();
+    if (!model && (!box.isFinite() || box.isEmpty())) box = SkRect::MakeXYWH(-0.5f * s.width, -0.5f * s.height, s.width, s.height);
+    const SkV4 at = World(p).map((box.centerX() - p.pivot.fX) * p.scale.fX, (box.centerY() - p.pivot.fY) * p.scale.fY, 0, 1);
+    *middle = {at.x, at.y, at.z};
+    *radius = 1.1f * large * (model ? std::fabs(l.value("size", 0, t, 200)) : 0.5f * std::hypot(box.width(), box.height()) * (Deep(l, timeMs) ? 1.6f : 1.0f));
+    return std::isfinite(*radius) && *radius > 0 && std::isfinite(at.x + at.y + at.z);
+}
+
 bool AimLamp(const Light& light, SkV3 middle, float room, Lamp* lamp) {
     const bool point = light.type == 2;
     SkV3 way = point ? middle - light.position : light.direction * -1;

@@ -354,6 +354,7 @@ struct Cast {
 };
 bool TakesShadow(const Layer& layer, double timeMs);
 bool ThrowsShadow(const Sight& sight, const Layer& thrower, double timeMs);
+bool ThrownBall(const Sight& sight, const Layer& thrower, double timeMs, SkV3* middle, float* radius);
 bool AimLamp(const Light& light, SkV3 middle, float room, Lamp* lamp);
 SkM44 LampMatrix(const Lamp& lamp, int width, int height);
 Layer LitLayer(const Sight& sight, const Layer& layer, const Lamp& lamp);
@@ -567,7 +568,8 @@ struct ModelSurface {
     int see = 0;
     float cutoff = 0.5f;
     int metalMap = -1, bumpMap = -1, glowMap = -1, shadeMap = -1;
-    bool plain = false;
+    bool plain = false, roughOnly = false, tall = false;
+    float tileX = 1, tileY = 1, moveX = 0, moveY = 0;
 };
 
 struct Model {
