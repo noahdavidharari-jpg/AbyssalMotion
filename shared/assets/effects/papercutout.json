@@ -1,0 +1,98 @@
+{
+ "id": "papercutout",
+ "name": "Paper Cutout",
+ "category": "drawing",
+ "since": "6.2.0",
+ "description": "Turns the layer into a piece of cut paper: a white torn border, paper texture, a shadow and a small stop-motion wobble. Remove the background first, or use it on text and shapes.",
+ "aliases": [
+  "Collage",
+  "Sticker",
+  "Stop Motion",
+  "Torn Paper",
+  "Scrapbook"
+ ],
+ "params": [
+  {
+   "id": "border",
+   "label": "Border",
+   "type": "float",
+   "default": 18,
+   "min": 0,
+   "max": 120,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "rough",
+   "label": "Torn Edge",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "paper",
+   "label": "Paper Color",
+   "type": "color",
+   "default": "#fbf7ee"
+  },
+  {
+   "id": "texture",
+   "label": "Paper Texture",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "shadow",
+   "label": "Shadow",
+   "type": "float",
+   "default": 0.45,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "drop",
+   "label": "Shadow Distance",
+   "type": "float",
+   "default": 14,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "wobble",
+   "label": "Wobble",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "rate",
+   "label": "Moves per Second",
+   "type": "float",
+   "default": 8,
+   "min": 0,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "id": "seed",
+   "label": "Variation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float border;\nuniform float rough;\nlayout(color) uniform half4 paper;\nuniform float texture;\nuniform float shadow;\nuniform float drop;\nuniform float wobble;\nuniform float rate;\nuniform float seed;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\n\nfloat2 put(float2 p, float tick) {\n    float turn = (hash(float2(tick, 3.0 + seed)) - 0.5) * 0.045 * wobble;\n    float2 d = p - 0.5 * size - (float2(hash(float2(tick, 7.0 + seed)), hash(float2(tick, 11.0 + seed))) - 0.5) * 0.02 * min(size.x, size.y) * wobble;\n    return 0.5 * size + float2(cos(turn) * d.x - sin(turn) * d.y, sin(turn) * d.x + cos(turn) * d.y);\n}\nfloat sheet(float2 p) {\n    float tear = (noise(p / 9.0 + seed * 3.0) * 0.6 + noise(p / 3.1 + seed) * 0.4 - 0.5) * 2.0;\n    float r = max(border * (1.0 + 0.55 * rough * tear), 0.0);\n    float a = float(image.eval(p).a);\n    if (r <= 0.3) return a;\n    for (int i = 0; i < 32; i++) {\n        float t = float(i) * 0.19634954;\n        a = max(a, float(image.eval(p + r * (mod(float(i), 2.0) < 0.5 ? 1.0 : 0.6) * float2(cos(t), sin(t))).a));\n    }\n    return smoothstep(0.35, 0.65, a);\n}\nhalf4 main(float2 coord) {\n    float tick = floor((time + 0.0005) * rate);\n    float2 p = put(coord, tick);\n    half4 src = image.eval(p);\n    float body = sheet(p);\n    float fiber = noise(p / 1.7) * 0.5 + noise(p * float2(0.05, 0.6) + 9.0) * 0.25 + noise(p * float2(0.6, 0.05) + 4.0) * 0.25;\n    float crease = noise(p / 70.0 + seed * 9.0) - 0.5;\n    float grain = 1.0 + texture * ((fiber - 0.5) * 0.30 + crease * 0.16);\n    float3 page = float3(paper.rgb) * grain;\n    float3 inkc = src.a > 0.0 ? float3(src.rgb / src.a) * mix(1.0, grain, 0.8) : float3(0.0);\n    float3 c = mix(page, inkc, float(src.a));\n    half4 o = half4(half3(clamp(c, 0.0, 1.0)) * half(body), half(body));\n    if (shadow > 0.0 && body < 1.0) {\n        float2 q = p - drop * float2(0.55, 0.85);\n        float sum = 0.0;\n        float wide = drop * 0.55 + 2.0;\n        for (int i = 0; i < 20; i++) {\n            float k = (float(i) + 0.5) / 20.0;\n            float t = float(i) * 2.3999632;\n            float2 z = q + sqrt(k) * wide * float2(cos(t), sin(t));\n            float a = float(image.eval(z).a);\n            for (int j = 0; j < 4; j++) { float w = float(j) * 1.5707963 + 0.6; a = max(a, float(image.eval(z + border * 0.9 * float2(cos(w), sin(w))).a)); }\n            sum += a;\n        }\n        o += half4(0.0, 0.0, 0.0, half(sum / 20.0 * clamp(shadow, 0.0, 1.0))) * (1.0 - o.a);\n    }\n    return o;\n}\n"
+}

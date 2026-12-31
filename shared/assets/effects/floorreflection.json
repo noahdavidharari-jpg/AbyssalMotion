@@ -1,0 +1,119 @@
+{
+ "id": "floorreflection",
+ "name": "Floor Reflection",
+ "category": "3d",
+ "since": "6.2.0",
+ "description": "Stands the layer on a shiny floor: a mirrored copy under it that fades and blurs with distance, plus a soft shadow where it touches. Water makes the reflection ripple. Best on text, shapes, 3D models and cut-out pictures.",
+ "aliases": [
+  "Mirror Floor",
+  "Water Reflection",
+  "Contact Shadow",
+  "Ground Shadow"
+ ],
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.55,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "reach",
+   "label": "Length",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.02,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "gap",
+   "label": "Gap",
+   "type": "float",
+   "default": 0,
+   "min": -200,
+   "max": 400,
+   "step": 0.5,
+   "drag": 1
+  },
+  {
+   "id": "squash",
+   "label": "Height",
+   "type": "float",
+   "default": 0.85,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "lean",
+   "label": "Lean",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Blur",
+   "type": "float",
+   "default": 14,
+   "min": 0,
+   "max": 120,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "water",
+   "label": "Water",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Water Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "shadow",
+   "label": "Contact Shadow",
+   "type": "float",
+   "default": 0.45,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "tint",
+   "label": "Floor Color",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "tintAmount",
+   "label": "Floor Color Amount",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nuniform float strength;\nuniform float reach;\nuniform float gap;\nuniform float squash;\nuniform float lean;\nuniform float blur;\nuniform float water;\nuniform float speed;\nuniform float shadow;\nlayout(color) uniform half4 tint;\nuniform float tintAmount;\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float far = coord.y - size.y - gap;\n    if (far <= 0.0 && shadow <= 0.0) return src;\n    half4 under = half4(0.0);\n    float high = max(size.y * max(reach, 0.01) * max(squash, 0.05), 1.0);\n    if (far > 0.0 && far < high) {\n        float k = far / high;\n        float unit = min(size.x, size.y);\n        float wave = water * unit * 0.012 * (0.3 + k) * (sin(far / unit * 60.0 - time * speed * 5.0) + 0.6 * sin(far / unit * 27.0 + coord.x / unit * 9.0 + time * speed * 3.1));\n        float2 p = float2(coord.x - lean * far + wave, size.y - far / max(squash, 0.05) + wave * 0.4);\n        half4 crisp = image.eval(p);\n        half4 soft = blurred.eval(p);\n        half4 m = mix(crisp, soft, half(clamp(k * 1.6 + 0.12, 0.0, 1.0) * step(0.01, blur)));\n        float left = 1.0 - k;\n        m.rgb = mix(m.rgb, tint.rgb * m.a, half(clamp(tintAmount, 0.0, 1.0)));\n        under = m * half(clamp(strength, 0.0, 1.0) * left * left * (1.5 - 0.5 * left));\n    }\n    if (shadow > 0.0) {\n        float d = coord.y - size.y - max(gap, 0.0) * 0.5;\n        float tall = max(size.y * 0.035 + max(blur, 4.0) * 0.5, 2.0);\n        float body = 0.0;\n        for (int i = 0; i < 9; i++) body += float(image.eval(float2(coord.x + (float(i) - 4.0) * tall * 0.45, size.y - tall * 0.7)).a) * (1.0 - abs(float(i) - 4.0) / 5.0);\n        float a = clamp(body / 5.0, 0.0, 1.0) * exp(-d * d / (tall * tall) * (d > 0.0 ? 1.0 : 3.0)) * clamp(shadow, 0.0, 1.0) * 0.85;\n        under = under * half(1.0 - a) + half4(0.0, 0.0, 0.0, half(a));\n    }\n    return src + under * (1.0 - src.a);\n}\n"
+}

@@ -1080,7 +1080,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-The pictures of the Vignette Blur, Clarity, Color Looks and Impact effects are made from two CC0 photographs shipped with
+The pictures of several Abyssal Motion effects (Vignette Blur, Clarity, Color Looks, Impact, In-Video Motion Blur and others) are made from two CC0 photographs shipped with
 scikit-image: "Chelsea" by Stefan van der Walt and "Coffee" by Rachel Michetti.
 
 ### Preset placeholder pictures

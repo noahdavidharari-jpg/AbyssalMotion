@@ -69,6 +69,12 @@ struct MoshParams {
     bool operator==(const MoshParams&) const = default;
 };
 
+struct SweepParams {
+    float gain = 1, still = 1;
+    int taps = 24;
+    bool trail = false, steady = false, show = false;
+};
+
 void SetPipelineDir(const std::string& dir);
 int MemoryState();
 int GraphicsMegabytes();
@@ -100,6 +106,7 @@ public:
                             VideoCopy** later = nullptr, bool* small = nullptr) = 0;
     virtual bool setVideoFrame(const std::string& uri, int64_t layerId, int64_t pts, AHardwareBuffer* buffer, int colorStandard = 0, int colorRange = 0, const FrameCrop& crop = {}) = 0;
     virtual bool interpolateVideo(const std::string& uri, int64_t layerId, const SmoothRequest& request, const InterpolationParams& params) = 0;
+    virtual bool sweepVideo(const std::string& uri, int64_t layerId, int64_t now, int64_t other, bool onto, const SweepParams& sweep) = 0;
     virtual int moshStart(const std::string& uri, int64_t layerId, const std::vector<int64_t>& pts, const MoshParams& params) = 0;
     virtual bool moshFrame(const std::string& uri, int64_t layerId, int step, AHardwareBuffer* buffer, int colorStandard, int colorRange,
                            const FrameCrop& crop) = 0;

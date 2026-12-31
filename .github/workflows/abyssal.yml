@@ -22,12 +22,18 @@ jobs:
       DEBIAN_FRONTEND: noninteractive
       ANDROID_HOME: /opt/android-sdk
       ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_DIR: /opt/ccache
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 1500M
+      GRADLE_USER_HOME: /opt/gradle-home
     steps:
       - name: Install packages
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 zstd python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 zstd python3 build-essential clang lld ccache ninja-build openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
@@ -62,6 +68,15 @@ jobs:
         with:
           path: third_party/skia
           key: ${{ steps.skia.outputs.cache-primary-key }}
+      - name: Look for the parts of the last build
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /opt/ccache
+            /opt/gradle-home/caches
+            /opt/gradle-home/wrapper
+          key: parts-${{ github.run_id }}
+          restore-keys: parts-
       - name: Prepare the signing key
         id: key
         env:
@@ -88,7 +103,19 @@ jobs:
           keytool -list -keystore /tmp/abyssal.p12 -storepass "$pass" -alias "$alias" > /dev/null
           printf 'storeFile=/tmp/abyssal.p12\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$pass" "$alias" "$pass" > signing.properties
       - name: Build the APK
-        run: ./gradlew ${{ steps.key.outputs.flags }} :app:assembleFossRelease --no-daemon --stacktrace
+        run: ./gradlew ${{ steps.key.outputs.flags }} :app:assembleFossRelease --no-daemon --build-cache --stacktrace
+      - name: Keep the parts for the next build
+        if: success()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /opt/ccache
+            /opt/gradle-home/caches
+            /opt/gradle-home/wrapper
+          key: parts-${{ github.run_id }}
+      - name: Show how much was reused
+        run: ccache -s | head -8 || true
       - name: Remove the key
         if: always()
         run: rm -f signing.properties /tmp/abyssal.p12

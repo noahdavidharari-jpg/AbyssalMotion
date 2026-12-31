@@ -197,6 +197,167 @@ half4 main(float2 p) {
 }
 )";
 
+const char* const kSweepField = R"(
+uniform shader flow;
+uniform shader now;
+uniform shader other;
+uniform float d;
+uniform float back;
+uniform float gain;
+uniform float most;
+uniform float still;
+uniform float steady;
+uniform float2 size;
+float2 path(float2 p) { float4 f = float4(flow.eval(p / d)); return (back > 0.5 ? f.zw : f.xy) * d; }
+float miss(float2 p, float2 v) {
+    float3 gap = abs(float3(now.eval(p).rgb) - float3(other.eval(clamp(p + v, float2(0.5), size - 0.5)).rgb));
+    return max(gap.r, max(gap.g, gap.b));
+}
+float2 spot(int i) { return (float2(mod(float(i), 8.0), floor(float(i) / 8.0)) + 0.5) / 8.0 * size; }
+half4 main(float2 c) {
+    float2 p = c * d;
+    float2 v = path(p);
+    float r = d * 1.5;
+    float e = (miss(p, v) * 2.0 + miss(p + float2(r, 0.0), v) + miss(p - float2(r, 0.0), v) + miss(p + float2(0.0, r), v) + miss(p - float2(0.0, r), v)) / 6.0;
+    float whole = 0.0;
+    float2 mean = float2(0.0);
+    for (int i = 0; i < 64; i++) {
+        float2 q = spot(i);
+        float2 w = path(q);
+        whole += miss(q, w);
+        mean += w;
+    }
+    whole /= 64.0;
+    if (steady > 0.5) {
+        mean /= 64.0;
+        for (int k = 0; k < 3; k++) {
+            float2 sum = float2(0.0);
+            float total = 0.0;
+            for (int i = 0; i < 64; i++) {
+                float2 w = path(spot(i));
+                float near = 1.0 / (length(w - mean) + 0.5);
+                sum += w * near;
+                total += near;
+            }
+            mean = sum / total;
+        }
+        v -= mean;
+    }
+    float sure = (1.0 - smoothstep(0.14, 0.34, e)) * (1.0 - smoothstep(0.17, 0.25, whole));
+    v *= back > 0.5 ? -1.0 : 1.0;
+    float speed = length(v);
+    sure *= still > 0.0 ? smoothstep(still * 0.6, still * 1.4 + 0.01, speed) : 1.0;
+    v *= gain * sure;
+    float len = length(v);
+    return half4(half2(v * min(1.0, most / max(len, 0.001))), 0.0, 1.0);
+}
+)";
+
+const char* const kSweepSnap = R"(
+uniform shader field;
+uniform shader now;
+uniform float d;
+uniform float reach;
+half4 main(float2 c) {
+    float3 mine = float3(now.eval(c * d).rgb);
+    float2 pick[25];
+    float share[25];
+    for (int i = 0; i < 25; i++) {
+        float2 o = (float2(mod(float(i), 5.0), floor(float(i) / 5.0)) - 2.0) * reach;
+        float3 gap = float3(now.eval((c + o) * d).rgb) - mine;
+        pick[i] = float4(field.eval(c + o)).xy;
+        share[i] = exp(-dot(gap, gap) * 70.0 - dot(o, o) / (reach * reach) * 0.10);
+    }
+    float2 best = pick[12];
+    float low = 1e9;
+    for (int i = 0; i < 25; i++) {
+        float cost = 0.0;
+        for (int k = 0; k < 25; k++) cost += share[k] * min(length(pick[i] - pick[k]), 40.0);
+        if (cost < low) { low = cost; best = pick[i]; }
+    }
+    return half4(half2(best), 0.0, 1.0);
+}
+)";
+
+const char* const kSweepCells = R"(
+uniform shader field;
+uniform float step_;
+half4 main(float2 c) {
+    float2 corner = floor(c) * step_;
+    float2 best = float2(0.0);
+    for (int i = 0; i < 64; i++) {
+        float2 v = float4(field.eval(corner + (float2(mod(float(i), 8.0), floor(float(i) / 8.0)) + 0.5) / 8.0 * step_)).xy;
+        if (dot(v, v) > dot(best, best)) best = v;
+    }
+    return half4(half2(best), 0.0, 1.0);
+}
+)";
+
+const char* const kSweepAround = R"(
+uniform shader cells;
+half4 main(float2 c) {
+    float2 best = float2(0.0);
+    for (int i = 0; i < 9; i++) {
+        float2 o = float2(mod(float(i), 3.0) - 1.0, floor(float(i) / 3.0) - 1.0);
+        float2 v = float4(cells.eval(c + o)).xy;
+        float len = length(v);
+        bool comes = len > 0.0 && (dot(o, o) < 0.5 || abs(dot(v / len, normalize(o))) > 0.38);
+        if (comes && dot(v, v) > dot(best, best)) best = v;
+    }
+    return half4(half2(best), 0.0, 1.0);
+}
+)";
+
+const char* const kSweep = R"(
+uniform shader image;
+uniform shader field;
+uniform shader cells;
+uniform float d;
+uniform float cell;
+uniform float taps;
+uniform float trail;
+uniform float show;
+uniform float2 size;
+half4 main(float2 p) {
+    half4 here = image.eval(p);
+    float2 mine = float4(field.eval(p / d)).xy;
+    for (int i = 0; i < 4; i++) {
+        float2 o = float2(mod(float(i), 2.0), floor(float(i) / 2.0)) * 2.0 - 1.0;
+        float2 v = float4(field.eval(p / d + o * 0.9)).xy;
+        if (dot(v, v) > dot(mine, mine)) mine = v;
+    }
+    if (show > 0.5) {
+        float turn = atan(mine.y, mine.x) / 6.2831853;
+        float3 hue = clamp(abs(fract(turn + float3(1.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+        float power = clamp(length(mine) / 40.0, 0.0, 1.0);
+        float grey = dot(float3(here.rgb), float3(0.2126, 0.7152, 0.0722)) * 0.35;
+        return half4(half3(mix(float3(grey), hue * float(here.a), power)), here.a);
+    }
+    float grain = fract(52.9829189 * fract(dot(p, float2(0.06711056, 0.00583715))));
+    float other = fract(52.9829189 * fract(dot(p.yx + 31.7, float2(0.06711056, 0.00583715))));
+    float2 lead = float4(cells.eval(p / cell + (float2(grain, other) - 0.5) * 0.5)).xy;
+    float far = length(lead);
+    if (far < 0.75) return here;
+    float share = trail > 0.5 ? 1.0 : 0.5;
+    float own = length(mine);
+    float4 sum = float4(0.0);
+    float total = 0.0;
+    for (int i = 0; i < 48; i++) {
+        if (float(i) >= taps) break;
+        float s = (float(i) + grain) / taps;
+        if (trail < 0.5) s = s - 0.5;
+        float2 q = clamp(p + lead * s, float2(0.5), size - 0.5);
+        float gap = abs(s) * far;
+        float theirs = length(float4(field.eval(q / d)).xy);
+        float front = clamp(0.5 + (theirs - own) / (0.35 * max(theirs, own) + 1.0), 0.0, 1.0);
+        float w = front * clamp(1.0 + theirs * share - gap, 0.0, 1.0) + (1.0 - front) * clamp(1.0 + own * share - gap, 0.0, 1.0);
+        sum += float4(image.eval(q)) * w;
+        total += w;
+    }
+    return half4(sum / taps + float4(here) * (1.0 - total / taps));
+}
+)";
+
 const char* const kMoshMotion = R"(
 uniform shader flow;
 uniform shader prior;
@@ -1129,6 +1290,67 @@ sk_sp<SkImage> MotionBlur(const GpuContext& context, const sk_sp<SkImage>& image
     sk_sp<SkImage> out = gpu.draw(gpu.picture(image->width(), image->height()), builder);
     if (!gpu.submit() || !out) {
         LOGE("motion blur failed");
+        return nullptr;
+    }
+    return out;
+}
+
+sk_sp<SkImage> SweepFrame(const GpuContext& context, const sk_sp<SkImage>& image, const sk_sp<SkImage>& now, const sk_sp<SkImage>& other,
+                          const sk_sp<SkImage>& flow, bool back, int divisor, const SweepParams& params) {
+    static const sk_sp<SkRuntimeEffect> field = Compile(kSweepField), cells = Compile(kSweepCells), around = Compile(kSweepAround), sweep = Compile(kSweep), snap = Compile(kSweepSnap);
+    if (!field || !snap || !cells || !around || !sweep || !image || !now || !other || !flow) return nullptr;
+    const float d = (float)std::max(divisor, 1);
+    const SkV2 size{(float)now->width(), (float)now->height()};
+    const float unit = std::min(size.x, size.y) / 1080.0f;
+    const float step = std::max(2.0f, std::ceil(std::max(size.x, size.y) / 28.0f / d));
+    const float cell = step * d;
+    Gpu gpu(context);
+    SkRuntimeShaderBuilder f(field);
+    f.child("flow") = Sample(flow);
+    f.child("now") = Sample(now);
+    f.child("other") = Sample(other);
+    f.uniform("d") = d;
+    f.uniform("back") = back ? 1.0f : 0.0f;
+    f.uniform("gain") = params.gain;
+    f.uniform("most") = cell * (params.trail ? 3.0f : 6.0f);
+    f.uniform("still") = params.still * unit;
+    f.uniform("steady") = params.steady ? 1.0f : 0.0f;
+    f.uniform("size") = size;
+    sk_sp<SkImage> moves = gpu.draw(gpu.field(flow->width(), flow->height()), f);
+    for (const float reach : {2.0f, 1.0f}) {
+        if (!moves) break;
+        SkRuntimeShaderBuilder e(snap);
+        e.child("field") = Sample(moves, SkFilterMode::kNearest);
+        e.child("now") = Sample(now);
+        e.uniform("d") = d;
+        e.uniform("reach") = reach;
+        moves = gpu.draw(gpu.field(flow->width(), flow->height()), e);
+    }
+    if (!moves) return nullptr;
+    const int w = std::max(1, (int)std::ceil(flow->width() / step)), h = std::max(1, (int)std::ceil(flow->height() / step));
+    SkRuntimeShaderBuilder c(cells);
+    c.child("field") = Sample(moves, SkFilterMode::kNearest);
+    c.uniform("step_") = step;
+    sk_sp<SkImage> most = gpu.draw(gpu.field(w, h), c);
+    for (int k = 0; k < 3 && most; k++) {
+        SkRuntimeShaderBuilder n(around);
+        n.child("cells") = Sample(most, SkFilterMode::kNearest);
+        most = gpu.draw(gpu.field(w, h), n);
+    }
+    if (!most) return nullptr;
+    SkRuntimeShaderBuilder s(sweep);
+    s.child("image") = Sample(image);
+    s.child("field") = Sample(moves);
+    s.child("cells") = Sample(most, SkFilterMode::kNearest);
+    s.uniform("d") = d;
+    s.uniform("cell") = cell;
+    s.uniform("taps") = (float)std::clamp(params.taps, 4, 48);
+    s.uniform("trail") = params.trail ? 1.0f : 0.0f;
+    s.uniform("show") = params.show ? 1.0f : 0.0f;
+    s.uniform("size") = size;
+    sk_sp<SkImage> out = gpu.draw(gpu.picture(image->width(), image->height()), s);
+    if (!gpu.submit() || !out) {
+        LOGE("video motion blur failed");
         return nullptr;
     }
     return out;

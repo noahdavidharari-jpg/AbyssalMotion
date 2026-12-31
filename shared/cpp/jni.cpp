@@ -212,6 +212,16 @@ JNIEXPORT jboolean JNICALL JNI_FN(nativeInterpolateVideo)(JNIEnv* env, jclass, j
     return ok;
 }
 
+JNIEXPORT jboolean JNICALL JNI_FN(nativeSweepVideo)(JNIEnv* env, jclass, jlong engine, jbyteArray uri, jlong layerId, jlong now, jlong other,
+                                                    jboolean onto, jfloatArray sweep) {
+    std::string text((size_t)env->GetArrayLength(uri), '\0');
+    env->GetByteArrayRegion(uri, 0, (jsize)text.size(), reinterpret_cast<jbyte*>(text.data()));
+    jfloat p[6] = {1, 1, 24, 0, 0, 0};
+    env->GetFloatArrayRegion(sweep, 0, std::min<jsize>(6, env->GetArrayLength(sweep)), p);
+    const am::SweepParams params{p[0], p[1], (int)p[2], p[3] > 0.5f, p[4] > 0.5f, p[5] > 0.5f};
+    return engineOf(engine)->sweepVideo(text, layerId, now, other, onto == JNI_TRUE, params);
+}
+
 JNIEXPORT jint JNICALL JNI_FN(nativeMoshStart)(JNIEnv* env, jclass, jlong engine, jbyteArray uri, jlong layerId, jlongArray pts,
                                                 jfloatArray mosh, jfloatArray flow) {
     std::string text((size_t)env->GetArrayLength(uri), '\0');

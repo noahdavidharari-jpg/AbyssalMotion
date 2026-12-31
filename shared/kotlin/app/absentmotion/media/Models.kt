@@ -117,7 +117,11 @@ fun modelLooks(key: String): Map<Int, String> = key.substringAfter(LOOKS, "").sp
 
 fun parseModel(name: String, bytes: ByteArray, open: (String) -> ByteArray?, skin: Boolean = false, looks: Map<Int, String> = emptyMap(), real: Boolean = false): Mesh {
     val limit = modelWorkLimit()
-    val mesh = if (name.substringAfterLast('.').lowercase() == "obj") ObjReader.read(bytes.toString(Charsets.UTF_8), open, limit, looks, real) else GltfReader.read(bytes, open, limit, skin, looks, real)
+    val mesh = when (name.substringAfterLast('.').lowercase()) {
+        "obj" -> ObjReader.read(bytes.toString(Charsets.UTF_8), open, limit, looks, real)
+        "stl" -> ObjReader.read(StlReader.asObj(bytes, limit), open, limit, looks, real)
+        else -> GltfReader.read(bytes, open, limit, skin, looks, real)
+    }
     require(mesh.triangleCount > 0) { AppText.get(R.string.model_err_no_triangles) }
     return mesh
 }
@@ -364,6 +368,41 @@ internal fun companionName(wanted: String, names: Collection<String>): String? {
     return names.firstOrNull { it == base } ?: names.firstOrNull { it.equals(base, ignoreCase = true) }
         ?: names.filter { plain(it) == plain(base) }.singleOrNull()
         ?: names.filter { it.endsWith(".mtl", ignoreCase = true) }.takeIf { base.endsWith(".mtl", ignoreCase = true) }?.singleOrNull()
+}
+
+object StlReader {
+    private const val HEAD = 84
+    private const val FACET = 50
+
+    fun asObj(bytes: ByteArray, limit: Long): String {
+        val data = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        val count = if (bytes.size >= HEAD) data.getInt(HEAD - 4).toLong() and 0xFFFFFFFFL else -1L
+        val out = StringBuilder()
+        var corners = 0
+        fun corner(x: Float, y: Float, z: Float) {
+            out.append("v ").append(x.stlNumber()).append(' ').append(z.stlNumber()).append(' ').append((-y).stlNumber()).append('\n')
+            corners++
+            if (corners % 3 == 0) out.append("f ").append(corners - 2).append(' ').append(corners - 1).append(' ').append(corners).append('\n')
+        }
+        if (count > 0 && HEAD + count * FACET <= bytes.size) {
+            require(count * 6 <= limit) { AppText.get(R.string.model_err_too_complex) }
+            for (i in 0 until count.toInt()) {
+                val at = HEAD + i * FACET + 12
+                for (k in 0..2) corner(data.getFloat(at + k * 12), data.getFloat(at + k * 12 + 4), data.getFloat(at + k * 12 + 8))
+            }
+        } else {
+            for (raw in bytes.toString(Charsets.UTF_8).lineSequence()) {
+                val line = raw.trim()
+                if (!line.startsWith("vertex", ignoreCase = true)) continue
+                val t = tokens(line)
+                corner(t.getOrNull(1)?.finiteFloat() ?: 0f, t.getOrNull(2)?.finiteFloat() ?: 0f, t.getOrNull(3)?.finiteFloat() ?: 0f)
+                require(corners * 2L <= limit) { AppText.get(R.string.model_err_too_complex) }
+            }
+        }
+        return out.toString()
+    }
+
+    private fun Float.stlNumber(): Float = if (isFinite()) this else 0f
 }
 
 object ObjReader {

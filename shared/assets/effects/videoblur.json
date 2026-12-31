@@ -1,0 +1,73 @@
+{
+ "id": "videoblur",
+ "name": "In-Video Motion Blur",
+ "category": "blur",
+ "since": "6.2.0",
+ "description": "Blurs what moves inside the video itself, even when the layer stays still. The app compares two frames, finds where each part went and blurs only that, so a still background stays sharp. Only works on video layers. Show Motion paints what the app found.",
+ "aliases": [
+  "RSMB",
+  "ReelSmart",
+  "Pixel Motion Blur",
+  "Optical Flow Blur",
+  "Video Motion Blur",
+  "Real Motion Blur"
+ ],
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 8,
+   "step": 0.01
+  },
+  {
+   "id": "trail",
+   "label": "Trail",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Both Sides",
+    "Only Behind"
+   ]
+  },
+  {
+   "id": "camera",
+   "label": "Camera",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Blur Camera Moves Too",
+    "Ignore Camera Moves"
+   ]
+  },
+  {
+   "id": "still",
+   "label": "Ignore Small Moves",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 60,
+   "step": 0.1,
+   "drag": 0.5
+  },
+  {
+   "id": "quality",
+   "label": "Quality",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "High"
+   ]
+  },
+  {
+   "id": "showMotion",
+   "label": "Show Motion",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float strength;\nuniform float trail;\nuniform float camera;\nuniform float still;\nuniform float quality;\nuniform float showMotion;\nhalf4 main(float2 coord) { return image.eval(coord); }\n"
+}

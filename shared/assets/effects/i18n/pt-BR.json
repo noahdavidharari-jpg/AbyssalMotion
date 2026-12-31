@@ -790,6 +790,56 @@
     }
    }
   },
+  "bokehlights": {
+   "aliases": [
+    "Bolinhas de Luz",
+    "Luzes Desfocadas"
+   ],
+   "description": "Discos de luz desfocados flutuando na imagem, como luzes da cidade à noite. Escolha um conjunto de cores ou use a sua cor.",
+   "name": "Luzes Bokeh",
+   "params": {
+    "amount": {
+     "label": "Quantidade"
+    },
+    "discSize": {
+     "label": "Tamanho"
+    },
+    "brightness": {
+     "label": "Brilho"
+    },
+    "ring": {
+     "label": "Borda brilhante"
+    },
+    "soft": {
+     "label": "Suavidade"
+    },
+    "colors": {
+     "label": "Cores",
+     "options": [
+      "Quentes",
+      "Frias",
+      "Cidade",
+      "Pastel",
+      "Uma cor"
+     ]
+    },
+    "color": {
+     "label": "Cor"
+    },
+    "drift": {
+     "label": "Movimento"
+    },
+    "twinkle": {
+     "label": "Piscar"
+    },
+    "seed": {
+     "label": "Variação"
+    },
+    "only": {
+     "label": "Só as luzes"
+    }
+   }
+  },
   "bones": {
    "aliases": [
     "Ossos",
@@ -1557,6 +1607,49 @@
       "Clássico",
       "Padrão"
      ]
+    }
+   }
+  },
+  "cinemabars": {
+   "aliases": [
+    "Barras Pretas",
+    "Tarja Preta",
+    "Letterbox"
+   ],
+   "description": "Barras que deixam o vídeo com formato de filme. Escolha o formato e anime Abrir de 0 a 1 pra elas entrarem. As barras seguem a tela, não a camada.",
+   "name": "Barras de Cinema",
+   "params": {
+    "format": {
+     "label": "Formato",
+     "options": [
+      "2,39 : 1 Cinema",
+      "2 : 1",
+      "1,85 : 1",
+      "16 : 9",
+      "4 : 3",
+      "1 : 1",
+      "4 : 5",
+      "9 : 16",
+      "Personalizado"
+     ]
+    },
+    "custom": {
+     "label": "Formato personalizado"
+    },
+    "amount": {
+     "label": "Abrir"
+    },
+    "color": {
+     "label": "Cor"
+    },
+    "opacity": {
+     "label": "Opacidade"
+    },
+    "soft": {
+     "label": "Suavidade"
+    },
+    "slide": {
+     "label": "Posição"
     }
    }
   },
@@ -3866,6 +3959,50 @@
     }
    }
   },
+  "floorreflection": {
+   "aliases": [
+    "Espelho",
+    "Reflexo na Água",
+    "Sombra no Chão"
+   ],
+   "description": "Coloca a camada num chão brilhante: uma cópia espelhada embaixo que some e borra com a distância, e uma sombra onde ela encosta. Água faz o reflexo ondular. Melhor em textos, formas, modelos 3D e imagens recortadas.",
+   "name": "Reflexo no Chão",
+   "params": {
+    "strength": {
+     "label": "Força"
+    },
+    "reach": {
+     "label": "Comprimento"
+    },
+    "gap": {
+     "label": "Distância"
+    },
+    "squash": {
+     "label": "Altura"
+    },
+    "lean": {
+     "label": "Inclinação"
+    },
+    "blur": {
+     "label": "Desfoque"
+    },
+    "water": {
+     "label": "Água"
+    },
+    "speed": {
+     "label": "Velocidade da água"
+    },
+    "shadow": {
+     "label": "Sombra de contato"
+    },
+    "tint": {
+     "label": "Cor do chão"
+    },
+    "tintAmount": {
+     "label": "Força da cor do chão"
+    }
+   }
+  },
   "fontweight": {
    "description": "Define a espessura das letras, de fina a pesada, e pode ser animada com quadros-chave. Funciona com fontes variáveis, que guardam todos os pesos em um só arquivo: Roboto, Raleway, Quicksand, Comfortaa, Lora, Bitter, Orbitron, Playfair Display e Dancing Script na lista de fontes, ou uma fonte variável que você importar. Fontes com pesos fixos mantêm o próprio visual.",
    "name": "Peso da fonte",
@@ -5941,6 +6078,49 @@
     }
    }
   },
+  "lightleak": {
+   "aliases": [
+    "Light Leak",
+    "Queima de Filme",
+    "Clarão"
+   ],
+   "description": "Luz quente entrando na imagem, como se a câmera deixasse passar luz. Ela se move sozinha, devagar. Aumente a Força pra fazer um clarão entre dois clipes.",
+   "name": "Vazamento de Luz",
+   "params": {
+    "strength": {
+     "label": "Força"
+    },
+    "first": {
+     "label": "Cor 1"
+    },
+    "second": {
+     "label": "Cor 2"
+    },
+    "spread": {
+     "label": "Tamanho"
+    },
+    "side": {
+     "label": "Onde",
+     "options": [
+      "Bordas",
+      "Esquerda",
+      "Direita",
+      "Cima",
+      "Baixo",
+      "Tudo"
+     ]
+    },
+    "speed": {
+     "label": "Velocidade"
+    },
+    "seed": {
+     "label": "Variação"
+    },
+    "only": {
+     "label": "Só a luz"
+    }
+   }
+  },
   "lightning": {
    "description": "Desenha um relâmpago ramificado entre dois pontos da camada.",
    "name": "Relâmpago",
@@ -7213,6 +7393,45 @@
     }
    }
   },
+  "papercutout": {
+   "aliases": [
+    "Colagem",
+    "Adesivo",
+    "Papel Rasgado",
+    "Stop Motion"
+   ],
+   "description": "Transforma a camada em papel recortado: borda branca rasgada, textura de papel, sombra e um tremidinho de stop motion. Remova o fundo antes, ou use em textos e formas.",
+   "name": "Recorte de Papel",
+   "params": {
+    "border": {
+     "label": "Borda"
+    },
+    "rough": {
+     "label": "Rasgado"
+    },
+    "paper": {
+     "label": "Cor do papel"
+    },
+    "texture": {
+     "label": "Textura do papel"
+    },
+    "shadow": {
+     "label": "Sombra"
+    },
+    "drop": {
+     "label": "Distância da sombra"
+    },
+    "wobble": {
+     "label": "Tremido"
+    },
+    "rate": {
+     "label": "Movimentos por segundo"
+    },
+    "seed": {
+     "label": "Variação"
+    }
+   }
+  },
   "parenthelper": {
    "description": "Muda como uma camada filha segue sua camada pai: a escala e a rotação podem seguir totalmente, ficar bloqueadas ou seguir por uma quantidade definida. Rotação automática gira a camada enquanto ela se move, como uma roda rolando.",
    "name": "Assistente de vínculo",
@@ -8358,6 +8577,41 @@
       "Inteiras",
       "Exatas"
      ]
+    }
+   }
+  },
+  "rainglass": {
+   "aliases": [
+    "Gotas de Chuva",
+    "Vidro Molhado",
+    "Janela Embaçada"
+   ],
+   "description": "A imagem vista por uma janela molhada: as gotas entortam a luz e algumas escorrem, abrindo caminho na névoa. Aumente a Névoa pra um vidro embaçado.",
+   "name": "Chuva no Vidro",
+   "params": {
+    "amount": {
+     "label": "Chuva"
+    },
+    "dropSize": {
+     "label": "Tamanho das gotas"
+    },
+    "blur": {
+     "label": "Névoa"
+    },
+    "bend": {
+     "label": "Refração"
+    },
+    "speed": {
+     "label": "Velocidade"
+    },
+    "streaks": {
+     "label": "Gotas escorrendo"
+    },
+    "shine": {
+     "label": "Brilho"
+    },
+    "seed": {
+     "label": "Variação"
     }
    }
   },
@@ -9649,6 +9903,54 @@
     },
     "squeeze": {
      "label": "Compressão"
+    }
+   }
+  },
+  "speedlines": {
+   "aliases": [
+    "Linhas de Anime",
+    "Linhas de Mangá",
+    "Linhas de Ação"
+   ],
+   "description": "Linhas de ação desenhadas à mão, como em anime e mangá, redesenhadas várias vezes por segundo. Radial aponta pro centro e Reta atravessa a imagem. Só as linhas esconde a camada.",
+   "name": "Linhas de Velocidade",
+   "params": {
+    "kind": {
+     "label": "Forma",
+     "options": [
+      "Radial",
+      "Reta"
+     ]
+    },
+    "center": {
+     "label": "Centro"
+    },
+    "angle": {
+     "label": "Ângulo"
+    },
+    "density": {
+     "label": "Quantidade"
+    },
+    "clear": {
+     "label": "Área livre"
+    },
+    "thickness": {
+     "label": "Espessura"
+    },
+    "rate": {
+     "label": "Trocas por segundo"
+    },
+    "opacity": {
+     "label": "Opacidade"
+    },
+    "color": {
+     "label": "Cor"
+    },
+    "seed": {
+     "label": "Variação"
+    },
+    "only": {
+     "label": "Só as linhas"
     }
    }
   },
@@ -11969,6 +12271,48 @@
     },
     "wobble": {
      "label": "Oscilação"
+    }
+   }
+  },
+  "videoblur": {
+   "aliases": [
+    "Desfoque de Movimento no Vídeo",
+    "Motion Blur do Vídeo",
+    "RSMB",
+    "Blur de Movimento Real"
+   ],
+   "description": "Borra o que se mexe dentro do próprio vídeo, mesmo com a camada parada. O app compara dois quadros, descobre pra onde cada parte foi e borra só isso, então o fundo parado continua nítido. Só funciona em camada de vídeo. Mostrar movimento pinta o que o app encontrou.",
+   "name": "Desfoque do Vídeo",
+   "params": {
+    "strength": {
+     "label": "Força"
+    },
+    "trail": {
+     "label": "Rastro",
+     "options": [
+      "Dos dois lados",
+      "Só atrás"
+     ]
+    },
+    "camera": {
+     "label": "Câmera",
+     "options": [
+      "Borrar a câmera também",
+      "Ignorar a câmera"
+     ]
+    },
+    "still": {
+     "label": "Ignorar movimentos pequenos"
+    },
+    "quality": {
+     "label": "Qualidade",
+     "options": [
+      "Normal",
+      "Alta"
+     ]
+    },
+    "showMotion": {
+     "label": "Mostrar movimento"
     }
    }
   },

@@ -2591,7 +2591,7 @@
     <string name="motion_wobble">Oscilar</string>
     <string name="motion_float">Flutuar</string>
     <string name="motion_rotate">Rotação</string>
-    <string name="model_choose_file">Escolha um arquivo .obj, .glb ou .gltf, com seus .mtl, .bin e imagens, se houver</string>
+    <string name="model_choose_file">Escolha um arquivo .obj, .glb, .gltf ou .stl, com seus .mtl, .bin e imagens, se houver</string>
     <string name="model_simplified">Este modelo tem %1$s triângulos, então é mostrado simplificado com no máximo %2$s</string>
     <string name="settings_model_detail">Modelos 3D com mais detalhes</string>
     <string name="settings_model_detail_note">Mostrar modelos 3D com até %1$s triângulos em vez de %2$s. A edição pode ficar mais lenta.</string>

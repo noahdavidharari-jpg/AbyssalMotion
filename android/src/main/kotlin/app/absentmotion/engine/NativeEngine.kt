@@ -62,6 +62,9 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
     fun interpolateVideo(uri: String, layerId: Long, frames: LongArray, t: Float, mode: Int, soft: Boolean, blur: Float, params: FloatArray, made: Bitmap? = null): Boolean =
         nativeInterpolateVideo(handle, uri.toByteArray(), layerId, frames, t, mode, soft, blur, params, made)
 
+    fun sweepVideo(uri: String, layerId: Long, now: Long, other: Long, onto: Boolean, params: FloatArray): Boolean =
+        nativeSweepVideo(handle, uri.toByteArray(), layerId, now, other, onto, params)
+
     fun moshStart(uri: String, layerId: Long, pts: LongArray, mosh: FloatArray, flow: FloatArray): Int =
         nativeMoshStart(handle, uri.toByteArray(), layerId, pts, mosh, flow)
 
@@ -204,6 +207,7 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
         @JvmStatic private external fun nativeSetVideoFrame(engine: Long, uri: ByteArray, layerId: Long, pts: Long, buffer: HardwareBuffer, standard: Int, range: Int, left: Int, top: Int, right: Int, bottom: Int): Boolean
         @JvmStatic private external fun nativeInterpolateVideo(engine: Long, uri: ByteArray, layerId: Long, frames: LongArray, t: Float,
                                                                mode: Int, soft: Boolean, blur: Float, params: FloatArray, made: Bitmap?): Boolean
+        @JvmStatic private external fun nativeSweepVideo(engine: Long, uri: ByteArray, layerId: Long, now: Long, other: Long, onto: Boolean, params: FloatArray): Boolean
         @JvmStatic private external fun nativeMoshStart(engine: Long, uri: ByteArray, layerId: Long, pts: LongArray, mosh: FloatArray, flow: FloatArray): Int
         @JvmStatic private external fun nativeMoshFrame(engine: Long, uri: ByteArray, layerId: Long, step: Int, buffer: HardwareBuffer, standard: Int, range: Int, left: Int, top: Int, right: Int, bottom: Int): Boolean
         @JvmStatic private external fun nativeVideoTrail(engine: Long, uri: ByteArray, layerId: Long, shown: Long, tags: LongArray, step: Float): LongArray?

@@ -1,4 +1,4 @@
-> **Abyssal Motion** is a modified version of AbsentMotion, made by Noah (noahdavidharari-jpg). Changed so far: name, app id, icon, colours, home title, folders, update and report links. It is a separate project and is not made or supported by the AbsentMotion authors.
+> **Abyssal Motion** is a modified version of AbsentMotion, made by Noah (noahdavidharari-jpg). Changed so far: name, app id, icon, colours, home title, folders, update and report links; added: 14 effects, blur from the motion inside videos, .stl models. It is a separate project and is not made or supported by the AbsentMotion authors.
 >
 > Based on AbsentMotion by the AbsentMotion authors, https://github.com/Comett1225/AbsentMotion. Licensed under the Apache License 2.0; see `LICENSE` and `NOTICE`. The original README follows.
 

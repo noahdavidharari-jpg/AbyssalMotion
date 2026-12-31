@@ -40,6 +40,9 @@ sk_sp<SkImage> SynthesizeFrame(const GpuContext& context, const sk_sp<SkImage>& 
 sk_sp<SkImage> MotionBlur(const GpuContext& context, const sk_sp<SkImage>& image,
                           const sk_sp<SkImage>& flow, float t, float length, int divisor);
 
+sk_sp<SkImage> SweepFrame(const GpuContext& context, const sk_sp<SkImage>& image, const sk_sp<SkImage>& now, const sk_sp<SkImage>& other,
+                          const sk_sp<SkImage>& flow, bool back, int divisor, const SweepParams& params);
+
 struct Motion {
     sk_sp<SkImage> flow, look, cut, cells, cover;
     int divisor = 1;

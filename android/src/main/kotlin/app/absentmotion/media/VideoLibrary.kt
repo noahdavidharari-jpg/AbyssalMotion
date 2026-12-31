@@ -24,6 +24,9 @@ import app.absentmotion.model.FramePair
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MoshPlan
 import app.absentmotion.model.moshPlan
+import app.absentmotion.model.VideoBlurPlan
+import app.absentmotion.model.videoBlurPlan
+import app.absentmotion.model.videoTiming
 import app.absentmotion.model.Scene
 import app.absentmotion.model.exportFrameMs
 import app.absentmotion.model.feedbackStep
@@ -357,7 +360,8 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
         @Volatile private var stopped = false
         @Volatile private var keepDecoder = false
         private var publishedPts: Long? = null
-        private var publishedMix: Pair<SmoothFrame, Smoothing>? = null
+        private var publishedMix: Triple<SmoothFrame, Smoothing, VideoBlurPlan?>? = null
+        private var publishedSweep: Triple<Long, Long, List<Float>>? = null
         private var publishedMosh: Pair<List<Long>, List<Float>>? = null
         private val held = mutableSetOf<Long>()
         private var trailing = false
@@ -500,7 +504,7 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
             val wanted = if (exact) exactCopy ?: uri else proxy ?: uri
             if (full && wanted == uri) return null
             if (request.playing) { sharp?.close(); sharp = null }
-            if (!full && this.source != wanted) { decoder?.close(); decoder = null; publishedPts = null; publishedMix = null; publishedMosh = null; publishedSharp = false }
+            if (!full && this.source != wanted) { decoder?.close(); decoder = null; publishedPts = null; publishedMix = null; publishedMosh = null; publishedSweep = null; publishedSharp = false }
             val source = if (full) sharp ?: VideoDecoder(context, uri).also { sharp = it } else decoder ?: open(wanted).also { decoder = it }
             fun ready() {
                 if (exact) return
@@ -514,7 +518,14 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
                 ready()
                 return source
             }
-            if (exact && request.smoothing.active && mixed(source, request, sample)) return source
+            val sweep = layer.videoBlurPlan(sample.timeMs)
+            if (full && sweep != null) return null
+            if (exact && request.smoothing.active && mixed(source, request, sample, sweep)) return source
+            if (sweep != null && swept(source, request, sample, sweep, exact, ::abandoned)) {
+                if (publishedSweep == null) return null
+                ready()
+                return source
+            }
             val ahead = if (request.playing && !request.backwards) leadMs * (sample.track.timeAt(request.timeMs.toDouble(), false)?.rate ?: 1.0) else 0.0
             val time = layer.videoTimeUs(minOf(sample.timeMs + ahead, maxOf(sample.timeMs, layer.endTime - 1.0)).toInt(), sample.scene)
             val pts = source.wantedPts(time)
@@ -541,6 +552,7 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
                     publishedAt = System.nanoTime()
                     publishedMix = null
                     publishedMosh = null
+                    publishedSweep = null
                     held.clear()
                     retryAt = 0L
                     failures = 0
@@ -572,7 +584,7 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
             }
         }
 
-        private suspend fun mixed(source: VideoDecoder, request: Request, sample: VideoSample): Boolean {
+        private suspend fun mixed(source: VideoDecoder, request: Request, sample: VideoSample, sweep: VideoBlurPlan?): Boolean {
             val layer = sample.layer
             if (request.fps <= 0) {
                 Log.w("AMInterp", "Interpolation skipped: export frame rate is unavailable")
@@ -588,7 +600,8 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
             val frame = layer.smoothFrame(mapped.ms, sample.scene, stamps, request.fps, mapped.rate, smoothing) {
                 source.wantedPts(layer.videoTimeUs(sample.timeMs.toInt(), sample.scene))
             } ?: return false
-            val key = frame to smoothing
+            if (sweep != null && frame.pair.a == frame.pair.b) return false
+            val key = Triple(frame, smoothing, sweep)
             if (publishedMix == key) return true
             val wanted = setOf(frame.before, frame.pair.a, frame.pair.b, frame.after)
             for (pts in wanted) {
@@ -607,10 +620,76 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
                 throw ExportError(txt(R.string.media_error_interp_render, txt(request.smoothing.label)))
             }
             held.retainAll(wanted)
+            if (sweep != null) {
+                val now = if (frame.pair.t < 0.5f) frame.pair.a else frame.pair.b
+                val other = if (now == frame.pair.a) frame.pair.b else frame.pair.a
+                if (!engine.sweepVideo(uri, id, now, other, true, sweep.params(sweepGain(sweep, sample, other - now)), true)) {
+                    held.clear()
+                    throw ExportError(txt(R.string.media_error_interp_render, txt(R.string.export_motion_blur)))
+                }
+                held.retainAll(setOf(now, other))
+            }
             publishedMix = key
             publishedPts = null
             publishedMosh = null
+            publishedSweep = null
             return true
+        }
+
+        private fun sweepGain(plan: VideoBlurPlan, sample: VideoSample, gapUs: Long): Float {
+            val speed = kotlin.math.abs(sample.layer.videoTiming.speed(sample.layer.localMs(sample.timeMs, sample.scene))).coerceIn(0.25f, 4f)
+            val frameUs = 1e6f / sample.scene.fps.coerceAtLeast(1)
+            return (plan.strength * speed * frameUs / kotlin.math.abs(gapUs).coerceAtLeast(1L)).coerceIn(0f, 16f)
+        }
+
+        private suspend fun swept(source: VideoDecoder, request: Request, sample: VideoSample, plan: VideoBlurPlan, exact: Boolean, abandoned: () -> Boolean): Boolean {
+            val layer = sample.layer
+            val fill = layer.mediaFill ?: return false
+            val stamps = source.timestamps
+            if (stamps.size < 2) return false
+            val ahead = if (request.playing && !request.backwards) leadMs * (sample.track.timeAt(request.timeMs.toDouble(), false)?.rate ?: 1.0) else 0.0
+            val time = layer.videoTimeUs(minOf(sample.timeMs + ahead, maxOf(sample.timeMs, layer.endTime - 1.0)).toInt(), sample.scene)
+            val now = source.wantedPts(time)
+            val at = stamps.binarySearch(now)
+            if (at < 0) return false
+            val shown = (fill.inTime * 1000L - 500)..(fill.outTime * 1000L - 500)
+            fun near(by: Int) = stamps.getOrNull(at + by)?.takeIf { it in shown }
+            val other = near(-1) ?: near(1) ?: return false
+            val params = plan.params(sweepGain(plan, sample, other - now))
+            val key = Triple(now, other, params.toList())
+            if (publishedSweep == key) return true
+            repeat(2) {
+                for (pts in longArrayOf(minOf(now, other), maxOf(now, other))) {
+                    if (pts in held) continue
+                    if (abandoned()) return true
+                    val image = source.frame(pts, true, obsolete = abandoned) ?: run {
+                        exportCheck(!exact) { txt(R.string.media_error_decode_frame, stamps.frameNumber(pts)) }
+                        return abandoned()
+                    }
+                    if (kotlin.math.abs(image.timestamp / 1000 - pts) > 1000) return false
+                    val kept = image.hardwareBuffer!!.use { engine.sweepFrame(uri, it, id, pts, exact, source.colorStandard, source.colorRange, image.cropRect) { !abandoned() } }
+                    if (!kept) {
+                        exportCheck(!exact) { txt(R.string.media_error_import_frame, stamps.frameNumber(pts), uri) }
+                        return abandoned()
+                    }
+                    held += pts
+                }
+                if (engine.sweepVideo(uri, id, now, other, false, params, exact)) {
+                    held.retainAll(setOf(now, other))
+                    publishedSweep = key
+                    publishedPts = null
+                    publishedMix = null
+                    publishedMosh = null
+                    retryAt = 0L
+                    failures = 0
+                    if (!exact && request.playing) leadMs = (leadMs * 0.8 + (System.nanoTime() - request.born) / 1e6 * 0.2).coerceIn(0.0, MAX_LEAD_MS)
+                    return true
+                }
+                held.clear()
+            }
+            Log.w("AMVideo", "Video motion blur skipped for layer $id")
+            exportCheck(!exact) { txt(R.string.media_error_interp_render, txt(R.string.export_motion_blur)) }
+            return false
         }
 
         private suspend fun moshed(source: VideoDecoder, sample: VideoSample, plan: MoshPlan, exact: Boolean, abandoned: () -> Boolean): Boolean {
@@ -638,6 +717,7 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
             publishedMosh = key
             publishedPts = null
             publishedMix = null
+            publishedSweep = null
             held.clear()
             retryAt = 0L
             return true

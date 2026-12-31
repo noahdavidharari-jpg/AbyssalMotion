@@ -1,0 +1,83 @@
+{
+ "id": "lightleak",
+ "name": "Light Leak",
+ "category": "procedural",
+ "since": "6.2.0",
+ "description": "Warm light spilling over the picture as if the camera let light in. It drifts slowly by itself. Raise Strength for a full flash between two clips.",
+ "aliases": [
+  "Film Burn",
+  "Lens Leak",
+  "Light Flash"
+ ],
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "first",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff6a1f"
+  },
+  {
+   "id": "second",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff2f6d"
+  },
+  {
+   "id": "spread",
+   "label": "Size",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "side",
+   "label": "Where",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Edges",
+    "Left",
+    "Right",
+    "Top",
+    "Bottom",
+    "Everywhere"
+   ]
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Variation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "id": "only",
+   "label": "Light Only",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float strength;\nlayout(color) uniform half4 first;\nlayout(color) uniform half4 second;\nuniform float spread;\nuniform float side;\nuniform float speed;\nuniform float seed;\nuniform float only;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float2 u = coord / max(size, float2(1.0));\n    float t = time * speed;\n    float2 q = u * float2(size.x / max(size.y, 1.0), 1.0);\n    float a = noise(q * 1.1 / max(spread, 0.05) + float2(t * 0.23 + seed * 7.3, seed * 3.1 - t * 0.11));\n    float b = noise(q * 1.7 / max(spread, 0.05) + float2(seed * 5.7 - t * 0.19, t * 0.27 + seed));\n    float near = min(min(u.x, 1.0 - u.x), min(u.y, 1.0 - u.y));\n    if (side > 0.5 && side < 1.5) near = u.x; else if (side > 1.5 && side < 2.5) near = 1.0 - u.x; else if (side > 2.5 && side < 3.5) near = u.y; else if (side > 3.5 && side < 4.5) near = 1.0 - u.y;\n    float reach = 0.32 * spread + 0.12;\n    float fall = side > 4.5 ? 0.8 : exp(-pow(max(near, 0.0) / reach, 1.4));\n    float streak = 0.75 + 0.25 * noise(float2(u.y * 9.0 + seed, t * 0.4));\n    float glow = fall * smoothstep(0.22, 0.85, a) * streak * strength * 1.5;\n    float core = pow(clamp(glow * 0.75, 0.0, 1.0), 3.0);\n    float3 light = mix(float3(first.rgb), float3(second.rgb), smoothstep(0.3, 0.75, b)) * glow + float3(1.0, 0.86, 0.62) * core * 0.6;\n    float3 base = only > 0.5 ? float3(0.0) : float3(src.rgb / src.a);\n    float3 o = 1.0 - (1.0 - clamp(base, 0.0, 1.0)) * exp(-light * 1.15);\n    float al = only > 0.5 ? clamp(max(o.r, max(o.g, o.b)), 0.0, 1.0) : 1.0;\n    return half4(half3(clamp(o, 0.0, al)) * src.a, src.a * half(al));\n}\n"
+}

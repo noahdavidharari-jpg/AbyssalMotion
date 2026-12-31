@@ -1,0 +1,89 @@
+{
+ "id": "rainglass",
+ "name": "Rain on Glass",
+ "category": "distort",
+ "since": "6.2.0",
+ "description": "The picture seen through a wet window: drops bend the light, some slide down and wipe a clear path through the fog. Raise Fog for a misty window.",
+ "aliases": [
+  "Rain Window",
+  "Water Drops",
+  "Wet Glass",
+  "Foggy Window"
+ ],
+ "params": [
+  {
+   "id": "amount",
+   "label": "Rain",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "dropSize",
+   "label": "Drop Size",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Fog",
+   "type": "float",
+   "default": 26,
+   "min": 0,
+   "max": 150,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "bend",
+   "label": "Refraction",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 4,
+   "step": 0.01
+  },
+  {
+   "id": "streaks",
+   "label": "Sliding Drops",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "shine",
+   "label": "Shine",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Variation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nuniform float amount;\nuniform float dropSize;\nuniform float blur;\nuniform float bend;\nuniform float speed;\nuniform float streaks;\nuniform float shine;\nuniform float seed;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float unit = min(size.x, size.y) * 0.16 * max(dropSize, 0.05);\n    float2 tilt = float2(0.0);\n    float clean = 0.0;\n    float cover = 0.0;\n    for (int j = 0; j < 2; j++) {\n        float s = float(j);\n        float2 p = coord / (unit * (0.62 - 0.26 * s)) + seed * 7.0 + s * 19.0;\n        float2 c = floor(p);\n        float r = hash(c + s * 3.0);\n        float life = fract(time * speed * 0.10 * (0.6 + r) + hash(c + 41.0));\n        float keep = smoothstep(0.0, 0.12, life) * (1.0 - smoothstep(0.75, 1.0, life));\n        if (r < amount * 0.85) {\n            float rad = (0.12 + 0.26 * hash(c + 5.0)) * (0.55 + 0.45 * keep);\n            float2 at = c + 0.5 + (float2(hash(c + 9.0), hash(c + 15.0)) - 0.5) * (1.0 - 2.0 * rad) * 0.9;\n            float2 d = (p - at) / rad;\n            d.y *= 0.88;\n            float m = (1.0 - smoothstep(0.82, 1.0, length(d))) * keep;\n            tilt += d * m;\n            cover = max(cover, m);\n        }\n    }\n    for (int j = 0; j < 2; j++) {\n        float s = float(j);\n        float wide = unit * (1.25 - 0.4 * s);\n        float column = floor(coord.x / wide + seed * 3.0 + s * 0.5);\n        float r = hash(float2(column, 77.0 + s + seed));\n        if (r > streaks * (0.35 + 0.65 * amount)) continue;\n        float tall = size.y * 1.35;\n        float run = time * speed * (0.16 + 0.22 * hash(float2(column, 3.0 + s))) + hash(float2(column, 5.0 + s));\n        float turn = floor(run);\n        float head = (fract(run) + 0.045 * sin(fract(run) * 34.0 + r * 9.0)) * tall - 0.15 * size.y;\n        float r2 = hash(float2(column + 13.0 * s, turn));\n        float line = (column - seed * 3.0 - s * 0.5 + 0.5 + (r2 - 0.5) * 0.45) * wide;\n        float sway = sin(coord.y / unit * 1.3 + r2 * 20.0) * 0.12 * unit + sin(coord.y / unit * 3.1 + r * 30.0) * 0.05 * unit;\n        float x = coord.x - line - sway;\n        float rad = unit * (0.17 + 0.07 * r2);\n        float y = coord.y - head;\n        float2 d = float2(x, y > 0.0 ? y : y * 0.62) / rad;\n        float m = 1.0 - smoothstep(0.82, 1.0, length(d));\n        tilt += d * m;\n        cover = max(cover, m);\n        if (y < 0.0) {\n            float gone = clamp(1.0 + y / (size.y * 0.75), 0.0, 1.0);\n            float path = (1.0 - smoothstep(0.55, 0.95, abs(x) / rad)) * gone;\n            clean = max(clean, path);\n            float bead = floor(coord.y / (rad * 1.9));\n            float br = hash(float2(bead, column + turn * 7.0));\n            float2 b = float2(x - (br - 0.5) * rad * 0.7, coord.y - (bead + 0.5) * rad * 1.9) / (rad * (0.16 + 0.26 * br));\n            float bm = (1.0 - smoothstep(0.75, 1.0, length(b))) * step(br, 0.55) * smoothstep(0.1, 0.4, gone);\n            tilt += b * bm;\n            cover = max(cover, bm);\n        }\n    }\n    cover = clamp(cover, 0.0, 1.0);\n    float2 q = clamp(coord - tilt * (0.35 + 0.65 * dot(tilt, tilt)) * unit * bend * 1.5, float2(0.5), size - 0.5);\n    half4 through = image.eval(q);\n    half4 fog = blurred.eval(coord);\n    float3 sharp = through.a > 0.001 ? float3(through.rgb / through.a) : float3(src.rgb / src.a);\n    float3 misty = fog.a > 0.001 ? float3(fog.rgb / fog.a) : sharp;\n    float haze = clamp(blur / 60.0, 0.0, 1.0);\n    misty = mix(misty, misty * 0.86 + 0.10, haze);\n    float3 o = mix(misty, sharp, max(cover, clean * 0.9));\n    float lit = clamp(dot(tilt, float2(-0.55, -0.83)), 0.0, 1.0);\n    o += cover * shine * (0.42 * pow(lit, 5.0) - 0.16 * clamp(dot(tilt, float2(0.3, 0.95)), 0.0, 1.0) * (1.0 - smoothstep(0.8, 1.0, length(tilt))));\n    return half4(half3(clamp(o, 0.0, 1.0)) * src.a, src.a);\n}\n"
+}

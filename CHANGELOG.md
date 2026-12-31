@@ -24,7 +24,9 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 ## [6.2.0] - Abyssal Motion
 
 - First version of Abyssal Motion, based on AbsentMotion 6.1.1.
-- New effects: Vignette Blur, Clarity, Color Looks, Smooth Skin, Film Look and Impact.
+- In-Video Motion Blur: a new effect that blurs what moves inside a video, from the motion between its frames.
+- New effects: Vignette Blur, Clarity, Color Looks, Smooth Skin, Film Look, Impact, Floor Reflection, Cinema Bars, Speed Lines, Light Leak, Bokeh Lights, Paper Cutout and Rain on Glass.
+- 3D models can be opened from .stl files.
 - New duotone icons (Phosphor Icons, MIT) and sea colours.
 
 ## [6.1.1]

@@ -1,0 +1,124 @@
+{
+ "id": "speedlines",
+ "name": "Speed Lines",
+ "category": "procedural",
+ "since": "6.2.0",
+ "description": "Hand-drawn action lines like in anime and manga, redrawn a few times a second. Radial points them at the center, Straight runs them across the picture. Lines Only hides the layer and keeps the lines.",
+ "aliases": [
+  "Anime Lines",
+  "Manga Lines",
+  "Action Lines",
+  "Focus Lines"
+ ],
+ "params": [
+  {
+   "id": "kind",
+   "label": "Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Radial",
+    "Straight"
+   ]
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": -1,
+   "max": 2,
+   "step": 0.001,
+   "when": {
+    "kind": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "when": {
+    "kind": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "density",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "clear",
+   "label": "Clear Area",
+   "type": "float",
+   "default": 0.45,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.02,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "rate",
+   "label": "Redraws per Second",
+   "type": "float",
+   "default": 12,
+   "min": 0,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "seed",
+   "label": "Variation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "id": "only",
+   "label": "Lines Only",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float kind;\nuniform float2 center;\nuniform float angle;\nuniform float density;\nuniform float clear;\nuniform float thickness;\nuniform float rate;\nuniform float opacity;\nlayout(color) uniform half4 color;\nuniform float seed;\nuniform float only;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float unit = 0.5 * length(size);\n    float tick = floor((time + 0.0005) * rate) + seed * 37.0;\n    float ink = 0.0;\n    for (int j = 0; j < 3; j++) {\n        float s = float(j);\n        float bins = (kind < 0.5 ? 90.0 : 46.0) * (1.0 + 0.7 * s);\n        float across;\n        float along;\n        float wide;\n        if (kind < 0.5) {\n            float2 d = coord - center * size;\n            across = (atan(d.y, d.x) / 6.2831853 + 0.5) * bins;\n            along = length(d) / unit;\n            wide = max(along, 0.001) * unit * 6.2831853 / bins;\n        } else {\n            float a = radians(angle);\n            float2 d = coord - 0.5 * size;\n            across = (dot(d, float2(-sin(a), cos(a))) / (2.0 * unit) + 0.5) * bins;\n            along = abs(dot(d, float2(-sin(a), cos(a)))) / unit * 0.75 + 0.25;\n            wide = 2.0 * unit / bins;\n        }\n        float cell = mod(floor(across), bins);\n        float r1 = hash(float2(cell + 13.0 * s, tick));\n        float r2 = hash(float2(cell + 71.0, tick + 5.0 + s));\n        float r3 = hash(float2(cell + 29.0, tick + 11.0 + 3.0 * s));\n        if (r1 > density) continue;\n        float grow;\n        if (kind < 0.5) grow = clamp((along - clear * (0.75 + 0.75 * r2)) / 0.75, 0.0, 1.0);\n        else {\n            float a = radians(angle);\n            float run = dot(coord - 0.5 * size, float2(cos(a), sin(a))) / (2.0 * unit) + 0.5;\n            float mid = r2;\n            grow = clamp(1.0 - abs(run - mid) / (0.18 + 0.4 * r3), 0.0, 1.0) * smoothstep(clear * 0.75, clear * 0.75 + 0.35, along);\n        }\n        float half_ = 0.42 * thickness * (0.25 + 0.75 * r3) * grow;\n        float dist = abs(fract(across) - 0.5) - half_;\n        ink = max(ink, clamp(0.5 - dist * wide, 0.0, 1.0) * step(0.001, grow));\n    }\n    float a = ink * clamp(opacity, 0.0, 1.0) * float(color.a);\n    half4 line = half4(half3(color.rgb), 1.0) * half(a) * src.a;\n    return only > 0.5 ? line : line + src * half(1.0 - a);\n}\n"
+}

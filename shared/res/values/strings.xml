@@ -2590,7 +2590,7 @@
     <string name="motion_float">Float</string>
     <string name="motion_rotate">Rotate</string>
 
-    <string name="model_choose_file">Choose an .obj, .glb or .gltf file, with its .mtl, .bin and pictures if it has them</string>
+    <string name="model_choose_file">Choose an .obj, .glb, .gltf or .stl file, with its .mtl, .bin and pictures if it has them</string>
     <string name="model_simplified">This model has %1$s triangles, so it is shown simplified to at most %2$s</string>
     <string name="settings_model_detail">High-detail 3D models</string>
     <string name="settings_model_detail_note">Show 3D models with up to %1$s triangles instead of %2$s. Editing can be slower.</string>

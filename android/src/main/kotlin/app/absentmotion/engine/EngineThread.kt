@@ -659,6 +659,17 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         !closed && engine().interpolateVideo(uri, layerId, frames, t, mode, soft, blur, params, made)
     }
 
+    internal suspend fun sweepFrame(uri: String, buffer: HardwareBuffer, layerId: Long, pts: Long, exact: Boolean, standard: Int, range: Int, crop: Rect,
+                                    accept: () -> Boolean): Boolean = withContext(dispatcher) {
+        if (!exact && capturing) droppedVideoWhileCapturing = true
+        if (closed || (!exact && capturing) || !accept()) false else engine().setVideoFrame(uri, layerId, pts, buffer, standard, range, crop)
+    }
+
+    internal suspend fun sweepVideo(uri: String, layerId: Long, now: Long, other: Long, onto: Boolean, params: FloatArray, exact: Boolean): Boolean = withContext(dispatcher) {
+        if (!exact && capturing) droppedVideoWhileCapturing = true
+        if (closed || (!exact && capturing)) false else engine().sweepVideo(uri, layerId, now, other, onto, params)
+    }
+
     internal suspend fun moshStart(uri: String, layerId: Long, pts: LongArray, mosh: FloatArray, flow: FloatArray, exact: Boolean): Int = withContext(dispatcher) {
         if (!exact && capturing) droppedVideoWhileCapturing = true
         if (closed || (!exact && capturing)) return@withContext -1

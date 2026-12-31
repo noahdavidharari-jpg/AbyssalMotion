@@ -254,6 +254,8 @@ float TwirlShare(float turn, bool squared) {
     return most;
 }
 
+bool MadeWithFrames(std::string_view id) { return id == "absent.datamosh" || id == "absent.videoblur"; }
+
 bool EffectReach(const LayerEffect& e, const std::map<std::string, Anim>* defaults, float t, const SkRect& area, const Scene& scene, float* reachOut, bool* onScreen, bool* fills) {
     const auto value = [&](const char* name, float fallback) { return Value(e, defaults, name, 0, t, fallback); };
     const float screenW = (float)scene.width, screenH = (float)scene.height, screenSide = std::min(screenW, screenH), side = std::min(area.width(), area.height());
@@ -383,7 +385,7 @@ template <class Find> bool WholeGlow(const Layer& layer, size_t from, size_t end
     for (size_t k = from; k < end; k++) {
         const LayerEffect& e = layer.effects[k];
         const auto* d = find(e.id);
-        if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh") || (!BuiltIn(e.id) && !(d && d->shader))) continue;
+        if (e.hidden || e.id == kLift || (layer.video && MadeWithFrames(e.id)) || (!BuiltIn(e.id) && !(d && d->shader))) continue;
         const auto on = [&](const char* name) { return Value(e, d ? &d->defaults : nullptr, name, 0, t, 0) > 0.5f; };
         const bool glow = e.id == "absent.edgeglow";
         glows = glows || (glow && !on("style") && Value(e, d ? &d->defaults : nullptr, "blur", 0, t, 0) > 12);
@@ -3100,7 +3102,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
     const auto pointwiseAfter = [&](size_t from) {
         for (size_t j = from; j < end; j++) {
             const LayerEffect& next = layer.effects[j];
-            if (next.hidden || next.id == kLift || (layer.video && next.id == "absent.datamosh")) continue;
+            if (next.hidden || next.id == kLift || (layer.video && MadeWithFrames(next.id))) continue;
             if (next.id == kPuppet || BuiltIn(next.id)) return false;
             const Definition* d = find(next.id);
             if (d && d->shader && (!d->pointwise || d->blurred)) return false;
@@ -3115,7 +3117,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         SkRect wanted = bounds.makeOffset(area.left(), area.top());
         for (size_t j = end; j-- > from;) {
             const LayerEffect& next = layer.effects[j];
-            if (next.hidden || next.id == kLift || (layer.video && next.id == "absent.datamosh")) continue;
+            if (next.hidden || next.id == kLift || (layer.video && MadeWithFrames(next.id))) continue;
             const Definition* d = find(next.id);
             if (!BuiltIn(next.id) && !(d && d->shader)) continue;
             if (next.id == "absent.edgeglow" && Value(next, d ? &d->defaults : nullptr, "invert", 0, t, 0) > 0.5f) return most;
@@ -3156,7 +3158,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
     for (size_t k = from >= 0 ? (size_t)from : before >= 0 ? 0 : (size_t)(lift + 1); k < end; k++) {
         const LayerEffect& e = layer.effects[k];
         at = k;
-        if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+        if (e.hidden || e.id == kLift || (layer.video && MadeWithFrames(e.id))) continue;
         const Definition* d = find(e.id);
         const auto* defaults = d ? &d->defaults : nullptr;
         if (e.id == kPuppet) {
@@ -4343,7 +4345,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         std::vector<float> radii(count, INFINITY);
         for (size_t k = count; known && k-- > 0;) {
             const LayerEffect& e = layer.effects[k];
-            if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+            if (e.hidden || e.id == kLift || (layer.video && MadeWithFrames(e.id))) continue;
             const Definition* d = find(e.id);
             if (!BuiltIn(e.id) && !(d && d->shader)) continue;
             crops[k] = wanted;
@@ -4458,7 +4460,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             preservesAlpha = true;
             for (size_t k = (size_t)(lift + 1); k < layer.effects.size(); k++) {
                 const LayerEffect& e = layer.effects[k];
-                if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+                if (e.hidden || e.id == kLift || (layer.video && MadeWithFrames(e.id))) continue;
                 const Definition* d = find(e.id);
                 if (!BuiltIn(e.id) && !(d && d->shader)) continue;
                 if (PreservesAlphaId(e.id)) continue;

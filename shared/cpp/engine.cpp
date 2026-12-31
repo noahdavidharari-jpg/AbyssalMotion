@@ -313,6 +313,7 @@ public:
                     const void* pixels, int width, int height, size_t rowBytes, bool opaque, int colorStandard, int colorRange, const FrameCrop& crop, VideoCopy** later, bool* small) override;
     bool setVideoFrame(const std::string& uri, int64_t layerId, int64_t pts, AHardwareBuffer* buffer, int colorStandard, int colorRange, const FrameCrop& crop) override;
     bool interpolateVideo(const std::string& uri, int64_t layerId, const SmoothRequest& request, const InterpolationParams& params) override;
+    bool sweepVideo(const std::string& uri, int64_t layerId, int64_t now, int64_t other, bool onto, const SweepParams& sweep) override;
     int moshStart(const std::string& uri, int64_t layerId, const std::vector<int64_t>& pts, const MoshParams& params) override;
     bool moshFrame(const std::string& uri, int64_t layerId, int step, AHardwareBuffer* buffer, int colorStandard, int colorRange,
                    const FrameCrop& crop) override;
@@ -1517,6 +1518,41 @@ bool EngineImpl::interpolateVideo(const std::string& uri, int64_t layerId, const
     std::erase_if(video.frames, [&](const auto& kept) {
         return kept.first != r.a && kept.first != r.b && kept.first != r.before && kept.first != r.after;
     });
+    const auto gone = [&](const auto& pair) { return !video.frames.count(pair.first.first) || !video.frames.count(pair.first.second); };
+    std::erase_if(video.flows, gone);
+    std::erase_if(video.motions, gone);
+    fPictures[key] = std::move(image);
+    return true;
+}
+
+bool EngineImpl::sweepVideo(const std::string& uri, int64_t layerId, int64_t now, int64_t other, bool onto, const SweepParams& sweep) {
+    const auto key = std::make_pair(uri, layerId);
+    auto fail = [&](const char* why) {
+        LOGE("video motion blur failed: %s", why);
+        if (fGraphite && fGraphite->isDeviceLost()) this->failGpu(nullptr);
+        return false;
+    };
+    const auto found = fVideoFrames.find(key);
+    if (found == fVideoFrames.end() || fGpuFailed || (!fGraphite && !fGanesh)) return false;
+    VideoFrames& video = found->second;
+    const auto at = [&](int64_t pts) {
+        const auto it = video.frames.find(pts);
+        return it == video.frames.end() ? nullptr : it->second;
+    };
+    const sk_sp<SkImage> frame = at(now), beside = at(other);
+    if (!frame) return false;
+    const auto held = fPictures.find(key);
+    sk_sp<SkImage> image = onto && held != fPictures.end() ? held->second : frame;
+    if (now != other && beside && beside->dimensions() == frame->dimensions() && image->dimensions() == frame->dimensions() && sweep.gain > 0) {
+        const int64_t first = std::min(now, other), second = std::max(now, other);
+        const Motion* motion = this->slowWorks() ? this->motionFor(video, first, second) : nullptr;
+        const InterpolationParams usual{4, 6, 8, 3};
+        const sk_sp<SkImage> flow = motion ? motion->flow : this->flowFor(video, first, second, usual);
+        if (!flow) return fail("the motion could not be estimated");
+        image = SweepFrame(this->gpuContext(), image, frame, beside, flow, now > other, motion ? motion->divisor : usual.divisor, sweep);
+        if (!image) return fail("no image was returned");
+    }
+    std::erase_if(video.frames, [&](const auto& kept) { return kept.first != now && kept.first != other; });
     const auto gone = [&](const auto& pair) { return !video.frames.count(pair.first.first) || !video.frames.count(pair.first.second); };
     std::erase_if(video.flows, gone);
     std::erase_if(video.motions, gone);

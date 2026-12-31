@@ -1,0 +1,91 @@
+{
+ "id": "cinemabars",
+ "name": "Cinema Bars",
+ "category": "opacity",
+ "since": "6.2.0",
+ "description": "Black bars that give the video a movie format. Pick the format and animate Open from 0 to 1 to slide the bars in. The bars follow the frame, not the layer.",
+ "aliases": [
+  "Letterbox",
+  "Black Bars",
+  "Movie Format",
+  "Widescreen"
+ ],
+ "params": [
+  {
+   "id": "format",
+   "label": "Format",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "2.39 : 1 Cinema",
+    "2 : 1",
+    "1.85 : 1",
+    "16 : 9",
+    "4 : 3",
+    "1 : 1",
+    "4 : 5",
+    "9 : 16",
+    "Custom"
+   ]
+  },
+  {
+   "id": "custom",
+   "label": "Custom Format",
+   "type": "float",
+   "default": 2.2,
+   "min": 0.2,
+   "max": 6,
+   "step": 0.01,
+   "when": {
+    "format": [
+     8
+    ]
+   }
+  },
+  {
+   "id": "amount",
+   "label": "Open",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "soft",
+   "label": "Softness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "slide",
+   "label": "Position",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 screen;\nuniform float format;\nuniform float custom;\nuniform float amount;\nlayout(color) uniform half4 color;\nuniform float opacity;\nuniform float soft;\nuniform float slide;\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float2 frame = max(screen.zw, float2(1.0));\n    float2 at = (coord - screen.xy) / frame;\n    if (at.x < 0.0 || at.y < 0.0 || at.x > 1.0 || at.y > 1.0) return src;\n    float want = custom;\n    if (format < 0.5) want = 2.39; else if (format < 1.5) want = 2.0; else if (format < 2.5) want = 1.85; else if (format < 3.5) want = 1.7778; else if (format < 4.5) want = 1.3333; else if (format < 5.5) want = 1.0; else if (format < 6.5) want = 0.8; else if (format < 7.5) want = 0.5625;\n    float have = frame.x / frame.y;\n    bool wide = want > have;\n    float bar = 0.5 * (1.0 - (wide ? have / want : want / have)) * clamp(amount, 0.0, 1.0);\n    float p = wide ? at.y : at.x;\n    float side = wide ? frame.y : frame.x;\n    float move = slide * bar;\n    float inside = min(p - (bar + move), (1.0 - bar + move) - p);\n    float edge = max(soft * 0.12, 1.0 / side);\n    float cover = bar <= 0.0 ? 0.0 : clamp(0.5 - inside / edge, 0.0, 1.0);\n    float a = cover * clamp(opacity, 0.0, 1.0) * float(color.a);\n    return half4(half3(color.rgb) * half(a), half(a)) + src * half(1.0 - a);\n}\n"
+}

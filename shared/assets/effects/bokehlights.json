@@ -1,0 +1,117 @@
+{
+ "id": "bokehlights",
+ "name": "Bokeh Lights",
+ "category": "procedural",
+ "since": "6.2.0",
+ "description": "Soft, out-of-focus light discs floating over the picture, like city lights at night. Pick a color set or your own color.",
+ "aliases": [
+  "Blurred Lights",
+  "City Lights",
+  "Light Discs"
+ ],
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "discSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "ring",
+   "label": "Bright Rim",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "soft",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "colors",
+   "label": "Colors",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Warm",
+    "Cool",
+    "City",
+    "Pastel",
+    "One Color"
+   ]
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffd9a0",
+   "when": {
+    "colors": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "drift",
+   "label": "Movement",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "twinkle",
+   "label": "Twinkle",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Variation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "id": "only",
+   "label": "Lights Only",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float amount;\nuniform float discSize;\nuniform float brightness;\nuniform float ring;\nuniform float soft;\nuniform float colors;\nlayout(color) uniform half4 color;\nuniform float drift;\nuniform float twinkle;\nuniform float seed;\nuniform float only;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\n\nfloat3 shade(float r) {\n    if (colors < 0.5) return mix(float3(1.0, 0.48, 0.16), float3(1.0, 0.85, 0.55), r);\n    if (colors < 1.5) return mix(float3(0.20, 0.55, 1.0), float3(0.62, 0.95, 1.0), r);\n    if (colors < 2.5) return r < 0.3 ? float3(1.0, 0.30, 0.22) : r < 0.55 ? float3(1.0, 0.74, 0.30) : r < 0.75 ? float3(0.30, 0.75, 1.0) : r < 0.9 ? float3(0.95, 0.35, 0.90) : float3(0.40, 1.0, 0.65);\n    if (colors < 3.5) return 0.62 + 0.38 * cos(6.2831853 * (r + float3(0.0, 0.33, 0.67)));\n    return float3(color.rgb);\n}\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float unit = min(size.x, size.y);\n    float3 light = float3(0.0);\n    for (int j = 0; j < 3; j++) {\n        float s = float(j);\n        float cell = unit * max(discSize, 0.05) * (0.62 - 0.14 * s);\n        float2 p = coord / cell + float2(seed * 3.7 + s * 11.3, seed * 1.9 + s * 5.1) + float2(sin(time * 0.21 + s), -time * 0.10 * (1.0 + 0.4 * s)) * drift;\n        float2 home = floor(p);\n        for (int k = 0; k < 9; k++) {\n            float2 c = home + float2(mod(float(k), 3.0) - 1.0, floor(float(k) / 3.0) - 1.0);\n            float r1 = hash(c + s * 17.0);\n            if (r1 > amount) continue;\n            float r2 = hash(c + 31.0 + s);\n            float r3 = hash(c + 57.0 + s * 3.0);\n            float2 at = c + 0.5 + 0.38 * (float2(r2, r3) - 0.5) * 2.0;\n            float rad = 0.20 + 0.32 * hash(c + 91.0);\n            float d = length(p - at) / rad;\n            float edge = mix(2.0 / (rad * cell), 0.75, clamp(soft, 0.0, 1.0));\n            float disc = 1.0 - smoothstep(1.0 - edge, 1.0 + edge * 0.35, d);\n            float rim = ring * exp(-pow((d - 0.93) / max(0.07 + 0.3 * soft, 0.02), 2.0)) * 0.9;\n            float beat = 1.0 - twinkle * (0.5 + 0.5 * sin(time * (0.8 + 2.4 * r2) + r3 * 6.2831853));\n            light += shade(r3) * (disc * (0.32 + 0.12 * d) + rim * disc) * beat * (0.45 + 0.55 * r2);\n        }\n    }\n    light *= brightness * 1.35;\n    float3 base = only > 0.5 ? float3(0.0) : float3(src.rgb / src.a);\n    float3 o = 1.0 - (1.0 - clamp(base, 0.0, 1.0)) * exp(-light);\n    float al = only > 0.5 ? clamp(max(o.r, max(o.g, o.b)), 0.0, 1.0) : 1.0;\n    return half4(half3(clamp(o, 0.0, al)) * src.a, src.a * half(al));\n}\n"
+}

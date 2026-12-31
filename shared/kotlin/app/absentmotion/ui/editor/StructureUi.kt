@@ -301,7 +301,7 @@ internal suspend fun importModel(context: Context, state: EditorState, picked: L
             modelFileName(resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
                 ?: uri.lastPathSegment ?: "model")
         }
-        val main = names.indexOfFirst { it.substringAfterLast('.').lowercase() in setOf("obj", "glb", "gltf") }
+        val main = names.indexOfFirst { it.substringAfterLast('.').lowercase() in setOf("obj", "glb", "gltf", "stl") }
         if (main < 0) return@withContext context.getString(R.string.model_choose_file) to 0
         val folder = File(ProjectStore(context).mediaDir(state.projectId), "model-${System.currentTimeMillis()}")
         var added = false
