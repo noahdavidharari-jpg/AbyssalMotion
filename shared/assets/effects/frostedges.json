@@ -1,0 +1,68 @@
+{
+ "id": "frostedges",
+ "name": "Frost",
+ "category": "procedural",
+ "since": "6.3.0",
+ "description": "Ice crystals grow from the borders toward the middle. Animate Amount to freeze the picture.",
+ "aliases": [
+  "Ice",
+  "Freeze",
+  "Frozen"
+ ],
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "scale",
+   "label": "Crystal Size",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "bend",
+   "label": "Refraction",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Frosted Blur",
+   "type": "float",
+   "default": 18,
+   "min": 0,
+   "max": 120,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#dff3ff"
+  },
+  {
+   "id": "seed",
+   "label": "Variation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nuniform float amount;\nuniform float scale;\nuniform float bend;\nuniform float blur;\nlayout(color) uniform half4 color;\nuniform float seed;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nfloat crack(float2 p) {\n    float2 i = floor(p);\n    float a = 9.0;\n    float b = 9.0;\n    for (int j = 0; j < 9; j++) {\n        float2 o = float2(mod(float(j), 3.0) - 1.0, floor(float(j) / 3.0) - 1.0);\n        float d = length(o + float2(hash(i + o), hash(i + o + 27.0)) - fract(p));\n        if (d < a) { b = a; a = d; } else if (d < b) b = d;\n    }\n    return b - a;\n}\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0 || amount <= 0.0) return src;\n    float unit = min(size.x, size.y);\n    float2 u = coord / size;\n    float rim = min(min(u.x * size.x, (1.0 - u.x) * size.x), min(u.y * size.y, (1.0 - u.y) * size.y)) / (0.5 * unit);\n    float2 p = coord / (unit * 0.11 * max(scale, 0.05)) + seed * 3.3;\n    float n = cloud(p * 0.7);\n    float2 w = p * 1.3 + (float2(noise(p * 0.9), noise(p * 0.9 + 9.0)) - 0.5) * 0.7;\n    float c1 = crack(w);\n    float c2 = crack(w * 2.7 + 4.0);\n    float needles = pow(1.0 - clamp(c1, 0.0, 1.0), 26.0) * 0.7 + pow(1.0 - clamp(c2, 0.0, 1.0), 14.0) * 0.4;\n    float ice = smoothstep(0.0, 0.42, amount * 1.45 - rim - 0.08 - (n - 0.5) * 0.7 + needles * 0.10);\n    float2 o = (float2(c1, c2) - 0.35) * unit * 0.05 * bend * ice;\n    float2 q = clamp(coord + o, float2(0.5), size - 0.5);\n    float3 c = mix(un(image.eval(q)), un(blurred.eval(q)), ice * clamp(blur / 6.0, 0.0, 1.0));\n    c = mix(c, float3(color.rgb), ice * (0.18 + 0.30 * n));\n    c += float3(color.rgb) * needles * ice * 0.55;\n    return pm(c, float(src.a));\n}\n"
+}

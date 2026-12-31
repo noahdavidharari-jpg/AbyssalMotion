@@ -1,0 +1,91 @@
+{
+ "id": "prismlens",
+ "name": "Prism Lens",
+ "category": "distort",
+ "since": "6.3.0",
+ "description": "Looks through a glass prism: ghost copies around a clear center, with rainbow edges.",
+ "aliases": [
+  "Crystal Lens",
+  "Ghost Copies",
+  "Prism Photo"
+ ],
+ "params": [
+  {
+   "id": "copies",
+   "label": "Copies",
+   "type": "float",
+   "default": 5,
+   "min": 2,
+   "max": 12,
+   "step": 1
+  },
+  {
+   "id": "spread",
+   "label": "Distance",
+   "type": "float",
+   "default": 0.22,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Copies Strength",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "clear",
+   "label": "Clear Center",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "rainbow",
+   "label": "Rainbow",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1
+  },
+  {
+   "id": "spin",
+   "label": "Spin Speed",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": -1,
+   "max": 2,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float copies;\nuniform float spread;\nuniform float strength;\nuniform float clear;\nuniform float rainbow;\nuniform float angle;\nuniform float spin;\nuniform float2 center;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float unit = min(size.x, size.y);\n    float2 c = center * size;\n    float n = max(floor(copies), 2.0);\n    float3 sum = float3(0.0);\n    for (int i = 0; i < 12; i++) {\n        if (float(i) >= n) break;\n        float a = radians(angle) + time * spin + float(i) / n * 6.2831853;\n        float2 o = float2(cos(a), sin(a)) * spread * unit;\n        float2 lo = float2(0.5);\n        float2 hi = size - 0.5;\n        float k = 0.09 * rainbow;\n        sum += float3(un(image.eval(clamp(coord + o * (1.0 - k), lo, hi))).r, un(image.eval(clamp(coord + o, lo, hi))).g, un(image.eval(clamp(coord + o * (1.0 + k), lo, hi))).b);\n    }\n    float edge = smoothstep(clear, clear + 0.45, length(coord - c) / (0.5 * unit));\n    float3 base = un(src);\n    float3 ghost = 1.0 - (1.0 - base * 0.62) * (1.0 - sum / n * 0.95);\n    return pm(mix(base, ghost, edge * strength), float(src.a));\n}\n"
+}

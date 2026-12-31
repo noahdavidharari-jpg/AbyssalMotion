@@ -286,7 +286,7 @@ private const val MaxClipBox = 30_000f
 private val PictureClip = 24.dp
 
 private val BarInset = 2.5.dp
-private val BarRadius get() = if (deskLayout) 4.dp else 2.dp
+private val BarRadius get() = if (deskLayout) 5.dp else 7.dp
 private val BarShadowHeight = 2.dp
 private val LabelInset = 14.dp
 private val MaxLabel get() = if (deskLayout) 240.dp else 120.dp

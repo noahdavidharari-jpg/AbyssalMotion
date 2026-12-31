@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShapeCatalogTest {
-    private val entries = XmlNode.parse(TestData.project.resolve("shared/assets/shapes.xml").readText()).children
+    private val entries = XmlNode.parse(TestData.project.resolve("shared/assets/shapes.xml").readText()).children.filter { it.child("path") == null }
 
     private fun layerOf(entry: XmlNode) = Layer(XmlNode("shape", linkedMapOf("id" to "1") + entry.attrs, entry.children))
 

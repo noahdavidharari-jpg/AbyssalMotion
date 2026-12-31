@@ -43,6 +43,7 @@ enum class MotionCategory(@StringRes val label: Int) {
     Blur(R.string.animation_category_blur),
     Light(R.string.animation_category_light),
     Warp(R.string.animation_category_warp),
+    Reveal(R.string.animation_category_reveal),
 }
 
 class Motion(
@@ -72,6 +73,11 @@ fun slide(dir: Dir) = Look("location") { r, w, h, s -> r.copyOf().also { it[0] +
 fun scaled(inK: Float, outK: Float) = Look("scale") { r, _, _, s -> FloatArray(r.size) { r[it] * if (s < 0) inK else outK } }
 fun turn(degrees: Float) = Look("rotation") { r, _, _, s -> floatArrayOf(r[0] + s * degrees) }
 private val Drop = Look("location") { r, _, h, _ -> r.copyOf().also { it[1] -= 0.6f * h } }
+
+private val Rise = Look("location") { r, _, h, _ -> r.copyOf().also { it[1] += 0.6f * h } }
+fun drift(dir: Dir, part: Float) = Look("location") { r, w, h, s -> r.copyOf().also { it[0] += s * dir.x * w * part; it[1] += s * dir.y * h * part } }
+fun diagonal(x: Float, y: Float) = Look("location") { r, w, h, s -> r.copyOf().also { it[0] += s * x * w; it[1] += s * y * h } }
+fun sized(x: Float, y: Float) = Look("scale") { r, _, _, _ -> floatArrayOf(r[0] * x, r.getOrElse(1) { r[0] } * y) }
 
 private fun number(v: Float) = formatFloats(floatArrayOf(v))
 private fun overlay(color: String) = Fx("absent.solid", mapOf("amount" to (0f to 1f)), mapOf("color" to color, "blend" to number(0f)))
@@ -221,6 +227,76 @@ object Animations {
             listOf(MirrorFx, Fx("absent.wavewarp", mapOf("magnitude" to (0f to 9f), "phase" to (0f to 6f)), mapOf("spacing" to number(160f)))), MotionCategory.Warp),
         Motion("pinch-pull", R.string.motion_pinch_pull, Overshoot, listOf(scaled(1.1f, 1.1f)),
             listOf(MirrorFx, Fx("absent.bulge", mapOf("amount" to (0f to 0.8f)), mapOf("radius" to number(1.2f))), Fx("absent.chromaticzoomblur", mapOf("amount" to (0f to 0.5f)))), MotionCategory.Warp),
+        Motion("soft-slide-left", R.string.motion_soft_slide_left, EaseOut, listOf(drift(Dir.Left, 0.18f), Fade), category = MotionCategory.Basic),
+        Motion("soft-slide-right", R.string.motion_soft_slide_right, EaseOut, listOf(drift(Dir.Right, 0.18f), Fade), category = MotionCategory.Basic),
+        Motion("soft-slide-up", R.string.motion_soft_slide_up, EaseOut, listOf(drift(Dir.Up, 0.18f), Fade), category = MotionCategory.Basic),
+        Motion("soft-slide-down", R.string.motion_soft_slide_down, EaseOut, listOf(drift(Dir.Down, 0.18f), Fade), category = MotionCategory.Basic),
+        Motion("grow-soft", R.string.motion_grow_soft, EaseOut, listOf(scaled(0.85f, 1.15f), Fade), category = MotionCategory.Basic),
+        Motion("diagonal-down", R.string.motion_diagonal_down, EaseOut, listOf(diagonal(1f, 1f)), category = MotionCategory.Basic),
+        Motion("diagonal-up", R.string.motion_diagonal_up, EaseOut, listOf(diagonal(1f, -1f)), category = MotionCategory.Basic),
+        Motion("open-wide", R.string.motion_open_wide, EaseOut, listOf(sized(0.01f, 1f)), category = MotionCategory.Basic),
+        Motion("open-tall", R.string.motion_open_tall, EaseOut, listOf(sized(1f, 0.01f)), category = MotionCategory.Basic),
+        Motion("roll-in", R.string.motion_roll_in, EaseOut, listOf(slide(Dir.Right), turn(360f)), category = MotionCategory.Basic),
+        Motion("quarter-turn", R.string.motion_quarter_turn, EaseOut, listOf(turn(90f), scaled(0.5f, 0.5f), Fade), category = MotionCategory.Basic),
+        Motion("pop-elastic", R.string.motion_pop_elastic, Elastic, listOf(scaled(0.05f, 0.05f)), category = MotionCategory.Bounce),
+        Motion("rubber", R.string.motion_rubber, Elastic, listOf(sized(1.7f, 0.55f)), category = MotionCategory.Bounce),
+        Motion("jelly", R.string.motion_jelly, Elastic, listOf(sized(0.6f, 1.55f)), category = MotionCategory.Bounce),
+        Motion("drop-elastic", R.string.motion_drop_elastic, Elastic, listOf(Drop), category = MotionCategory.Bounce),
+        Motion("rise-bounce", R.string.motion_rise_bounce, Bouncy, listOf(Rise), category = MotionCategory.Bounce),
+        Motion("elastic-left", R.string.motion_elastic_left, Elastic, listOf(drift(Dir.Left, 0.45f)), category = MotionCategory.Bounce),
+        Motion("elastic-right", R.string.motion_elastic_right, Elastic, listOf(drift(Dir.Right, 0.45f)), category = MotionCategory.Bounce),
+        Motion("twist-bounce", R.string.motion_twist_bounce, Elastic, listOf(turn(45f), scaled(0.55f, 0.55f)), category = MotionCategory.Bounce),
+        Motion("spin-3d", R.string.motion_spin_3d, EaseOut, listOf(scaled(0.35f, 0.35f), Fade), listOf(FlipFx(mapOf("rotY" to (0f to 360f)))), MotionCategory.ThreeD),
+        Motion("diagonal-3d", R.string.motion_diagonal_3d, EaseOut, listOf(Fade), listOf(FlipFx(mapOf("rotX" to (0f to 65f), "rotY" to (0f to 65f)))), MotionCategory.ThreeD),
+        Motion("fold-3d", R.string.motion_fold_3d, EaseOut, listOf(drift(Dir.Down, 0.25f), Fade), listOf(FlipFx(mapOf("rotX" to (0f to -88f)))), MotionCategory.ThreeD),
+        Motion("fly-3d", R.string.motion_fly_3d, Snap, listOf(drift(Dir.Up, 0.7f), scaled(0.4f, 1.6f), Fade), listOf(FlipFx(mapOf("rotX" to (0f to 70f)))), MotionCategory.ThreeD),
+        Motion("card-3d", R.string.motion_card_3d, Overshoot, listOf(scaled(0.7f, 0.7f), Fade), listOf(FlipFx(mapOf("rotY" to (0f to 180f)))), MotionCategory.ThreeD),
+        Motion("screw-3d", R.string.motion_screw_3d, EaseOut, listOf(turn(180f), scaled(0.3f, 0.3f), Fade), listOf(FlipFx(mapOf("rotX" to (0f to 180f)))), MotionCategory.ThreeD),
+        Motion("ink", R.string.motion_ink, EaseInOut, emptyList(), listOf(Fx("absent.organicreveal", mapOf("progress" to (0f to 1f)))), MotionCategory.Reveal),
+        Motion("burn", R.string.motion_burn, EaseInOut, emptyList(), listOf(Fx("absent.burnreveal", mapOf("progress" to (0f to 1f)))), MotionCategory.Reveal),
+        Motion("iris", R.string.motion_iris, EaseInOut, emptyList(), listOf(Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(0f)))), MotionCategory.Reveal),
+        Motion("heart", R.string.motion_heart, EaseInOut, emptyList(), listOf(Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(1f)))), MotionCategory.Reveal),
+        Motion("star", R.string.motion_star, EaseInOut, emptyList(), listOf(Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(2f), "spin" to number(0.25f)))), MotionCategory.Reveal),
+        Motion("diamond", R.string.motion_diamond, EaseInOut, emptyList(), listOf(Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(3f)))), MotionCategory.Reveal),
+        Motion("strips", R.string.motion_strips, EaseInOut, emptyList(), listOf(Fx("absent.stripsreveal", mapOf("progress" to (0f to 1f)))), MotionCategory.Reveal),
+        Motion("blinds", R.string.motion_blinds, EaseInOut, emptyList(), listOf(Fx("absent.stripsreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(1f), "delay" to number(0.2f)))), MotionCategory.Reveal),
+        Motion("strips-cross", R.string.motion_strips_cross, EaseInOut, emptyList(), listOf(Fx("absent.stripsreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(2f), "delay" to number(0.25f), "strips" to number(10f)))), MotionCategory.Reveal),
+        Motion("tiles", R.string.motion_tiles, EaseInOut, emptyList(), listOf(Fx("absent.tilesreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(0f), "order" to number(1f)))), MotionCategory.Reveal),
+        Motion("tiles-spin", R.string.motion_tiles_spin, EaseInOut, emptyList(), listOf(Fx("absent.tilesreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(1f)))), MotionCategory.Reveal),
+        Motion("tiles-fall", R.string.motion_tiles_fall, EaseInOut, emptyList(), listOf(Fx("absent.tilesreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(3f)))), MotionCategory.Reveal),
+        Motion("dust", R.string.motion_dust, EaseInOut, emptyList(), listOf(Fx("absent.vaporize", mapOf("progress" to (0f to 1f)), mapOf("colorMode" to number(1f)))), MotionCategory.Reveal),
+        Motion("shatter", R.string.motion_shatter, EaseInOut, emptyList(), listOf(Fx("absent.fracture3d", mapOf("progress" to (0f to 1f)))), MotionCategory.Reveal),
+        Motion("page-curl", R.string.motion_page_curl, EaseInOut, emptyList(), listOf(Fx("absent.pagecurl", mapOf("progress" to (0f to 1f)))), MotionCategory.Reveal),
+        Motion("tv-off", R.string.motion_tv_off, EaseInOut, emptyList(), listOf(Fx("absent.tvoff", mapOf("progress" to (0f to 1f)))), MotionCategory.Reveal),
+        Motion("light-leak", R.string.motion_light_leak, EaseOut, listOf(Fade), listOf(Fx("absent.lightleak", mapOf("strength" to (0f to 3f)), mapOf("spread" to number(1.4f), "side" to number(5f), "speed" to number(1.5f)))), MotionCategory.Light),
+        Motion("negative", R.string.motion_negative, EaseOut, emptyList(), listOf(Fx("absent.invert", mapOf("amount" to (0f to 1f)))), MotionCategory.Light),
+        Motion("hue-spin", R.string.motion_hue_spin, EaseOut, listOf(scaled(1.12f, 1.12f)), listOf(Fx("absent.hueshift", mapOf("hue" to (0f to 360f)))), MotionCategory.Light),
+        Motion("star-flash", R.string.motion_star_flash, EaseOut, emptyList(), listOf(Fx("absent.starglints", mapOf("intensity" to (0f to 4f)), mapOf("threshold" to number(0.55f), "reach" to number(220f))), Fx("absent.exposure", mapOf("stops" to (0f to 1.6f)))), MotionCategory.Light),
+        Motion("neon-flicker", R.string.motion_neon_flicker, Easing.Linear, listOf(Fade), listOf(Fx("absent.flicker", mapOf("intensity" to (0f to 1f)), mapOf("speed" to number(10f)))), MotionCategory.Light),
+        Motion("slice-glitch", R.string.motion_slice_glitch, EaseOut, emptyList(), listOf(Fx("absent.sliceshift", mapOf("amount" to (0f to 0.6f)), mapOf("rate" to number(20f), "split" to number(0.8f))), Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.15f)))), MotionCategory.Glitch),
+        Motion("slice-in", R.string.motion_slice_in, Snap, emptyList(), listOf(Fx("absent.sliceshift", mapOf("amount" to (0f to 2f)), mapOf("pattern" to number(1f), "slices" to number(10f), "uneven" to number(0f), "split" to number(0f)))), MotionCategory.Glitch),
+        Motion("pixel-stretch", R.string.motion_pixel_stretch, EaseOut, listOf(Fade), listOf(Fx("absent.pixelstretch", mapOf("reach" to (0f to 2f)), mapOf("from" to number(0.02f), "fade" to number(0.1f), "wave" to number(0.6f)))), MotionCategory.Glitch),
+        Motion("crt-glitch", R.string.motion_crt_glitch, EaseOut, listOf(scaled(1.12f, 1.12f)), listOf(Fx("absent.crtscreen", mapOf("curve" to (0f to 1.2f), "dots" to (0f to 0.8f), "bleed" to (0f to 3f), "lines" to (0f to 0.7f)), mapOf("roll" to number(0f), "shine" to number(0f), "corners" to number(0f))), Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.2f)))), MotionCategory.Glitch),
+        Motion("cyber", R.string.motion_cyber, Whip, emptyList(), listOf(Fx("absent.hueshift", mapOf("hue" to (0f to 180f))), Fx("absent.sliceshift", mapOf("amount" to (0f to 0.4f)), mapOf("rate" to number(30f), "split" to number(1f))), Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.4f)))), MotionCategory.Glitch),
+        Motion("vortex-blur", R.string.motion_vortex_blur, EaseOut, listOf(Fade), listOf(Fx("absent.vortexblur", mapOf("strength" to (0f to 0.8f)), mapOf("radius" to number(1.6f)))), MotionCategory.Blur),
+        Motion("streak-zoom", R.string.motion_streak_zoom, Snap, listOf(scaled(0.6f, 1.6f)), listOf(Fx("absent.zoomstreaks", mapOf("zoom" to (0f to 0.5f)))), MotionCategory.Blur),
+        Motion("streak-left", R.string.motion_streak_left, Whip, listOf(slide(Dir.Left)), listOf(Fx("absent.linearstreaks", mapOf("reach" to (0f to 600f)))), MotionCategory.Blur),
+        Motion("streak-right", R.string.motion_streak_right, Whip, listOf(slide(Dir.Right)), listOf(Fx("absent.linearstreaks", mapOf("reach" to (0f to 600f)))), MotionCategory.Blur),
+        Motion("dream", R.string.motion_dream, EaseOut, listOf(scaled(1.12f, 1.12f), Fade), listOf(BlurFx, Fx("absent.lightglow", mapOf("intensity" to (0f to 3f)), mapOf("threshold" to number(0.3f), "blur" to number(90f)))), MotionCategory.Blur),
+        Motion("blur-rise", R.string.motion_blur_rise, EaseOut, listOf(drift(Dir.Up, 0.12f), Fade), listOf(BlurFx), MotionCategory.Blur),
+        Motion("squeeze", R.string.motion_squeeze, Elastic, emptyList(), listOf(MirrorFx, Fx("absent.squeeze", mapOf("amount" to (0f to 1.2f)))), MotionCategory.Warp),
+        Motion("water-ripple", R.string.motion_water_ripple, EaseOut, listOf(Fade), listOf(Fx("absent.ripple", mapOf("amplitude" to (0f to 60f)), mapOf("wavelength" to number(70f), "speed" to number(5f)))), MotionCategory.Warp),
+        Motion("heat-in", R.string.motion_heat_in, EaseOut, listOf(Fade), listOf(Fx("absent.heathaze", mapOf("strength" to (0f to 4f)), mapOf("speed" to number(3f)))), MotionCategory.Warp),
+        Motion("fisheye", R.string.motion_fisheye, Overshoot, listOf(scaled(1.15f, 1.15f)), listOf(Fx("absent.fisheye", mapOf("amount" to (0f to 100f)))), MotionCategory.Warp),
+        Motion("melt-noise", R.string.motion_melt_noise, EaseOut, listOf(Fade), listOf(Fx("absent.turbulentdisplace", mapOf("strength" to (0f to 1.4f)), mapOf("scale" to number(1.5f)))), MotionCategory.Warp),
+        Motion("flag-in", R.string.motion_flag_in, EaseOut, listOf(Fade), listOf(Fx("absent.flagwave", mapOf("amount" to (0f to 30f)), mapOf("speed" to number(2f), "pin" to number(0f), "shading" to number(0.3f)))), MotionCategory.Warp),
+        Motion("punch", R.string.motion_punch, Snap, listOf(scaled(1.7f, 0.6f)), listOf(MirrorFx, ZoomBlurFx, Fx("absent.exposure", mapOf("stops" to (0f to 1.2f)))), MotionCategory.Aggressive),
+        Motion("earthquake", R.string.motion_earthquake, EaseOut, listOf(scaled(1.2f, 1.2f)), listOf(shakeFx(190f, 12f, "slack" to number(0.4f)), MirrorFx, MotionBlurFx), MotionCategory.Aggressive),
+        Motion("whip-spin", R.string.motion_whip_spin, Snap, listOf(turn(140f), scaled(0.7f, 1.3f)), listOf(MirrorFx, Fx("absent.spinblur", mapOf("sweep" to (0f to 30f)))), MotionCategory.Aggressive),
+        Motion("slam-down", R.string.motion_slam_down, Elastic, listOf(drift(Dir.Down, 0.35f)), listOf(shakeFx(50f, 14f, "angle" to number(90f)), MirrorFx, Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.2f)))), MotionCategory.Aggressive),
+        Motion("smash", R.string.motion_smash, Snap, listOf(scaled(1.3f, 1.3f)), listOf(Fx("absent.sliceshift", mapOf("amount" to (0f to 0.35f)), mapOf("rate" to number(24f), "split" to number(0.6f))), shakeFx(60f, 15f), Fx("absent.exposure", mapOf("stops" to (0f to 1.5f)))), MotionCategory.Aggressive),
+        Motion("micro-shake", R.string.motion_micro_shake, EaseOut, emptyList(), listOf(shakeFx(16f, 16f, "slack" to number(0.2f)), MirrorFx), MotionCategory.Shake),
+        Motion("sway-in", R.string.motion_sway_in, EaseSine, listOf(turn(5f), scaled(1.12f, 1.12f)), listOf(shakeFx(60f, 2f, "slack" to number(0.9f)), MirrorFx, MotionBlurFx), MotionCategory.Shake),
     )
 
     val Loops: List<Pair<String, Int>> = listOf(
@@ -228,6 +304,22 @@ object Animations {
         "camera-shake" to R.string.motion_camera_shake, "heartbeat" to R.string.motion_heartbeat,
         "flicker" to R.string.motion_flicker, "jitter" to R.string.motion_jitter, "sway" to R.string.motion_sway,
         "handheld" to R.string.motion_handheld,
+        "breathe" to R.string.motion_loop_breathe,
+        "hop" to R.string.motion_loop_hop,
+        "pendulum" to R.string.motion_loop_pendulum,
+        "diagonal" to R.string.motion_loop_diagonal,
+        "orbit" to R.string.motion_loop_orbit,
+        "depth" to R.string.motion_loop_depth,
+        "tremble" to R.string.motion_loop_tremble,
+        "spin-back" to R.string.motion_loop_spin_back,
+        "blink" to R.string.motion_loop_blink,
+        "fade" to R.string.motion_loop_fade,
+        "hit" to R.string.motion_loop_hit,
+        "shine" to R.string.motion_loop_shine,
+        "waves" to R.string.motion_loop_waves,
+        "flag" to R.string.motion_loop_flag,
+        "heat" to R.string.motion_loop_heat,
+        "glitch" to R.string.motion_loop_glitch,
     )
 
     fun find(id: String?): Motion? = InOut.firstOrNull { it.id == id }
@@ -245,6 +337,22 @@ object Animations {
             "flicker" -> Fx("absent.flicker", emptyMap(), mapOf("intensity" to number(0.35f), "speed" to number(2 * hz)))
             "jitter" -> Fx("absent.randomjitter", emptyMap(), mapOf("magnitude" to number(0.012f * h), "frequency" to number(12 * hz)))
             "sway" -> Fx("absent.oscillate", emptyMap(), mapOf("angle" to number(0f), "magnitude" to number(0.02f * h), "frequency" to number(hz)))
+            "breathe" -> Fx("absent.pulsesize", emptyMap(), mapOf("shrink" to number(0.97f), "grow" to number(1.03f), "frequency" to number(hz)))
+            "hop" -> Fx("absent.oscillate", emptyMap(), mapOf("angle" to number(90f), "magnitude" to number(0.05f * h), "frequency" to number(2 * hz)))
+            "pendulum" -> Fx("absent.swing", emptyMap(), mapOf("angle1" to number(-20f), "angle2" to number(20f), "freq" to number(hz)))
+            "diagonal" -> Fx("absent.oscillate", emptyMap(), mapOf("angle" to number(45f), "magnitude" to number(0.025f * h), "frequency" to number(hz)))
+            "orbit" -> Fx("absent.oscillate", emptyMap(), mapOf("direction" to number(2f), "magnitude" to number(0.04f * h), "frequency" to number(hz)))
+            "depth" -> Fx("absent.pulsesize", emptyMap(), mapOf("shrink" to number(0.8f), "grow" to number(1.2f), "frequency" to number(hz), "wave" to number(1f)))
+            "tremble" -> Fx("absent.autoshake", emptyMap(), mapOf("magnitude" to number(0.004f * h), "frequency" to number((8 * hz).coerceAtMost(16f)), "slack" to number(0.2f)))
+            "spin-back" -> Fx("absent.spin", emptyMap(), mapOf("rpm" to number(-60f * hz)))
+            "blink" -> Fx("absent.blink", emptyMap(), mapOf("frequency" to number(hz)))
+            "fade" -> Fx("absent.pulseopacity", emptyMap(), mapOf("frequency" to number(hz)))
+            "hit" -> Fx("absent.impact", emptyMap(), mapOf("mode" to number(1f), "every" to number(ms / 1000f), "duration" to number((ms / 1000f * 0.8f).coerceAtMost(0.6f))))
+            "shine" -> Fx("absent.lightsweep", emptyMap(), mapOf("speed" to number((7.27f * hz).coerceAtMost(10f))))
+            "waves" -> Fx("absent.wavewarp", emptyMap(), mapOf("magnitude" to number(5f), "spacing" to number(140f), "speed" to number(hz)))
+            "flag" -> Fx("absent.flagwave", emptyMap(), mapOf("speed" to number(hz)))
+            "heat" -> Fx("absent.heathaze", emptyMap(), mapOf("strength" to number(1.5f), "speed" to number(hz)))
+            "glitch" -> Fx("absent.sliceshift", emptyMap(), mapOf("amount" to number(0.12f), "rate" to number((8 * hz).coerceAtMost(30f)), "split" to number(1f)))
             else -> null
         }
     }
@@ -259,6 +367,8 @@ enum class TransitionCategory(@StringRes val label: Int) {
     Light(R.string.animation_category_light),
     Shake(R.string.animation_category_shake),
     Glitch(R.string.animation_category_glitch),
+    Reveal(R.string.animation_category_reveal),
+    ThreeD(R.string.animation_category_3d),
 }
 
 enum class TransitionKind(val id: String, @StringRes val label: Int, val overlap: Boolean, val dir: Dir = Dir.Left) {
@@ -287,7 +397,69 @@ enum class TransitionKind(val id: String, @StringRes val label: Int, val overlap
     SeamlessZoomIn("seamless-zoom-in", R.string.transition_seamless_zoom_in, false), SeamlessZoomOut("seamless-zoom-out", R.string.transition_seamless_zoom_out, false),
     SeamlessSpin("seamless-spin", R.string.transition_seamless_spin, false), CardTurn("card-turn", R.string.transition_card_turn, false),
     PinchCut("pinch-cut", R.string.transition_pinch_cut, false), StretchWhip("stretch-whip", R.string.transition_stretch_whip, false),
-    ImpactCut("impact-cut", R.string.transition_impact_cut, false), PeakFlash("peak-flash", R.string.transition_peak_flash, false);
+    ImpactCut("impact-cut", R.string.transition_impact_cut, false), PeakFlash("peak-flash", R.string.transition_peak_flash, false),
+    InkReveal("reveal-ink", R.string.motion_ink, true),
+    BurnReveal("reveal-burn", R.string.motion_burn, true),
+    IrisReveal("reveal-iris", R.string.motion_iris, true),
+    HeartReveal("reveal-heart", R.string.motion_heart, true),
+    StarReveal("reveal-star", R.string.motion_star, true),
+    DiamondReveal("reveal-diamond", R.string.motion_diamond, true),
+    StripsReveal("reveal-strips", R.string.motion_strips, true),
+    BlindsReveal("reveal-blinds", R.string.motion_blinds, true),
+    StripsCrossReveal("reveal-strips-cross", R.string.motion_strips_cross, true),
+    TilesReveal("reveal-tiles", R.string.motion_tiles, true),
+    TilesSpinReveal("reveal-tiles-spin", R.string.motion_tiles_spin, true),
+    TilesFallReveal("reveal-tiles-fall", R.string.motion_tiles_fall, true),
+    DustReveal("reveal-dust", R.string.motion_dust, true),
+    ShatterReveal("reveal-shatter", R.string.motion_shatter, true),
+    PageCurlReveal("reveal-page-curl", R.string.motion_page_curl, true),
+    TvSwitch("tv-switch", R.string.transition_tv_switch, false),
+    CubeLeft("cube-left", R.string.transition_cube_left, true, Dir.Left),
+    CoverLeft("cover-left", R.string.transition_cover_left, true, Dir.Left),
+    CubeRight("cube-right", R.string.transition_cube_right, true, Dir.Right),
+    CoverRight("cover-right", R.string.transition_cover_right, true, Dir.Right),
+    CubeUp("cube-up", R.string.transition_cube_up, true, Dir.Up),
+    CoverUp("cover-up", R.string.transition_cover_up, true, Dir.Up),
+    CubeDown("cube-down", R.string.transition_cube_down, true, Dir.Down),
+    CoverDown("cover-down", R.string.transition_cover_down, true, Dir.Down),
+    FlipOver("flip-over", R.string.transition_flip_over, false),
+    Tumble("tumble", R.string.transition_tumble, true),
+    SpinThreeD("spin-3d", R.string.motion_spin_3d, false),
+    ZoomDepth("fly-through", R.string.transition_fly_through, true),
+    LeakCut("light-leak", R.string.motion_light_leak, true),
+    NegativeCut("negative", R.string.motion_negative, false),
+    HueCut("hue-spin", R.string.motion_hue_spin, false),
+    StarCut("star-flash", R.string.motion_star_flash, false),
+    DarkCut("dark-blink", R.string.transition_dark_blink, false),
+    SliceCut("slice-cut", R.string.motion_slice_glitch, false),
+    SliceSwap("slice-swap", R.string.transition_slice_swap, true),
+    PixelStretchCut("pixel-stretch", R.string.motion_pixel_stretch, false),
+    CrtCut("crt-cut", R.string.motion_crt_glitch, false),
+    CyberCut("cyber-cut", R.string.motion_cyber, false),
+    VortexCut("vortex-blur", R.string.motion_vortex_blur, true),
+    DreamCut("dream", R.string.motion_dream, true),
+    StreakZoomCut("streak-zoom", R.string.motion_streak_zoom, false),
+    StreakLeft("streak-left", R.string.motion_streak_left, false, Dir.Left),
+    StreakRight("streak-right", R.string.motion_streak_right, false, Dir.Right),
+    BlurCut("blur-cut", R.string.transition_blur_cut, false),
+    SqueezeCut("squeeze-cut", R.string.motion_squeeze, false),
+    FisheyeCut("fisheye-cut", R.string.motion_fisheye, false),
+    RippleCut("ripple-cut", R.string.motion_water_ripple, true),
+    HeatCut("heat-cut", R.string.motion_heat_in, true),
+    TurbulenceCut("turbulence-cut", R.string.motion_melt_noise, true),
+    SeamlessSpinBack("seamless-spin-back", R.string.transition_seamless_spin_back, false),
+    SeamlessHalfTurn("seamless-half-turn", R.string.transition_seamless_half_turn, false),
+    SpinZoomCut("spin-zoom", R.string.transition_spin_zoom, false),
+    ChromaZoomCut("chroma-zoom", R.string.motion_chroma_zoom, false),
+    Earthquake("earthquake", R.string.motion_earthquake, false),
+    PunchCut("punch-cut", R.string.motion_punch, false),
+    SmashCut("smash-cut", R.string.motion_smash, false),
+    SeamlessDiagonal("seamless-diagonal", R.string.transition_seamless_diagonal, false),
+    ElasticSlide("elastic-slide", R.string.transition_elastic_slide, true, Dir.Left),
+    BounceDown("bounce-down", R.string.transition_bounce_down, true, Dir.Down),
+    DiagonalWipe("diagonal-wipe", R.string.transition_diagonal_wipe, true),
+    SoftWipe("soft-wipe", R.string.transition_soft_wipe, true),
+    FanWipe("fan-wipe", R.string.transition_fan_wipe, true);
 
     val category: TransitionCategory get() = when (this) {
         CrossDissolve, DipBlack, DipWhite, NoiseDissolve -> TransitionCategory.Basic
@@ -298,6 +470,15 @@ enum class TransitionKind(val id: String, @StringRes val label: Int, val overlap
         Glow, Flash, FlashCut, PeakFlash -> TransitionCategory.Light
         Shake, WhipPanShake, ImpactCut -> TransitionCategory.Shake
         Glitch, GlitchSnap, Pixelate -> TransitionCategory.Glitch
+        InkReveal, BurnReveal, IrisReveal, HeartReveal, StarReveal, DiamondReveal, StripsReveal, BlindsReveal, StripsCrossReveal, TilesReveal, TilesSpinReveal, TilesFallReveal, DustReveal, ShatterReveal, PageCurlReveal, TvSwitch -> TransitionCategory.Reveal
+        CubeLeft, CubeRight, CubeUp, CubeDown, FlipOver, Tumble, SpinThreeD, ZoomDepth -> TransitionCategory.ThreeD
+        CoverLeft, CoverRight, CoverUp, CoverDown, SeamlessDiagonal, ElasticSlide, BounceDown -> TransitionCategory.Slide
+        LeakCut, NegativeCut, HueCut, StarCut, DarkCut -> TransitionCategory.Light
+        SliceCut, SliceSwap, PixelStretchCut, CrtCut, CyberCut -> TransitionCategory.Glitch
+        VortexCut, DreamCut, StreakZoomCut, StreakLeft, StreakRight, BlurCut -> TransitionCategory.Blur
+        SqueezeCut, FisheyeCut, RippleCut, HeatCut, TurbulenceCut, SeamlessSpinBack, SeamlessHalfTurn, SpinZoomCut, ChromaZoomCut -> TransitionCategory.Zoom
+        Earthquake, PunchCut, SmashCut -> TransitionCategory.Shake
+        DiagonalWipe, SoftWipe, FanWipe -> TransitionCategory.Wipe
     }
 
     fun sides(bOnTop: Boolean, bothFade: Boolean): Pair<Motion, Motion> {
@@ -366,6 +547,68 @@ enum class TransitionKind(val id: String, @StringRes val label: Int, val overlap
             StretchWhip -> pair(Snap, listOf(slide(dir), Wide), fx = listOf(MirrorFx, Fx("absent.directionalblur", mapOf("blurLength" to (0f to 260f)), mapOf("angle" to number(0f)))))
             ImpactCut -> pair(Snap, listOf(scaled(1.35f, 1.35f)), fx = listOf(shakeFx(60f, 14f), MirrorFx, ZoomBlurFx, Fx("absent.exposure", mapOf("stops" to (0f to 1.2f)))))
             PeakFlash -> pair(Snap, listOf(scaled(1.12f, 1.12f)), fx = listOf(Fx("absent.exposure", mapOf("stops" to (0f to 5f))), Fx("absent.lightglow", mapOf("intensity" to (0f to 3f)), mapOf("threshold" to number(0.35f), "blur" to number(90f)))))
+            InkReveal -> Fx("absent.organicreveal", mapOf("progress" to (0f to 1f))).let { topOnly(bOnTop, it, it) }
+            BurnReveal -> Fx("absent.burnreveal", mapOf("progress" to (0f to 1f))).let { topOnly(bOnTop, it, it) }
+            IrisReveal -> Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(0f))).let { topOnly(bOnTop, it, it) }
+            HeartReveal -> Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(1f))).let { topOnly(bOnTop, it, it) }
+            StarReveal -> Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(2f), "spin" to number(0.25f))).let { topOnly(bOnTop, it, it) }
+            DiamondReveal -> Fx("absent.shapereveal", mapOf("progress" to (0f to 1f)), mapOf("shape" to number(3f))).let { topOnly(bOnTop, it, it) }
+            StripsReveal -> Fx("absent.stripsreveal", mapOf("progress" to (0f to 1f))).let { topOnly(bOnTop, it, it) }
+            BlindsReveal -> Fx("absent.stripsreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(1f), "delay" to number(0.2f))).let { topOnly(bOnTop, it, it) }
+            StripsCrossReveal -> Fx("absent.stripsreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(2f), "delay" to number(0.25f), "strips" to number(10f))).let { topOnly(bOnTop, it, it) }
+            TilesReveal -> Fx("absent.tilesreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(0f), "order" to number(1f))).let { topOnly(bOnTop, it, it) }
+            TilesSpinReveal -> Fx("absent.tilesreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(1f))).let { topOnly(bOnTop, it, it) }
+            TilesFallReveal -> Fx("absent.tilesreveal", mapOf("progress" to (0f to 1f)), mapOf("kind" to number(3f))).let { topOnly(bOnTop, it, it) }
+            DustReveal -> Fx("absent.vaporize", mapOf("progress" to (0f to 1f)), mapOf("colorMode" to number(1f))).let { topOnly(bOnTop, it, it) }
+            ShatterReveal -> Fx("absent.fracture3d", mapOf("progress" to (0f to 1f))).let { topOnly(bOnTop, it, it) }
+            PageCurlReveal -> Fx("absent.pagecurl", mapOf("progress" to (0f to 1f))).let { topOnly(bOnTop, it, it) }
+            TvSwitch -> pair(EaseInOut, emptyList(), fx = listOf(Fx("absent.tvoff", mapOf("progress" to (0f to 1f)))))
+            CubeLeft -> Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotY" to (0f to -78f))))) to Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotY" to (0f to 78f)))))
+            CoverLeft -> if (bOnTop) pair(EaseInOut, listOf(drift(dir, 0.3f)), listOf(slide(dir))) else pair(EaseInOut, listOf(slide(dir)), listOf(drift(dir, 0.3f)))
+            CubeRight -> Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotY" to (0f to 78f))))) to Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotY" to (0f to -78f)))))
+            CoverRight -> if (bOnTop) pair(EaseInOut, listOf(drift(dir, 0.3f)), listOf(slide(dir))) else pair(EaseInOut, listOf(slide(dir)), listOf(drift(dir, 0.3f)))
+            CubeUp -> Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotX" to (0f to 78f))))) to Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotX" to (0f to -78f)))))
+            CoverUp -> if (bOnTop) pair(EaseInOut, listOf(drift(dir, 0.3f)), listOf(slide(dir))) else pair(EaseInOut, listOf(slide(dir)), listOf(drift(dir, 0.3f)))
+            CubeDown -> Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotX" to (0f to -78f))))) to Motion(id, label, EaseInOut, listOf(slide(dir)), listOf(FlipFx(mapOf("rotX" to (0f to 78f)))))
+            CoverDown -> if (bOnTop) pair(EaseInOut, listOf(drift(dir, 0.3f)), listOf(slide(dir))) else pair(EaseInOut, listOf(slide(dir)), listOf(drift(dir, 0.3f)))
+            FlipOver -> Motion(id, label, EaseSine, fx = listOf(FlipFx(mapOf("rotX" to (0f to 90f))))) to Motion(id, label, EaseSine, fx = listOf(FlipFx(mapOf("rotX" to (0f to -90f)))))
+            Tumble -> pair(EaseInOut, listOf(scaled(0.35f, 0.35f)) + fadeA, listOf(scaled(0.35f, 0.35f)) + fadeB, listOf(FlipFx(mapOf("rotX" to (0f to 70f), "rotY" to (0f to 140f)))))
+            SpinThreeD -> pair(Snap, listOf(scaled(0.6f, 0.6f)), fx = listOf(FlipFx(mapOf("rotY" to (0f to 270f)))))
+            ZoomDepth -> pair(Snap, listOf(scaled(0.2f, 3f)) + fadeA, listOf(scaled(0.2f, 3f)) + fadeB, listOf(FlipFx(mapOf("rotX" to (0f to 35f))), ZoomBlurFx))
+            LeakCut -> pair(EaseInOut, fadeA, fadeB, listOf(Fx("absent.lightleak", mapOf("strength" to (0f to 3f)), mapOf("spread" to number(1.4f), "side" to number(5f), "speed" to number(1.5f)))))
+            NegativeCut -> pair(EaseOut, emptyList(), fx = listOf(Fx("absent.invert", mapOf("amount" to (0f to 1f)))))
+            HueCut -> pair(EaseInOut, listOf(scaled(1.15f, 1.15f)), fx = listOf(Fx("absent.hueshift", mapOf("hue" to (0f to 180f)))))
+            StarCut -> pair(Snap, emptyList(), fx = listOf(Fx("absent.starglints", mapOf("intensity" to (0f to 4f)), mapOf("threshold" to number(0.55f), "reach" to number(220f))), Fx("absent.exposure", mapOf("stops" to (0f to 2.4f)))))
+            DarkCut -> pair(EaseInOut, listOf(scaled(1.08f, 1.08f)), fx = listOf(Fx("absent.exposure", mapOf("stops" to (0f to -4f))), BlurFx))
+            SliceCut -> pair(EaseOut, emptyList(), fx = listOf(Fx("absent.sliceshift", mapOf("amount" to (0f to 0.9f)), mapOf("rate" to number(24f), "split" to number(0.8f))), Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.2f)))))
+            SliceSwap -> Fx("absent.sliceshift", mapOf("amount" to (0f to 2f)), mapOf("pattern" to number(1f), "slices" to number(12f), "uneven" to number(0f), "split" to number(0f))).let { topOnly(bOnTop, it, it) }
+            PixelStretchCut -> pair(EaseInOut, emptyList(), fx = listOf(Fx("absent.pixelstretch", mapOf("reach" to (0f to 2f)), mapOf("from" to number(0.02f), "fade" to number(0.05f), "wave" to number(0.8f)))))
+            CrtCut -> pair(EaseOut, listOf(scaled(1.15f, 1.15f)), fx = listOf(Fx("absent.crtscreen", mapOf("curve" to (0f to 1.2f), "dots" to (0f to 0.8f), "bleed" to (0f to 3f), "lines" to (0f to 0.7f)), mapOf("roll" to number(0f), "shine" to number(0f), "corners" to number(0f))), Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.35f)))))
+            CyberCut -> pair(Whip, emptyList(), fx = listOf(Fx("absent.hueshift", mapOf("hue" to (0f to 180f))), Fx("absent.sliceshift", mapOf("amount" to (0f to 0.5f)), mapOf("rate" to number(30f), "split" to number(1f))), Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.5f)))))
+            VortexCut -> pair(EaseInOut, fadeA, fadeB, listOf(Fx("absent.vortexblur", mapOf("strength" to (0f to 0.8f)), mapOf("radius" to number(1.6f)))))
+            DreamCut -> pair(EaseInOut, fadeA, fadeB, listOf(BlurFx, Fx("absent.lightglow", mapOf("intensity" to (0f to 3f)), mapOf("threshold" to number(0.3f), "blur" to number(90f)))))
+            StreakZoomCut -> pair(Snap, listOf(scaled(0.5f, 2f)), fx = listOf(MirrorFx, Fx("absent.zoomstreaks", mapOf("zoom" to (0f to 0.5f)))))
+            StreakLeft -> pair(Snap, listOf(slide(dir)), fx = listOf(MirrorFx, Fx("absent.linearstreaks", mapOf("reach" to (0f to 600f)))))
+            StreakRight -> pair(Snap, listOf(slide(dir)), fx = listOf(MirrorFx, Fx("absent.linearstreaks", mapOf("reach" to (0f to 600f)))))
+            BlurCut -> pair(Snap, listOf(scaled(1.1f, 1.1f)), fx = listOf(MirrorFx, Fx("absent.blur", mapOf("strength" to (0f to 90f)))))
+            SqueezeCut -> pair(Snap, listOf(scaled(1.2f, 1.2f)), fx = listOf(MirrorFx, Fx("absent.squeeze", mapOf("amount" to (0f to 1.6f))), ZoomBlurFx))
+            FisheyeCut -> pair(Snap, listOf(scaled(0.7f, 1.8f)), fx = listOf(MirrorFx, Fx("absent.fisheye", mapOf("amount" to (0f to 100f))), ZoomBlurFx))
+            RippleCut -> pair(EaseInOut, fadeA, fadeB, listOf(Fx("absent.ripple", mapOf("amplitude" to (0f to 60f)), mapOf("wavelength" to number(70f), "speed" to number(5f)))))
+            HeatCut -> pair(EaseInOut, fadeA, fadeB, listOf(Fx("absent.heathaze", mapOf("strength" to (0f to 4f)), mapOf("speed" to number(3f))), Fx("absent.blur", mapOf("strength" to (0f to 20f)))))
+            TurbulenceCut -> pair(EaseInOut, fadeA, fadeB, listOf(Fx("absent.turbulentdisplace", mapOf("strength" to (0f to 1.8f)), mapOf("scale" to number(1.5f)))))
+            SeamlessSpinBack -> pair(Snap, listOf(turn(-90f)), fx = listOf(MirrorFx, Fx("absent.spinblur", mapOf("sweep" to (0f to 22f)))))
+            SeamlessHalfTurn -> pair(Snap, listOf(turn(180f)), fx = listOf(MirrorFx, Fx("absent.spinblur", mapOf("sweep" to (0f to 34f)))))
+            SpinZoomCut -> pair(Snap, listOf(turn(120f), scaled(0.5f, 2.2f)), fx = listOf(MirrorFx, Fx("absent.spinblur", mapOf("sweep" to (0f to 26f))), ZoomBlurFx))
+            ChromaZoomCut -> pair(Snap, listOf(scaled(0.6f, 2f)), fx = listOf(MirrorFx, Fx("absent.chromaticzoomblur", mapOf("amount" to (0f to 0.9f)))))
+            Earthquake -> pair(EaseOut, listOf(scaled(1.2f, 1.2f)), fx = listOf(shakeFx(170f, 12f, "slack" to number(0.4f)), MirrorFx, MotionBlurFx))
+            PunchCut -> pair(Snap, listOf(scaled(1.7f, 1.7f)), fx = listOf(MirrorFx, ZoomBlurFx, Fx("absent.exposure", mapOf("stops" to (0f to 1.6f))), Fx("absent.rgbsplit", mapOf("strength" to (0f to 0.25f)))))
+            SmashCut -> pair(Snap, listOf(scaled(1.3f, 1.3f)), fx = listOf(Fx("absent.sliceshift", mapOf("amount" to (0f to 0.35f)), mapOf("rate" to number(24f), "split" to number(0.6f))), shakeFx(70f, 15f), Fx("absent.exposure", mapOf("stops" to (0f to 2f)))))
+            SeamlessDiagonal -> pair(Snap, listOf(diagonal(1f, 1f)), fx = listOf(MirrorFx, Fx("absent.directionalblur", mapOf("blurLength" to (0f to 220f)), mapOf("angle" to number(45f)))))
+            ElasticSlide -> pair(Elastic, listOf(slide(dir)))
+            BounceDown -> pair(Bouncy, listOf(slide(dir)))
+            DiagonalWipe -> topOnly(bOnTop, Fx("absent.wipe", mapOf("start" to (0f to 1f)), mapOf("angle" to number(45f), "feather" to number(20f))), Fx("absent.wipe", mapOf("start" to (0f to 1f)), mapOf("angle" to number(225f), "feather" to number(20f))))
+            SoftWipe -> topOnly(bOnTop, Fx("absent.wipe", mapOf("start" to (0f to 1f)), mapOf("angle" to number(0f), "feather" to number(100f))), Fx("absent.wipe", mapOf("start" to (0f to 1f)), mapOf("angle" to number(180f), "feather" to number(100f))))
+            FanWipe -> topOnly(bOnTop, Fx("absent.radialwipe", mapOf("progress" to (0f to 360f)), mapOf("direction" to number(0f), "count" to number(8f), "feather" to number(3f))), Fx("absent.radialwipe", mapOf("progress" to (0f to 360f)), mapOf("direction" to number(1f), "count" to number(8f), "feather" to number(3f))))
         }
     }
 

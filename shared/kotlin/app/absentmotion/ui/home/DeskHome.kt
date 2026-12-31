@@ -877,6 +877,10 @@ internal fun Modifier.timelineBack(settings: AppSettings): Modifier {
 
 @Composable
 internal fun HomePicture(settings: AppSettings) {
+    if (settings.homePicture == null) {
+        SeaBackdrop()
+        return
+    }
     val picture = rememberHomePicture(settings) ?: return
     Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = settings.homePictureOpacity / 100f, filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium)
 }

@@ -21,6 +21,15 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.3.0] - Abyssal Motion
+
+- 28 new effects: Ink Reveal, Burn Away, Shape Reveal, Strips Reveal, Tiles Reveal, TV Switch Off, CRT Screen, Reeded Glass, Oil Painting, Pencil Sketch, Comic Book, Thermal Vision, Star Glints, Heat Haze, Prism Lens, Slice Shift, Infinite Zoom, Pixel Stretch, Rim Light, Inner Shadow, Neon Sign, Metal, Glitter, Fire, Hologram, Triple Outline, Retro Grid and Frost.
+- 62 new transitions, 70 new in and out animations and 16 new loops, with the new categories Reveal and 3D.
+- 65 new shapes.
+- Color LUTs (.cube, 1D and 3D) open as added effects.
+- 13 ready-made curves in the easing panel.
+- The home screen has a sea backdrop, shows projects as cards by default and starts with a card for the latest project. Timeline bars have rounder corners.
+
 ## [6.2.0] - Abyssal Motion
 
 - First version of Abyssal Motion, based on AbsentMotion 6.1.1.

@@ -1,0 +1,74 @@
+{
+ "id": "neonsign",
+ "name": "Neon Sign",
+ "category": "drawing",
+ "since": "6.3.0",
+ "description": "Turns text or a shape into a glass neon tube with a glow around it and a real flicker.",
+ "aliases": [
+  "Neon Text",
+  "Neon Tube",
+  "Sign"
+ ],
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff2f8e"
+  },
+  {
+   "id": "tube",
+   "label": "Tube Width",
+   "type": "float",
+   "default": 7,
+   "min": 1,
+   "max": 60,
+   "step": 0.1
+  },
+  {
+   "id": "blur",
+   "label": "Glow Size",
+   "type": "float",
+   "default": 60,
+   "min": 4,
+   "max": 300,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "flicker",
+   "label": "Flicker",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "fill",
+   "label": "Fill Inside",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "power",
+   "label": "Power",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nlayout(color) uniform half4 color;\nuniform float tube;\nuniform float blur;\nuniform float glow;\nuniform float flicker;\nuniform float fill;\nuniform float power;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    float lit = 1.0 - flicker * step(0.86, noise(float2(time * 11.0, 3.0))) * (0.5 + 0.5 * noise(float2(time * 57.0, 9.0)));\n    lit *= power * (1.0 - flicker * 0.06 * sin(time * 120.0));\n    float in_ = 1.0;\n    float out_ = 0.0;\n    for (int i = 0; i < 24; i++) {\n        float a = float(i) * 0.2617994;\n        float s = float(image.eval(coord + tube * 0.5 * float2(cos(a), sin(a))).a);\n        in_ = min(in_, s);\n        out_ = max(out_, s);\n    }\n    float ring = clamp(out_ - in_, 0.0, 1.0);\n    float body = float(image.eval(coord).a);\n    float m = max(ring, fill > 0.5 ? body : 0.0);\n    float halo = clamp(float(blurred.eval(coord).a) * 1.3, 0.0, 1.0);\n    float3 tint = float3(color.rgb);\n    float hot = m * (0.55 + 0.45 * noise(coord / 40.0));\n    float3 c = tint * halo * halo * glow * lit * 0.95 + mix(tint * 0.22, mix(tint, float3(1.0), 0.72), lit) * m + tint * hot * lit * 0.3;\n    float al = clamp(max(m, halo * halo * glow * lit * 0.95), 0.0, 1.0);\n    return half4(half3(clamp(c, 0.0, 1.0)), half(al));\n}\n"
+}

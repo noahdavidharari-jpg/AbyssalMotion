@@ -1,0 +1,75 @@
+{
+ "id": "glitter",
+ "name": "Glitter",
+ "category": "drawing",
+ "since": "6.3.0",
+ "description": "Covers the layer in glitter that catches the light and twinkles.",
+ "aliases": [
+  "Sparkles",
+  "Shimmer Text"
+ ],
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffcf4d"
+  },
+  {
+   "id": "grain",
+   "label": "Grain Size",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 40,
+   "step": 0.1
+  },
+  {
+   "id": "sparkle",
+   "label": "Sparkle",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Twinkle Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 6,
+   "step": 0.01
+  },
+  {
+   "id": "rainbow",
+   "label": "Rainbow",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "keep",
+   "label": "Keep Own Color",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nlayout(color) uniform half4 color;\nuniform float grain;\nuniform float sparkle;\nuniform float speed;\nuniform float rainbow;\nuniform float keep;\nuniform float amount;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float3 c = float3(0.0);\n    float3 base = mix(float3(color.rgb), un(src), keep);\n    for (int k = 0; k < 2; k++) {\n        float2 p = coord / (max(grain, 1.0) * (1.0 + float(k) * 0.9)) + float(k) * 17.3;\n        float2 i = floor(p);\n        float near = 9.0;\n        float id = 0.0;\n        for (int j = 0; j < 9; j++) {\n            float2 o = float2(mod(float(j), 3.0) - 1.0, floor(float(j) / 3.0) - 1.0);\n            float2 at = o + float2(hash(i + o), hash(i + o + 19.0)) - fract(p);\n            float d = dot(at, at);\n            if (d < near) { near = d; id = hash(i + o + 53.0); }\n        }\n        float turn = sin(id * 40.0 + time * speed * (1.5 + 3.0 * id) + (coord.x + coord.y) * 0.012);\n        float hit = pow(0.5 + 0.5 * turn, 14.0);\n        float3 hue = 0.6 + 0.4 * cos(6.2831853 * (id + float3(0.0, 0.33, 0.67)));\n        c += mix(base, base * hue * 1.6, rainbow) * (0.32 + 0.62 * id) * 0.55 + mix(float3(1.0), hue + 0.3, rainbow) * hit * sparkle * (0.5 + 0.5 * id);\n    }\n    return pm(mix(un(src), c, amount), float(src.a));\n}\n"
+}

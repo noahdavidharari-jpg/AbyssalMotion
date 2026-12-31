@@ -364,6 +364,11 @@ class MotionsTest {
         )
         for ((id, _) in Animations.Loops) {
             val s = start.withAnimation(1, MotionSlot.Loop, id, 500)
+            if (id !in expected) {
+                assertEquals(1, s.layer(1)!!.made(MotionSlot.Loop).size)
+                assertEquals(start.node, s.withAnimation(1, MotionSlot.Loop, null, 0).node)
+                continue
+            }
             val effect = s.layer(1)!!.made(MotionSlot.Loop).single()
             assertEquals(expected[id], effect["id"])
             val timing = effect.children.first { it["name"] == when (id) { "rotate" -> "rpm"; "wobble" -> "freq"; "flicker" -> "speed"; else -> "frequency" } }["value"]

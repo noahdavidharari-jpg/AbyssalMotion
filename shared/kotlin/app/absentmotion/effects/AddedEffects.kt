@@ -129,7 +129,7 @@ internal suspend fun List<AddedEffectPreview>.withMissingPictures(render: suspen
     return map { if (it in bare) it.copy(picture = made[it.effect.definition.key]?.picture) else it }
 }
 
-internal fun isAddedEffectFile(name: String): Boolean = name.substringAfterLast('.', "").lowercase(Locale.ROOT) in setOf("json", "abmfx")
+internal fun isAddedEffectFile(name: String): Boolean = name.substringAfterLast('.', "").lowercase(Locale.ROOT) in setOf("json", "abmfx", "cube")
 
 private fun InputStream.effectBytes(limit: Int = AddedEffectMaxBytes): ByteArray = ByteArrayOutputStream().use { out ->
     val buffer = ByteArray(8192)
@@ -188,9 +188,10 @@ private fun readAddedEffects(name: String, bytes: ByteArray, cacheDir: File): Li
     readAddedEffectEntries(name, bytes, cacheDir).map { (_, effect) -> effect.getOrThrow() }
 
 internal fun readAddedEffectEntries(name: String, input: InputStream, cacheDir: File, official: Boolean = false) =
-    readAddedEffectEntries(name, input.effectBytes(if (official) app.absentmotion.library.OfficialPackMaxBytes.toInt() else AddedEffectMaxBytes), cacheDir, official)
+    readAddedEffectEntries(name, input.effectBytes(if (isCubeFile(name)) CubeFileMaxBytes else if (official) app.absentmotion.library.OfficialPackMaxBytes.toInt() else AddedEffectMaxBytes), cacheDir, official)
 
 private fun readAddedEffectEntries(name: String, bytes: ByteArray, cacheDir: File, official: Boolean = false): List<Pair<String, Result<AddedEffect>>> {
+    if (isCubeFile(name)) return listOf(name to runCatching { parseAddedEffect(cubeEffect(name, bytes)) })
     val most = if (official) OfficialPackEffects else MaxPackEffects
     require(isAddedEffectFile(name) && bytes.size in 1..(if (official) app.absentmotion.library.OfficialPackMaxBytes.toInt() else AddedEffectMaxBytes))
     if (name.endsWith(".json", ignoreCase = true)) return listOf(effectEntry(name, bytes))
@@ -246,7 +247,7 @@ internal fun readAddedEffectUri(context: Context, uri: Uri, fromPicker: Boolean 
         fromPicker -> return Result.failure(IllegalArgumentException())
         else -> return null
     }
-    val bytes = runCatching { requireNotNull(resolver.openInputStream(uri)).use { it.effectBytes() } }
+    val bytes = runCatching { requireNotNull(resolver.openInputStream(uri)).use { it.effectBytes(if (isCubeFile(filename)) CubeFileMaxBytes else AddedEffectMaxBytes) } }
     if (!fromPicker && filename.endsWith(".json", ignoreCase = true)) {
         val text = bytes.getOrNull()?.toString(Charsets.UTF_8) ?: return null
         val json = runCatching { JSONObject(text) }.getOrNull()

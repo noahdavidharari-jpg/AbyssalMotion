@@ -49,23 +49,25 @@ internal fun Motion.tilePicture(): TilePicture {
     val ids = fx.map { it.id.removePrefix("absent.") }.toSet()
     fun uses(vararg names: String) = names.any { it in ids }
     return when {
-        uses("glitch", "pixelate", "blocknoise", "vhs") -> TilePicture.Glitch
+        uses("glitch", "pixelate", "blocknoise", "vhs", "sliceshift", "crtscreen", "pixelstretch") -> TilePicture.Glitch
         uses("rgbsplit", "chromaticzoomblur") -> TilePicture.Split
-        uses("exposure", "lightglow", "saturationvibrance") -> TilePicture.Light
-        uses("flip") -> TilePicture.Flip
+        uses("exposure", "lightglow", "saturationvibrance", "lightleak", "invert", "hueshift", "starglints", "flicker", "burnreveal", "tvoff") -> TilePicture.Light
+        uses("flip", "pagecurl", "fracture3d") -> TilePicture.Flip
         uses("autoshake", "randomjitter") -> if (uses("motionblur", "radialblur")) TilePicture.BlurShake else TilePicture.Shake
-        uses("bulge", "wavewarp", "twirl") -> TilePicture.Warp
+        uses("bulge", "wavewarp", "twirl", "squeeze", "ripple", "heathaze", "fisheye", "turbulentdisplace", "flagwave", "organicreveal") -> TilePicture.Warp
         uses("blur") -> TilePicture.Blur
-        uses("directionalblur", "smear", "motionblur", "radialblur", "spinblur", "echo") -> TilePicture.MotionBlur
+        uses("directionalblur", "smear", "motionblur", "radialblur", "spinblur", "echo", "vortexblur", "zoomstreaks", "linearstreaks") -> TilePicture.MotionBlur
         category == MotionCategory.Bounce -> TilePicture.Bounce
         else -> TilePicture.Move
     }
 }
 
 internal fun loopPicture(id: String): TilePicture = when (id) {
-    "pulse", "heartbeat", "wobble", "sway" -> TilePicture.Bounce
-    "camera-shake", "jitter", "handheld" -> TilePicture.Shake
-    "flicker" -> TilePicture.Light
+    "pulse", "heartbeat", "wobble", "sway", "breathe", "hop", "pendulum", "diagonal", "orbit", "depth" -> TilePicture.Bounce
+    "camera-shake", "jitter", "handheld", "tremble", "hit" -> TilePicture.Shake
+    "flicker", "blink", "fade", "shine" -> TilePicture.Light
+    "waves", "flag", "heat" -> TilePicture.Warp
+    "glitch" -> TilePicture.Glitch
     else -> TilePicture.Move
 }
 
@@ -78,6 +80,8 @@ internal fun TransitionCategory.pictures(): Pair<TilePicture, TilePicture> = whe
     TransitionCategory.Light -> TilePicture.Light to TilePicture.Bounce
     TransitionCategory.Shake -> TilePicture.Shake to TilePicture.BlurShake
     TransitionCategory.Glitch -> TilePicture.Glitch to TilePicture.Split
+    TransitionCategory.Reveal -> TilePicture.Light to TilePicture.Warp
+    TransitionCategory.ThreeD -> TilePicture.Flip to TilePicture.Move
 }
 
 private val RedChannelFilter = ColorFilter.colorMatrix(
@@ -155,6 +159,10 @@ private class Pose(
     var rotX: Float = 0f,
     var rotY: Float = 0f,
     var mirrored: Boolean = false,
+    var tall: Float = 1f,
+    var cut: String? = null,
+    var cutKind: Int = 0,
+    var cutAmount: Float = 0f,
 )
 
 private fun Motion.pose(u: Float, inSide: Boolean, w: Float, h: Float): Pose {
@@ -169,7 +177,11 @@ private fun Motion.pose(u: Float, inSide: Boolean, w: Float, h: Float): Pose {
     for (look in looks) when (look.prop) {
         "opacity" -> pose.alpha *= 1f + (look.away(floatArrayOf(1f), w, h, sign)[0] - 1f) * f
         "location" -> look.away(floatArrayOf(0f, 0f, 0f), w, h, sign).let { pose.dx += it[0] * f; pose.dy += it[1] * f }
-        "scale" -> pose.scale *= 1f + (look.away(floatArrayOf(1f, 1f), w, h, sign)[0] - 1f) * f
+        "scale" -> look.away(floatArrayOf(1f, 1f), w, h, sign).let {
+            val across = 1f + (it[0] - 1f) * f
+            pose.scale *= across
+            pose.tall *= (1f + (it[1] - 1f) * f) / if (abs(across) < 0.01f) 0.01f else across
+        }
         "rotation" -> pose.turn += look.away(floatArrayOf(0f), w, h, sign)[0] * f
     }
     val amount = f.coerceIn(0f, 1f)
@@ -227,6 +239,27 @@ private fun Motion.pose(u: Float, inSide: Boolean, w: Float, h: Float): Pose {
             }
             "absent.echo" -> pose.zoomSmear = max(pose.zoomSmear, amount)
             "absent.twirl" -> pose.turn += 40f * amount
+            "absent.organicreveal", "absent.burnreveal", "absent.vaporize", "absent.fracture3d", "absent.pagecurl", "absent.shapereveal", "absent.stripsreveal", "absent.tilesreveal" -> {
+                pose.cut = effect.id.removePrefix("absent.")
+                pose.cutKind = (effect.fixed["shape"] ?: effect.fixed["kind"])?.toFloatOrNull()?.toInt() ?: 0
+                pose.cutAmount = amount
+            }
+            "absent.tvoff" -> {
+                pose.tall *= (1f - amount * 1.8f).coerceAtLeast(0.03f)
+                if (amount > 0.55f) pose.scale *= ((1f - amount) / 0.45f).coerceIn(0.02f, 1f)
+                pose.glow = max(pose.glow, amount)
+            }
+            "absent.lightleak" -> pose.tint = Color(0xFFFF7A3A).copy(alpha = 0.75f * amount)
+            "absent.starglints" -> pose.glow = max(pose.glow, amount)
+            "absent.invert" -> pose.tint = Color.White.copy(alpha = 0.7f * amount)
+            "absent.hueshift" -> pose.tint = Color.hsv((amount * 360f).coerceIn(0f, 360f), 0.8f, 1f, 0.55f * (1f - abs(2f * amount - 1f)))
+            "absent.flicker" -> pose.alpha *= if (sin(u * 71f) > 0f) 1f else 1f - amount
+            "absent.sliceshift", "absent.pixelstretch", "absent.crtscreen" -> pose.glitch = max(pose.glitch, amount)
+            "absent.vortexblur" -> pose.spinSmear = max(pose.spinSmear, amount)
+            "absent.zoomstreaks" -> pose.zoomSmear = max(pose.zoomSmear, amount)
+            "absent.linearstreaks" -> pose.smear = max(pose.smear, amount)
+            "absent.squeeze", "absent.fisheye" -> pose.bulge = max(pose.bulge, amount)
+            "absent.ripple", "absent.heathaze", "absent.turbulentdisplace", "absent.flagwave" -> pose.wave = max(pose.wave, amount)
             "absent.flip" -> {
                 pose.rotX += (effect.keyed["rotX"]?.second ?: 0f) * amount
                 pose.rotY += (effect.keyed["rotY"]?.second ?: 0f) * amount
@@ -253,6 +286,66 @@ private fun applyExposure(pose: Pose, keyed: Map<String, Pair<Float, Float>>, am
         else -> {
             val flash = (stops / 1.8f + offset * 2.5f).coerceIn(0f, 1f)
             pose.tint = Color.White.copy(alpha = 0.9f * flash)
+        }
+    }
+}
+
+private fun mixed(x: Int, y: Int): Float = abs(sin(x * 12.9898f + y * 78.233f) * 43758.547f).let { it - floor(it) }
+
+private fun cutPath(pose: Pose, at: Offset, box: Size): Path = Path().apply {
+    val gone = pose.cutAmount.coerceIn(0f, 1f)
+    fun left(turn: Float) = 1f - ((gone - turn * 0.5f) / 0.5f).coerceIn(0f, 1f)
+    val c = Offset(at.x + box.width / 2f, at.y + box.height / 2f)
+    when (pose.cut) {
+        "shapereveal" -> {
+            val reach = kotlin.math.hypot(box.width, box.height) / 2f * (1f - gone) * 1.42f
+            for (i in 0 until 60) {
+                val a = i * 2f * PI.toFloat() / 60f
+                val x = sin(a)
+                val up = cos(a)
+                val r = when (pose.cutKind) {
+                    1 -> {
+                        val g = kotlin.math.cbrt(x * x) * up
+                        var k = 1f
+                        repeat(8) { k = kotlin.math.sqrt(max(1f + g * kotlin.math.cbrt(k * k * k * k * k), 0.05f)) }
+                        k
+                    }
+                    2 -> {
+                        val s = abs(((a / 1.2566371f + 0.5f) % 1f) - 0.5f) * 1.2566371f
+                        1f / ((cos(s) + sin(s) * 1.45f) * 0.855f)
+                    }
+                    3 -> 1f / (abs(x) + abs(up))
+                    else -> 1f
+                } * reach
+                if (i == 0) moveTo(c.x + x * r, c.y - up * r) else lineTo(c.x + x * r, c.y - up * r)
+            }
+            close()
+        }
+        "stripsreveal" -> for (i in 0 until 8) {
+            val high = box.height / 8f
+            val y = at.y + i * high
+            if (pose.cutKind == 1) { val k = 1f - gone; addRect(Rect(at.x, y + high * (1f - k) / 2f, at.x + box.width, y + high * (1f + k) / 2f)) }
+            else {
+                val k = left(i / 7f)
+                if (pose.cutKind == 2 && i % 2 == 1) addRect(Rect(at.x, y, at.x + box.width * k, y + high))
+                else addRect(Rect(at.x + box.width * (1f - k), y, at.x + box.width, y + high))
+            }
+        }
+        "pagecurl" -> addRect(Rect(at.x, at.y, at.x + box.width * (1f - gone), at.y + box.height))
+        else -> {
+            val round = pose.cut != "tilesreveal" && pose.cut != "fracture3d"
+            val across = 6
+            val down = 5
+            val w = box.width / across
+            val h = box.height / down
+            for (x in 0 until across) for (y in 0 until down) {
+                val k = left(mixed(x, y))
+                if (k <= 0f) continue
+                val mid = Offset(at.x + (x + 0.5f) * w, at.y + (y + 0.5f) * h)
+                val grow = if (round) 0.75f else 0.5f
+                val area = Rect(mid.x - w * k * grow, mid.y - h * k * grow, mid.x + w * k * grow, mid.y + h * k * grow)
+                if (round && k < 1f) addOval(area) else addRect(area)
+            }
         }
     }
 }
@@ -317,7 +410,7 @@ private fun DrawScope.drawPose(pose: Pose, color: Color, clip: Boolean, clock: F
     withTransform({
         translate(pose.dx + shakeX + jitterX, pose.dy + shakeY + jitterY)
         rotate(-pose.turn, center)
-        scale(totalScale * squash(pose.rotY), totalScale * squash(pose.rotX), center)
+        scale(totalScale * squash(pose.rotY), totalScale * pose.tall * squash(pose.rotX), center)
     }) {
         if (pose.mirrored) for (x in -2..2) for (y in -2..2) if (x != 0 || y != 0) withTransform({
             translate(x * box.width, y * box.height)
@@ -369,6 +462,7 @@ private fun DrawScope.drawPose(pose: Pose, color: Color, clip: Boolean, clock: F
             photo(at + Offset(side, 0f), 0.42f * alpha, CyanChannelFilter)
         }
         when {
+            pose.cut != null && pose.cutAmount > 0f -> clipPath(cutPath(pose, at, box)) { photo(at) }
             pose.wipe > 0f && pose.clock -> {
                 val v = 1f - pose.wipe.coerceIn(0f, 1f)
                 val start = if (pose.clockFrom > 0f) -90f else -90f + 360f * (1f - v)
@@ -477,6 +571,7 @@ internal fun DrawScope.drawAnimation(motion: Motion, inSide: Boolean, clock: Flo
 
 internal fun DrawScope.drawLoop(id: String, clock: Float, picture: ImageBitmap?) {
     val wave = sin(2f * PI.toFloat() * clock)
+    val turn = cos(2f * PI.toFloat() * clock)
     val pose = when (id) {
         "pulse" -> Pose(scale = 1f + 0.08f * wave)
         "wobble" -> Pose(turn = 7f * wave)
@@ -491,6 +586,22 @@ internal fun DrawScope.drawLoop(id: String, clock: Float, picture: ImageBitmap?)
         "jitter" -> Pose(jitter = 0.75f)
         "handheld" -> Pose(dx = 0.03f * size.width * wave, dy = 0.03f * size.height * cos(4f * PI.toFloat() * clock), scale = 1.06f + 0.02f * wave)
         "sway" -> Pose(dx = 0.08f * size.width * wave)
+        "breathe" -> Pose(scale = 1f + 0.04f * wave)
+        "hop" -> Pose(dy = -0.14f * size.height * abs(wave))
+        "pendulum" -> Pose(turn = 20f * wave)
+        "diagonal" -> Pose(dx = 0.07f * size.width * wave, dy = 0.07f * size.height * wave)
+        "orbit" -> Pose(dx = 0.1f * size.width * wave, dy = 0.1f * size.height * turn)
+        "depth" -> Pose(scale = 1f + 0.18f * wave)
+        "tremble" -> Pose(shakeX = 0.25f, shakeY = 0.25f)
+        "spin-back" -> Pose(turn = 360f * clock)
+        "blink" -> Pose(alpha = if (clock < 0.5f) 1f else 0f)
+        "fade" -> Pose(alpha = 0.55f + 0.45f * wave)
+        "hit" -> Pose(scale = 1f + 0.25f * (1f - clock) * (1f - clock), shakeX = 1f - clock, split = 0.6f * (1f - clock))
+        "shine" -> Pose(glow = 0.6f * (1f - abs(2f * clock - 1f)))
+        "waves" -> Pose(wave = 0.5f)
+        "flag" -> Pose(wave = 0.7f)
+        "heat" -> Pose(wave = 0.25f)
+        "glitch" -> Pose(glitch = 0.5f, split = 0.4f)
         else -> Pose(turn = -360f * clock)
     }
     drawPose(pose, Am.Accent, true, clock, picture)

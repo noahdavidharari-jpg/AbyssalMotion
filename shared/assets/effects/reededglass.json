@@ -1,0 +1,91 @@
+{
+ "id": "reededglass",
+ "name": "Reeded Glass",
+ "category": "distort",
+ "since": "6.3.0",
+ "description": "The picture behind ribbed glass: every rib bends it a little. Animate Shift to make the glass slide.",
+ "aliases": [
+  "Fluted Glass",
+  "Ribbed Glass",
+  "Glass Lines"
+ ],
+ "params": [
+  {
+   "id": "ribs",
+   "label": "Rib Width",
+   "type": "float",
+   "default": 40,
+   "min": 4,
+   "max": 400,
+   "step": 0.5,
+   "drag": 1
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1
+  },
+  {
+   "id": "bend",
+   "label": "Refraction",
+   "type": "float",
+   "default": 0.45,
+   "min": -3,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "shift",
+   "label": "Shift",
+   "type": "float",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Frost",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 120,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "shade",
+   "label": "Shading",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "split",
+   "label": "Color Split",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "form",
+   "label": "Rib Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Round",
+    "Sharp",
+    "Wavy"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nuniform float ribs;\nuniform float angle;\nuniform float bend;\nuniform float shift;\nuniform float blur;\nuniform float shade;\nuniform float split;\nuniform float form;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float a = radians(angle);\n    float2 way = float2(cos(a), sin(a));\n    float w = max(ribs, 2.0);\n    float x = dot(coord, way) + shift * w;\n    if (form > 1.5) x += sin(dot(coord, float2(-way.y, way.x)) / w * 0.9) * w * 0.35;\n    float t = fract(x / w) * 2.0 - 1.0;\n    float push = form > 0.5 && form < 1.5 ? t : t * (0.35 + 0.65 * t * t);\n    float2 o = -way * push * w * bend * 0.9;\n    float2 lo = float2(0.5);\n    float2 hi = size - 0.5;\n    float k = 1.0 + 0.10 * split;\n    float haze = clamp(blur / 8.0, 0.0, 1.0);\n    float3 c = float3(un(image.eval(clamp(coord + o * k, lo, hi))).r, un(image.eval(clamp(coord + o, lo, hi))).g, un(image.eval(clamp(coord + o / k, lo, hi))).b);\n    float3 s = float3(un(blurred.eval(clamp(coord + o * k, lo, hi))).r, un(blurred.eval(clamp(coord + o, lo, hi))).g, un(blurred.eval(clamp(coord + o / k, lo, hi))).b);\n    c = mix(c, s, haze);\n    c *= 1.0 - shade * 0.55 * pow(abs(t), 3.0);\n    c += shade * 0.20 * pow(clamp(1.0 - abs(t + 0.45) * 2.2, 0.0, 1.0), 2.0);\n    return pm(c, float(src.a));\n}\n"
+}

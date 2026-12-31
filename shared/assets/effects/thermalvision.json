@@ -1,0 +1,75 @@
+{
+ "id": "thermalvision",
+ "name": "Thermal Vision",
+ "category": "color",
+ "since": "6.3.0",
+ "description": "A heat camera: dark parts look cold and bright parts look hot, with a choice of color scales.",
+ "aliases": [
+  "Heat Camera",
+  "Night Vision",
+  "Infrared",
+  "Predator"
+ ],
+ "params": [
+  {
+   "id": "scale",
+   "label": "Color Scale",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Classic",
+    "Iron",
+    "White Hot",
+    "Black Hot",
+    "Night Vision"
+   ]
+  },
+  {
+   "id": "heat",
+   "label": "Heat",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "range",
+   "label": "Contrast",
+   "type": "float",
+   "default": 1.1,
+   "min": 0.2,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Softness",
+   "type": "float",
+   "default": 5,
+   "min": 0,
+   "max": 60,
+   "step": 0.1
+  },
+  {
+   "id": "grain",
+   "label": "Sensor Noise",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform shader blurred;\nuniform float scale;\nuniform float heat;\nuniform float range;\nuniform float blur;\nuniform float grain;\nuniform float strength;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nfloat3 ramp(float t) {\n    if (scale < 0.5) {\n        float3 c = mix(float3(0.02, 0.0, 0.16), float3(0.17, 0.05, 0.62), smoothstep(0.0, 0.18, t));\n        c = mix(c, float3(0.03, 0.58, 0.82), smoothstep(0.18, 0.36, t));\n        c = mix(c, float3(0.14, 0.78, 0.32), smoothstep(0.36, 0.50, t));\n        c = mix(c, float3(0.98, 0.88, 0.14), smoothstep(0.50, 0.66, t));\n        c = mix(c, float3(0.95, 0.26, 0.08), smoothstep(0.66, 0.86, t));\n        return mix(c, float3(1.0, 0.95, 0.90), smoothstep(0.90, 1.0, t));\n    }\n    if (scale < 1.5) return clamp(float3(sqrt(t) * 1.12, t * t * t * 1.05 + 0.10 * sin(t * 3.14), sin(t * 6.2831853) * 0.75 * step(t, 0.5) + smoothstep(0.78, 1.0, t)), 0.0, 1.0);\n    if (scale < 2.5) return float3(t);\n    if (scale < 3.5) return float3(1.0 - t);\n    return float3(0.08, 1.0, 0.25) * pow(t, 0.75) * 1.05 + float3(0.35, 0.0, 0.2) * pow(t, 4.0);\n}\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a <= 0.0) return src;\n    float l = mix(luma(un(src)), luma(un(blurred.eval(coord))), clamp(blur / 3.0, 0.0, 0.85));\n    float t = clamp((l - 0.5) * range + 0.5 + heat * 0.5, 0.0, 1.0);\n    t = clamp(t + (hash(floor(coord / 2.0) + floor(time * 24.0) * 7.0) - 0.5) * grain * 0.20, 0.0, 1.0);\n    float3 c = ramp(t);\n    if (scale > 3.5) c *= 1.0 - 0.18 * (0.5 + 0.5 * cos(coord.y * 1.6)) ;\n    return pm(mix(un(src), c, strength), float(src.a));\n}\n"
+}

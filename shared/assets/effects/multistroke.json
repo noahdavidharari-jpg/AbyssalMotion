@@ -1,0 +1,78 @@
+{
+ "id": "multistroke",
+ "name": "Triple Outline",
+ "category": "drawing",
+ "since": "6.3.0",
+ "description": "Up to three outlines around the layer, each with its own width and color, like a sticker or a video thumbnail.",
+ "aliases": [
+  "Sticker Outline",
+  "Multi Stroke",
+  "Thumbnail Outline"
+ ],
+ "params": [
+  {
+   "id": "w1",
+   "label": "Outline 1",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "c1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "w2",
+   "label": "Outline 2",
+   "type": "float",
+   "default": 8,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "c2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff2f6d"
+  },
+  {
+   "id": "w3",
+   "label": "Outline 3",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "drag": 1
+  },
+  {
+   "id": "c3",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#111827"
+  },
+  {
+   "id": "soft",
+   "label": "Softness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "hide",
+   "label": "Outlines Only",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float w1;\nlayout(color) uniform half4 c1;\nuniform float w2;\nlayout(color) uniform half4 c2;\nuniform float w3;\nlayout(color) uniform half4 c3;\nuniform float soft;\nuniform float hide;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nfloat grown(float2 p, float r) {\n    if (r <= 0.2) return float(image.eval(p).a);\n    float a = float(image.eval(p).a);\n    for (int i = 0; i < 40; i++) {\n        float t = float(i) * 0.15707963;\n        float2 d = float2(cos(t), sin(t));\n        a = max(a, max(float(image.eval(p + d * r).a), float(image.eval(p + d * r * 0.62).a)));\n        if (a > 0.999) break;\n    }\n    return a;\n}\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (src.a >= 1.0 && hide < 0.5) return src;\n    float g = 1.0 - 0.6 * soft;\n    float a1 = grown(coord, w1);\n    float a2 = grown(coord, w1 + w2);\n    float a3 = w3 > 0.0 ? grown(coord, w1 + w2 + w3) : a2;\n    half4 o = half4(0.0);\n    o = pm(float3(c3.rgb), a3 * float(c3.a) * g * step(0.01, w3));\n    half4 b = pm(float3(c2.rgb), a2 * float(c2.a) * step(0.01, w2));\n    o = b + o * (1.0 - b.a);\n    half4 a = pm(float3(c1.rgb), a1 * float(c1.a) * step(0.01, w1));\n    o = a + o * (1.0 - a.a);\n    if (hide > 0.5) return o * (1.0 - src.a);\n    return src + o * (1.0 - src.a);\n}\n"
+}

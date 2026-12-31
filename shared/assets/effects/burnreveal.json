@@ -1,0 +1,76 @@
+{
+ "id": "burnreveal",
+ "name": "Burn Away",
+ "category": "opacity",
+ "since": "6.3.0",
+ "description": "Burns the layer like paper: a glowing edge eats it and leaves it black before it is gone. Animate Hidden from 0 to 1.",
+ "aliases": [
+  "Fire Transition",
+  "Paper Burn",
+  "Burning"
+ ],
+ "params": [
+  {
+   "id": "progress",
+   "label": "Hidden",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "scale",
+   "label": "Size",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "edge",
+   "label": "Fire Width",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "charred",
+   "label": "Charred Edge",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Fire Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Fire Color",
+   "type": "color",
+   "default": "#ff7a1a"
+  },
+  {
+   "id": "seed",
+   "label": "Variation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float progress;\nuniform float scale;\nuniform float edge;\nuniform float charred;\nuniform float glow;\nlayout(color) uniform half4 color;\nuniform float seed;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (progress <= 0.0 || src.a <= 0.0) return src;\n    float unit = min(size.x, size.y);\n    float2 p = coord / (unit * 0.38 * max(scale, 0.05)) + seed * 5.3;\n    float n = smoothstep(0.16, 0.84, cloud(p) * 0.94 + noise(p * 11.0) * 0.06);\n    float wide = 0.14 * edge + 0.002;\n    float burnt = 0.20 * charred + 0.002;\n    float d = n - mix(-wide - burnt, 1.0, clamp(progress, 0.0, 1.0));\n    if (d <= 0.0) return half4(0.0);\n    float3 c = un(src) * smoothstep(wide * 0.6, wide + burnt, d);\n    float hot = 1.0 - smoothstep(0.0, wide, d);\n    float flick = 0.8 + 0.2 * noise(p * 6.0 + time * 9.0);\n    c += (float3(color.rgb) * hot * 1.6 + float3(1.0, 0.85, 0.5) * pow(hot, 4.0)) * glow * flick;\n    return pm(c, float(src.a) * smoothstep(0.0, 0.006, d));\n}\n"
+}

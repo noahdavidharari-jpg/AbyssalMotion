@@ -1,0 +1,78 @@
+{
+ "id": "shapereveal",
+ "name": "Shape Reveal",
+ "category": "opacity",
+ "since": "6.3.0",
+ "description": "Opens or closes the layer through a shape, like the end of an old cartoon. Animate Hidden.",
+ "aliases": [
+  "Iris",
+  "Heart Transition",
+  "Circle Wipe"
+ ],
+ "params": [
+  {
+   "id": "progress",
+   "label": "Hidden",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Circle",
+    "Heart",
+    "Star",
+    "Diamond",
+    "Hexagon",
+    "Square"
+   ]
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": -1,
+   "max": 2,
+   "step": 0.001
+  },
+  {
+   "id": "soft",
+   "label": "Softness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "turn",
+   "label": "Rotation",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1
+  },
+  {
+   "id": "spin",
+   "label": "Spin While Closing",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float progress;\nuniform float shape;\nuniform float2 center;\nuniform float soft;\nuniform float turn;\nuniform float spin;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    if (progress <= 0.0 || src.a <= 0.0) return src;\n    float k = 1.0 - clamp(progress, 0.0, 1.0);\n    if (k <= 0.0) return half4(0.0);\n    float2 c = center * size;\n    float far = length(max(abs(c), abs(size - c)));\n    float a = radians(turn + spin * 360.0 * (1.0 - k));\n    float2 d = coord - c;\n    d = float2(cos(a) * d.x + sin(a) * d.y, cos(a) * d.y - sin(a) * d.x) / far;\n    float r;\n    if (shape < 0.5) r = length(d);\n    else if (shape < 1.5) {\n        float len = max(length(d), 0.00001);\n        float2 q = float2(abs(d.x), -d.y) / len;\n        float g = pow(max(q.x, 0.00001), 0.6666667) * q.y;\n        float R = 1.0;\n        for (int i = 0; i < 8; i++) R = sqrt(max(1.0 + g * pow(R, 1.6666667), 0.05));\n        r = len / R;\n    } else if (shape < 2.5) {\n        float an = atan(d.x, -d.y);\n        float s = abs(fract(an / 1.2566371 + 0.5) - 0.5) * 1.2566371;\n        r = length(d) * (cos(s) + sin(s) * 1.45) * 0.855;\n    } else if (shape < 3.5) r = abs(d.x) + abs(d.y);\n    else if (shape < 4.5) { float2 q = abs(d); r = max(q.x * 0.8660254 + q.y * 0.5, q.y) * 1.16; }\n    else r = max(abs(d.x), abs(d.y)) * 1.42;\n    float s = max(soft * 0.4, 1.5 / far);\n    float edge = k * (1.42 + s);\n    return src * half(1.0 - smoothstep(edge - s, edge, r));\n}\n"
+}

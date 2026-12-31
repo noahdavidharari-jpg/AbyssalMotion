@@ -1,0 +1,73 @@
+{
+ "id": "infinitezoom",
+ "name": "Infinite Zoom",
+ "category": "repeat",
+ "since": "6.3.0",
+ "description": "The picture inside itself, forever. It keeps zooming on its own, and Twist turns it into a spiral.",
+ "aliases": [
+  "Droste",
+  "Endless Zoom",
+  "Picture in Picture"
+ ],
+ "params": [
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.4,
+   "min": -4,
+   "max": 4,
+   "step": 0.01
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.01
+  },
+  {
+   "id": "inner",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.05,
+   "max": 0.9,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "twist",
+   "label": "Twist",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 1
+  },
+  {
+   "id": "soft",
+   "label": "Soft Edge",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": -1,
+   "max": 2,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float speed;\nuniform float zoom;\nuniform float inner;\nuniform float twist;\nuniform float soft;\nuniform float2 center;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    float2 c = center * size;\n    float2 d = coord - c;\n    float2 u = d / (0.5 * size);\n    float s = clamp(inner, 0.05, 0.9);\n    float base = -log(s);\n    float r = max(max(abs(u.x), abs(u.y)), 1e-5);\n    if (abs(twist) > 0.01) r = max(length(u), 1e-5);\n    float an = atan(u.y, u.x);\n    float t = (log(r) - (time * speed + zoom) * base) / base + an / 6.2831853 * floor(twist + 0.5);\n    float k = fract(t);\n    float scale = exp((k - 1.0) * base) / r;\n    half4 a = image.eval(c + d * scale);\n    float e = max(soft * 0.6, 0.004);\n    half4 z = image.eval(c + d * scale * s);\n    float m = smoothstep(1.0 - e, 1.0, k);\n    half4 o = mix(a, z, half(m * step(0.01, soft)));\n    return image.eval(clamp(coord, float2(0.5), size - 0.5)).a > 0.0 ? o : half4(0.0);\n}\n"
+}

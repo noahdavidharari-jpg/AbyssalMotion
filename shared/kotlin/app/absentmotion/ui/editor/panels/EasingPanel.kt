@@ -527,11 +527,27 @@ internal fun EditorState.saveCurve() {
     settings.savedCurves = SavedCurves.with(settings.savedCurves, current.toString())
 }
 
+internal val ReadyCurves: List<Pair<Int, Easing>> = listOf(
+    R.string.easing_ready_smooth to Easing("cubicBezier", listOf(0.45f, 0.05f, 0.55f, 0.95f)),
+    R.string.easing_ready_snap to Easing("cubicBezier", listOf(0.16f, 1f, 0.3f, 1f)),
+    R.string.easing_ready_velocity to Easing("cubicBezier", listOf(0.9f, 0f, 0.1f, 1f)),
+    R.string.easing_ready_whip to Easing("cubicBezier", listOf(0.8f, 0f, 0.2f, 1f)),
+    R.string.easing_ready_camera to Easing("cubicBezier", listOf(0.65f, 0f, 0.35f, 1f)),
+    R.string.easing_ready_launch to Easing("cubicBezier", listOf(0.55f, 0f, 1f, 0.45f)),
+    R.string.easing_ready_brake to Easing("cubicBezier", listOf(0f, 0.55f, 0.45f, 1f)),
+    R.string.easing_ready_overshoot to Easing("cubicBezier", listOf(0.34f, 1.56f, 0.64f, 1f)),
+    R.string.easing_ready_anticipate to Easing("cubicBezier", listOf(0.36f, 0f, 0.66f, -0.56f)),
+    R.string.easing_ready_back to Easing("cubicBezier", listOf(0.68f, -0.6f, 0.32f, 1.6f)),
+    R.string.easing_ready_drop to Easing("bounce", listOf(0.4f, 0.5f)),
+    R.string.easing_ready_spring to Easing("elastic", listOf(0.25f, 1f, 0.5f, 1f)),
+    R.string.easing_ready_hard_spring to Easing("elastic", listOf(0.15f, 1f, 0.35f, 1f)),
+)
+
 @Composable
 private fun MyCurves(state: EditorState) {
     val speed = state.panel == EditorPanel.Speed
     val curves = state.settings.savedCurves.filter { !speed || Easing.parse(it.easing).type.let { type -> type == "linear" || type == "cubicBezier" } }
-    if (curves.isEmpty()) return
+    val ready = ReadyCurves.filter { (_, curve) -> !speed || curve.type == "cubicBezier" && curve.p.all { it in 0f..1f } }
     var renaming by remember { mutableStateOf<SavedCurve?>(null) }
     Row(Modifier.fillMaxWidth().height(28.dp).background(Am.Field).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 3.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         for (curve in curves) {
@@ -553,6 +569,14 @@ private fun MyCurves(state: EditorState) {
                     }
                 }
             }
+        }
+        for ((label, curve) in ready) {
+            val chosen = state.easing?.let { EasingCatalog.matches(it, curve) } == true
+            Box(
+                Modifier.fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(if (chosen) Am.Accent else Am.Button)
+                    .clickable { state.setEasing(curve) }.padding(horizontal = 10.dp),
+                Alignment.Center,
+            ) { Text(stringResource(label), color = if (chosen) Am.OnAccent else Am.OnDark, fontSize = 11.sp, maxLines = 1, softWrap = false) }
         }
     }
     renaming?.let { target ->

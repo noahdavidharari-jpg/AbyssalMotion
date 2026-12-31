@@ -1,0 +1,88 @@
+{
+ "id": "crtscreen",
+ "name": "CRT Screen",
+ "category": "distort",
+ "since": "6.3.0",
+ "description": "An old tube TV: a curved screen with glowing colored dots, scanlines, a rolling band and color bleeding.",
+ "aliases": [
+  "Tube TV",
+  "Old TV",
+  "Arcade",
+  "Retro Screen"
+ ],
+ "params": [
+  {
+   "id": "curve",
+   "label": "Curve",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "dots",
+   "label": "Color Dots",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "dotSize",
+   "label": "Dot Size",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 20,
+   "step": 0.1
+  },
+  {
+   "id": "lines",
+   "label": "Scanlines",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "bleed",
+   "label": "Color Bleed",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "roll",
+   "label": "Rolling Band",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "shine",
+   "label": "Glow",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "corners",
+   "label": "Dark Corners",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float curve;\nuniform float dots;\nuniform float dotSize;\nuniform float lines;\nuniform float bleed;\nuniform float roll;\nuniform float shine;\nuniform float corners;\nfloat hash(float2 p) { float3 q = fract(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\nfloat noise(float2 p) {\n    float2 i = floor(p);\n    float2 g = fract(p);\n    g = g * g * (3.0 - 2.0 * g);\n    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), g.x), mix(hash(i + float2(0.0, 1.0)), hash(i + 1.0), g.x), g.y);\n}\nfloat cloud(float2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3 + 1.3) * 0.08; }\nfloat luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\nfloat3 un(half4 c) { return c.a > 0.0001 ? float3(c.rgb / c.a) : float3(0.0); }\nhalf4 pm(float3 c, float a) { return half4(half3(clamp(c, 0.0, 1.0)) * half(a), half(a)); }\n\nhalf4 main(float2 coord) {\n    float2 u = coord / size * 2.0 - 1.0;\n    float2 v = u * (1.0 + curve * 0.12 * float2(u.y * u.y, u.x * u.x) * 1.4);\n    v *= 1.0 + curve * 0.02;\n    if (abs(v.x) > 1.0 || abs(v.y) > 1.0) return pm(float3(0.0), float(image.eval(clamp(coord, float2(1.0), size - 1.0)).a));\n    float2 p = (v * 0.5 + 0.5) * size;\n    float off = bleed * min(size.x, size.y) * 0.003;\n    half4 mid = image.eval(p);\n    float3 c = float3(un(image.eval(p + float2(off, 0.0))).r, un(mid).g, un(image.eval(p - float2(off, 0.0))).b);\n    c += un((image.eval(p + 6.0) + image.eval(p - 6.0) + image.eval(p + float2(6.0, -6.0)) + image.eval(p + float2(-6.0, 6.0))) * 0.25) * shine * 0.35;\n    float cell = max(dotSize, 1.0);\n    float col = mod(floor(coord.x / cell), 3.0);\n    float3 mask = float3(col < 0.5 ? 1.0 : 0.0, col > 0.5 && col < 1.5 ? 1.0 : 0.0, col > 1.5 ? 1.0 : 0.0);\n    c *= mix(float3(1.0), mask * 2.1 + 0.32, dots * 0.85);\n    c *= 1.0 - lines * 0.55 * (0.5 + 0.5 * cos(p.y / cell * 2.0943951));\n    float band = fract(p.y / size.y * 0.7 - time * 0.13);\n    c *= 1.0 + roll * 0.35 * smoothstep(0.75, 1.0, band) * (1.0 - smoothstep(0.97, 1.0, band));\n    c *= 1.0 - corners * 0.75 * smoothstep(0.5, 1.9, dot(v, v));\n    c *= 1.0 + 0.02 * roll * sin(time * 97.0);\n    return pm(c, float(mid.a));\n}\n"
+}

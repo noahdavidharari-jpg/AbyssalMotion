@@ -1375,6 +1375,38 @@
     }
    }
   },
+  "burnreveal": {
+   "aliases": [
+    "Papel Queimando",
+    "Fogo",
+    "Transição"
+   ],
+   "description": "Queima a camada como papel: uma borda acesa vai comendo a imagem e deixa ela preta antes de sumir. Anime Escondido de 0 a 1.",
+   "name": "Queimar",
+   "params": {
+    "progress": {
+     "label": "Escondido"
+    },
+    "scale": {
+     "label": "Tamanho"
+    },
+    "edge": {
+     "label": "Largura do fogo"
+    },
+    "charred": {
+     "label": "Borda queimada"
+    },
+    "glow": {
+     "label": "Brilho do fogo"
+    },
+    "color": {
+     "label": "Cor do fogo"
+    },
+    "seed": {
+     "label": "Variação"
+    }
+   }
+  },
   "cartoon": {
    "description": "Achata as cores em poucas faixas e desenha contornos onde a imagem muda bruscamente. Intensidade define quantas bordas recebem contorno.",
    "name": "Desenho animado",
@@ -2042,6 +2074,35 @@
     }
    }
   },
+  "comicbook": {
+   "aliases": [
+    "HQ",
+    "Pop Art",
+    "Gibi"
+   ],
+   "description": "Uma página de quadrinhos impressa: cores chapadas, nanquim preto e pontinhos de impressão nas sombras.",
+   "name": "Quadrinhos",
+   "params": {
+    "levels": {
+     "label": "Cores"
+    },
+    "inkline": {
+     "label": "Nanquim"
+    },
+    "dots": {
+     "label": "Pontinhos"
+    },
+    "dotSize": {
+     "label": "Tamanho dos pontos"
+    },
+    "vivid": {
+     "label": "Saturação"
+    },
+    "blacks": {
+     "label": "Preto chapado"
+    }
+   }
+  },
   "contourgradient": {
    "description": "Pinta um gradiente de duas cores para fora das bordas das partes opacas da camada, como um halo colorido suave.",
    "name": "Gradiente de contorno",
@@ -2413,6 +2474,41 @@
     },
     "orientG": {
      "label": "Orientação γ"
+    }
+   }
+  },
+  "crtscreen": {
+   "aliases": [
+    "TV Antiga",
+    "Tubo",
+    "Fliperama"
+   ],
+   "description": "Uma TV de tubo: tela curva com pontinhos coloridos acesos, linhas, uma faixa rolando e cor vazando.",
+   "name": "Tela de Tubo",
+   "params": {
+    "curve": {
+     "label": "Curvatura"
+    },
+    "dots": {
+     "label": "Pontos coloridos"
+    },
+    "dotSize": {
+     "label": "Tamanho dos pontos"
+    },
+    "lines": {
+     "label": "Linhas"
+    },
+    "bleed": {
+     "label": "Vazar cor"
+    },
+    "roll": {
+     "label": "Faixa rolando"
+    },
+    "shine": {
+     "label": "Brilho"
+    },
+    "corners": {
+     "label": "Cantos escuros"
     }
    }
   },
@@ -3754,6 +3850,44 @@
     }
    }
   },
+  "fireedges": {
+   "aliases": [
+    "Chamas",
+    "Texto em Chamas"
+   ],
+   "description": "Coloca fogo na camada: chamas sobem das bordas de textos, formas e recortes.",
+   "name": "Fogo",
+   "params": {
+    "reach": {
+     "label": "Altura das chamas"
+    },
+    "strength": {
+     "label": "Força"
+    },
+    "scale": {
+     "label": "Tamanho das chamas"
+    },
+    "speed": {
+     "label": "Velocidade"
+    },
+    "kind": {
+     "label": "Cor",
+     "options": [
+      "Fogo",
+      "Azul",
+      "Verde",
+      "Roxo",
+      "Sua cor"
+     ]
+    },
+    "color": {
+     "label": "Sua cor"
+    },
+    "only": {
+     "label": "Só o fogo"
+    }
+   }
+  },
   "fisheye": {
    "aliases": [
     "Barril",
@@ -4259,6 +4393,35 @@
     }
    }
   },
+  "frostedges": {
+   "aliases": [
+    "Congelar",
+    "Geada",
+    "Cristais"
+   ],
+   "description": "Cristais de gelo crescem das bordas pro meio. Anime Quantidade pra congelar a imagem.",
+   "name": "Gelo",
+   "params": {
+    "amount": {
+     "label": "Quantidade"
+    },
+    "scale": {
+     "label": "Tamanho do cristal"
+    },
+    "bend": {
+     "label": "Refração"
+    },
+    "blur": {
+     "label": "Embaçado"
+    },
+    "color": {
+     "label": "Cor"
+    },
+    "seed": {
+     "label": "Variação"
+    }
+   }
+  },
   "gaussianblur": {
    "description": "Um desfoque liso e suave. Intensidade define até onde ele vai.",
    "name": "Desfoque gaussiano",
@@ -4325,6 +4488,37 @@
     },
     "seed": {
      "label": "Semente"
+    }
+   }
+  },
+  "glitter": {
+   "aliases": [
+    "Purpurina",
+    "Brilhinhos"
+   ],
+   "description": "Cobre a camada com glitter que pega a luz e cintila.",
+   "name": "Glitter",
+   "params": {
+    "color": {
+     "label": "Cor"
+    },
+    "grain": {
+     "label": "Tamanho do grão"
+    },
+    "sparkle": {
+     "label": "Cintilar"
+    },
+    "speed": {
+     "label": "Velocidade"
+    },
+    "rainbow": {
+     "label": "Arco-íris"
+    },
+    "keep": {
+     "label": "Manter a cor própria"
+    },
+    "amount": {
+     "label": "Quantidade"
     }
    }
   },
@@ -4970,6 +5164,37 @@
     }
    }
   },
+  "heathaze": {
+   "aliases": [
+    "Calor",
+    "Miragem",
+    "Ar Quente"
+   ],
+   "description": "Ar quente subindo: a imagem treme como vista por cima do asfalto quente ou de uma fogueira.",
+   "name": "Onda de Calor",
+   "params": {
+    "strength": {
+     "label": "Força"
+    },
+    "scale": {
+     "label": "Tamanho"
+    },
+    "speed": {
+     "label": "Velocidade"
+    },
+    "area": {
+     "label": "Onde",
+     "options": [
+      "Tudo",
+      "Embaixo",
+      "Em cima"
+     ]
+    },
+    "blur": {
+     "label": "Suavidade"
+    }
+   }
+  },
   "hexagontilerotate": {
    "description": "Divide a camada em blocos hexagonais e gira a imagem dentro de cada bloco.",
    "name": "Rotação de Hexágonos",
@@ -5573,6 +5798,40 @@
     "open-box": "Caixa aberta"
    }
   },
+  "hologram": {
+   "aliases": [
+    "Projeção",
+    "Ficção Científica"
+   ],
+   "description": "Uma projeção transparente: luz colorida, linhas em movimento, falhinhas e bordas acesas.",
+   "name": "Holograma",
+   "params": {
+    "color": {
+     "label": "Cor"
+    },
+    "ghost": {
+     "label": "Transparência"
+    },
+    "lines": {
+     "label": "Linhas"
+    },
+    "spacing": {
+     "label": "Espaço entre linhas"
+    },
+    "edges": {
+     "label": "Bordas acesas"
+    },
+    "glitch": {
+     "label": "Falhas"
+    },
+    "flicker": {
+     "label": "Tremulação"
+    },
+    "own": {
+     "label": "Cor própria"
+    }
+   }
+  },
   "hsl": {
    "description": "Altera matiz, saturação e luminosidade de uma faixa de cor por vez (vermelhos, laranjas, verdes etc.) sem mexer nas outras cores.",
    "name": "HSL",
@@ -5760,6 +6019,35 @@
     }
    }
   },
+  "infinitezoom": {
+   "aliases": [
+    "Droste",
+    "Zoom Sem Fim",
+    "Espiral"
+   ],
+   "description": "A imagem dentro dela mesma, sem fim. O zoom anda sozinho e Torcer transforma em espiral.",
+   "name": "Zoom Infinito",
+   "params": {
+    "speed": {
+     "label": "Velocidade"
+    },
+    "zoom": {
+     "label": "Zoom"
+    },
+    "inner": {
+     "label": "Tamanho da de dentro"
+    },
+    "twist": {
+     "label": "Torcer"
+    },
+    "soft": {
+     "label": "Borda suave"
+    },
+    "center": {
+     "label": "Centro"
+    }
+   }
+  },
   "innerblur": {
    "description": "Desfoca a imagem dentro da camada mantendo o contorno nítido.",
    "name": "Desfoque Interno",
@@ -5843,6 +6131,31 @@
       "Clássico",
       "Padrão"
      ]
+    }
+   }
+  },
+  "innershadow": {
+   "aliases": [
+    "Sombra pra Dentro",
+    "Recorte Fundo"
+   ],
+   "description": "Uma sombra dentro da camada, como se ela fosse um buraco cortado na página.",
+   "name": "Sombra Interna",
+   "params": {
+    "angle": {
+     "label": "Ângulo"
+    },
+    "offset_": {
+     "label": "Distância"
+    },
+    "blur": {
+     "label": "Desfoque"
+    },
+    "strength": {
+     "label": "Força"
+    },
+    "color": {
+     "label": "Cor"
     }
    }
   },
@@ -6599,6 +6912,47 @@
     }
    }
   },
+  "metaltext": {
+   "aliases": [
+    "Ouro",
+    "Prata",
+    "Cromado",
+    "Texto Dourado"
+   ],
+   "description": "Cobre texto, forma ou recorte com metal brilhante e borda chanfrada. Anime Luz pra passear o reflexo.",
+   "name": "Metal",
+   "params": {
+    "metal": {
+     "label": "Metal",
+     "options": [
+      "Ouro",
+      "Prata",
+      "Ouro rosé",
+      "Cromado",
+      "Cobre",
+      "Preto"
+     ]
+    },
+    "blur": {
+     "label": "Chanfro"
+    },
+    "depth": {
+     "label": "Relevo"
+    },
+    "light": {
+     "label": "Luz"
+    },
+    "speed": {
+     "label": "Velocidade da luz"
+    },
+    "brushed": {
+     "label": "Escovado"
+    },
+    "keep": {
+     "label": "Manter a cor própria"
+    }
+   }
+  },
   "mirror": {
    "description": "Reflete uma metade da imagem por uma linha de espelho definida por um ângulo e um ponto central.",
    "name": "Espelho",
@@ -6796,6 +7150,73 @@
       "Clássico",
       "Padrão"
      ]
+    }
+   }
+  },
+  "multistroke": {
+   "aliases": [
+    "Contorno de Adesivo",
+    "Borda Tripla",
+    "Capa de Vídeo"
+   ],
+   "description": "Até três contornos em volta da camada, cada um com sua largura e cor, estilo adesivo ou capa de vídeo.",
+   "name": "Contorno Triplo",
+   "params": {
+    "w1": {
+     "label": "Contorno 1"
+    },
+    "c1": {
+     "label": "Cor 1"
+    },
+    "w2": {
+     "label": "Contorno 2"
+    },
+    "c2": {
+     "label": "Cor 2"
+    },
+    "w3": {
+     "label": "Contorno 3"
+    },
+    "c3": {
+     "label": "Cor 3"
+    },
+    "soft": {
+     "label": "Suavidade"
+    },
+    "hide": {
+     "label": "Só os contornos"
+    }
+   }
+  },
+  "neonsign": {
+   "aliases": [
+    "Neon",
+    "Placa Neon",
+    "Texto Neon"
+   ],
+   "description": "Transforma texto ou forma num tubo de neon, com brilho em volta e piscadas de verdade.",
+   "name": "Letreiro Neon",
+   "params": {
+    "color": {
+     "label": "Cor"
+    },
+    "tube": {
+     "label": "Largura do tubo"
+    },
+    "blur": {
+     "label": "Tamanho do brilho"
+    },
+    "glow": {
+     "label": "Brilho"
+    },
+    "flicker": {
+     "label": "Piscar"
+    },
+    "fill": {
+     "label": "Preencher por dentro"
+    },
+    "power": {
+     "label": "Energia"
     }
    }
   },
@@ -7040,6 +7461,29 @@
     }
    }
   },
+  "oilpaint": {
+   "aliases": [
+    "Quadro",
+    "Tinta a Óleo",
+    "Pinceladas"
+   ],
+   "description": "Transforma a imagem em pinceladas que seguem as formas, com relevo de tinta por cima.",
+   "name": "Pintura a Óleo",
+   "params": {
+    "stroke": {
+     "label": "Tamanho do pincel"
+    },
+    "relief": {
+     "label": "Relevo da tinta"
+    },
+    "vivid": {
+     "label": "Cor"
+    },
+    "strength": {
+     "label": "Força"
+    }
+   }
+  },
   "ominodiffusion": {
    "description": "Redesenha a camada com uma paleta pequena e arrasta o erro de arredondamento em uma direção, criando um visual de glitch pontilhado que ganha vida em movimento.",
    "name": "Omino Diffusion+",
@@ -7185,6 +7629,38 @@
     },
     "useLuma": {
      "label": "Usar luminância da camada"
+    }
+   }
+  },
+  "organicreveal": {
+   "aliases": [
+    "Tinta",
+    "Transição",
+    "Mancha"
+   ],
+   "description": "Faz a camada aparecer ou sumir por uma mancha de tinta. Anime Escondido de 1 até 0 pra ela entrar. Direção empurra a tinta de um lado.",
+   "name": "Revelar com Tinta",
+   "params": {
+    "progress": {
+     "label": "Escondido"
+    },
+    "scale": {
+     "label": "Tamanho"
+    },
+    "soft": {
+     "label": "Suavidade"
+    },
+    "push": {
+     "label": "Força da direção"
+    },
+    "angle": {
+     "label": "Direção"
+    },
+    "seed": {
+     "label": "Variação"
+    },
+    "flip": {
+     "label": "Ao contrário"
     }
    }
   },
@@ -7673,6 +8149,38 @@
     "twinkle": "Cintilar"
    }
   },
+  "pencilsketch": {
+   "aliases": [
+    "Lápis",
+    "Rascunho",
+    "Lápis de Cor"
+   ],
+   "description": "Redesenha a imagem a lápis no papel: contornos, risquinhos nas sombras e, se quiser, lápis de cor.",
+   "name": "Desenho a Lápis",
+   "params": {
+    "outline_": {
+     "label": "Contornos"
+    },
+    "hatch": {
+     "label": "Risquinhos"
+    },
+    "spacing": {
+     "label": "Espaço entre linhas"
+    },
+    "colored": {
+     "label": "Lápis de cor"
+    },
+    "paper": {
+     "label": "Papel"
+    },
+    "lead": {
+     "label": "Lápis"
+    },
+    "redraw": {
+     "label": "Redesenhar por segundo"
+    }
+   }
+  },
   "phone3d": {
    "aliases": [
     "Smartphone",
@@ -7872,6 +8380,40 @@
     },
     "upper": {
      "label": "Limite superior"
+    }
+   }
+  },
+  "pixelstretch": {
+   "aliases": [
+    "Puxar Pixels",
+    "Riscos de Cor"
+   ],
+   "description": "Pega uma linha da imagem e puxa em riscos compridos. Anime Alcance pra soltar as cores.",
+   "name": "Esticar Pixels",
+   "params": {
+    "from": {
+     "label": "Linha de início"
+    },
+    "reach": {
+     "label": "Alcance"
+    },
+    "way": {
+     "label": "Direção",
+     "options": [
+      "Direita",
+      "Esquerda",
+      "Baixo",
+      "Cima"
+     ]
+    },
+    "fade": {
+     "label": "Sumir no fim"
+    },
+    "wave": {
+     "label": "Onda"
+    },
+    "speed": {
+     "label": "Velocidade da onda"
     }
    }
   },
@@ -8114,6 +8656,40 @@
       "Clássico",
       "Padrão"
      ]
+    }
+   }
+  },
+  "prismlens": {
+   "aliases": [
+    "Cristal",
+    "Cópias Fantasma"
+   ],
+   "description": "Olha por um prisma de vidro: cópias fantasma em volta de um centro limpo, com bordas de arco-íris.",
+   "name": "Prisma",
+   "params": {
+    "copies": {
+     "label": "Cópias"
+    },
+    "spread": {
+     "label": "Distância"
+    },
+    "strength": {
+     "label": "Força das cópias"
+    },
+    "clear": {
+     "label": "Centro limpo"
+    },
+    "rainbow": {
+     "label": "Arco-íris"
+    },
+    "angle": {
+     "label": "Ângulo"
+    },
+    "spin": {
+     "label": "Girar"
+    },
+    "center": {
+     "label": "Centro"
     }
    }
   },
@@ -8855,6 +9431,45 @@
     }
    }
   },
+  "reededglass": {
+   "aliases": [
+    "Vidro Riscado",
+    "Vidro Listrado"
+   ],
+   "description": "A imagem atrás de um vidro canelado: cada risco entorta um pedaço. Anime Deslizar pra mover o vidro.",
+   "name": "Vidro Canelado",
+   "params": {
+    "ribs": {
+     "label": "Largura do risco"
+    },
+    "angle": {
+     "label": "Ângulo"
+    },
+    "bend": {
+     "label": "Refração"
+    },
+    "shift": {
+     "label": "Deslizar"
+    },
+    "blur": {
+     "label": "Fosco"
+    },
+    "shade": {
+     "label": "Sombreado"
+    },
+    "split": {
+     "label": "Separar cores"
+    },
+    "form": {
+     "label": "Forma do risco",
+     "options": [
+      "Redonda",
+      "Reta",
+      "Ondulada"
+     ]
+    }
+   }
+  },
   "reorient360": {
    "aliases": [
     "Reorientar esfera 360°"
@@ -9159,6 +9774,37 @@
     },
     "width": {
      "label": "Largura"
+    }
+   }
+  },
+  "rimlight": {
+   "aliases": [
+    "Luz na Borda",
+    "Contraluz"
+   ],
+   "description": "Ilumina a borda do recorte por um lado, pra pessoa ou objeto parecer iluminado pela cena. Melhor depois de remover o fundo.",
+   "name": "Luz de Contorno",
+   "params": {
+    "angle": {
+     "label": "Luz vindo de"
+    },
+    "blur": {
+     "label": "Largura"
+    },
+    "strength": {
+     "label": "Brilho"
+    },
+    "color": {
+     "label": "Cor"
+    },
+    "second": {
+     "label": "Luz do outro lado"
+    },
+    "secondColor": {
+     "label": "Cor do outro lado"
+    },
+    "shade": {
+     "label": "Lado escuro"
     }
    }
   },
@@ -9578,6 +10224,43 @@
     }
    }
   },
+  "shapereveal": {
+   "aliases": [
+    "Íris",
+    "Transição de Coração",
+    "Transição de Círculo"
+   ],
+   "description": "Abre ou fecha a camada por uma forma, como no fim de desenho antigo. Anime Escondido.",
+   "name": "Revelar com Forma",
+   "params": {
+    "progress": {
+     "label": "Escondido"
+    },
+    "shape": {
+     "label": "Forma",
+     "options": [
+      "Círculo",
+      "Coração",
+      "Estrela",
+      "Losango",
+      "Hexágono",
+      "Quadrado"
+     ]
+    },
+    "center": {
+     "label": "Centro"
+    },
+    "soft": {
+     "label": "Suavidade"
+    },
+    "turn": {
+     "label": "Rotação"
+    },
+    "spin": {
+     "label": "Girar ao fechar"
+    }
+   }
+  },
   "sharpen": {
    "description": "Aplica uma máscara de nitidez usando uma vizinhança 3x3 para realçar detalhes finos.",
    "name": "Nitidez",
@@ -9691,6 +10374,46 @@
     },
     "showMask": {
      "label": "Mostrar máscara"
+    }
+   }
+  },
+  "sliceshift": {
+   "aliases": [
+    "Glitch em Fatias",
+    "Cortes"
+   ],
+   "description": "Corta a imagem em fatias e desliza cada uma um tanto diferente. Anime Quantidade pra um glitch rápido e limpo.",
+   "name": "Fatias Deslocadas",
+   "params": {
+    "amount": {
+     "label": "Quantidade"
+    },
+    "slices": {
+     "label": "Fatias"
+    },
+    "angle": {
+     "label": "Ângulo"
+    },
+    "pattern": {
+     "label": "Padrão",
+     "options": [
+      "Aleatório",
+      "Alternado",
+      "Escada",
+      "Onda"
+     ]
+    },
+    "uneven": {
+     "label": "Tamanhos diferentes"
+    },
+    "rate": {
+     "label": "Trocas por segundo"
+    },
+    "split": {
+     "label": "Separar cores"
+    },
+    "seed": {
+     "label": "Variação"
     }
    }
   },
@@ -10452,6 +11175,44 @@
     }
    }
   },
+  "starglints": {
+   "aliases": [
+    "Estrelinhas",
+    "Filtro de Estrela",
+    "Cintilar"
+   ],
+   "description": "Coloca brilhos em forma de estrela nos pontos mais claros, como filtro de estrela na lente da câmera.",
+   "name": "Brilho de Estrela",
+   "params": {
+    "intensity": {
+     "label": "Brilho"
+    },
+    "threshold": {
+     "label": "Só mais claro que"
+    },
+    "reach": {
+     "label": "Comprimento"
+    },
+    "blur": {
+     "label": "Grossura"
+    },
+    "points": {
+     "label": "Pontas"
+    },
+    "angle": {
+     "label": "Ângulo"
+    },
+    "rainbow": {
+     "label": "Arco-íris"
+    },
+    "twinkle": {
+     "label": "Piscar"
+    },
+    "tint": {
+     "label": "Cor"
+    }
+   }
+  },
   "starpolyhedron": {
    "description": "Coloca a camada em uma estrela cujas pontas se elevam até uma aresta na frente e atrás, com luz e profundidade.",
    "name": "Poliedro estelar",
@@ -10903,6 +11664,44 @@
     }
    }
   },
+  "stripsreveal": {
+   "aliases": [
+    "Persiana",
+    "Transição em Faixas"
+   ],
+   "description": "Corta a camada em faixas que saem uma depois da outra. Anime Escondido.",
+   "name": "Revelar em Faixas",
+   "params": {
+    "progress": {
+     "label": "Escondido"
+    },
+    "strips": {
+     "label": "Faixas"
+    },
+    "angle": {
+     "label": "Ângulo"
+    },
+    "kind": {
+     "label": "Movimento",
+     "options": [
+      "Deslizar",
+      "Persiana",
+      "Lados alternados"
+     ]
+    },
+    "order": {
+     "label": "Ordem",
+     "options": [
+      "Uma por uma",
+      "Do centro",
+      "Aleatória"
+     ]
+    },
+    "delay": {
+     "label": "Atraso entre faixas"
+    }
+   }
+  },
   "strokecolor": {
    "description": "Pinta os traços da camada com uma cor: o contorno de uma forma ou de um texto e cada traço de caneta e pincel de um desenho.",
    "name": "Cor do traço",
@@ -10963,6 +11762,47 @@
       "Senoidal",
       "Triangular"
      ]
+    }
+   }
+  },
+  "synthgrid": {
+   "aliases": [
+    "Anos 80",
+    "Synthwave",
+    "Vaporwave"
+   ],
+   "description": "Um chão de grade neon dos anos 80, sem fim, com sol listrado. Use num retângulo como fundo animado.",
+   "name": "Grade Retrô",
+   "params": {
+    "speed": {
+     "label": "Velocidade"
+    },
+    "lines": {
+     "label": "Linhas"
+    },
+    "horizon": {
+     "label": "Horizonte"
+    },
+    "gridColor": {
+     "label": "Cor da grade"
+    },
+    "skyTop": {
+     "label": "Céu em cima"
+    },
+    "skyLow": {
+     "label": "Céu embaixo"
+    },
+    "sun": {
+     "label": "Tamanho do sol"
+    },
+    "sunColor": {
+     "label": "Cor do sol"
+    },
+    "stars": {
+     "label": "Estrelas"
+    },
+    "over": {
+     "label": "Por cima da imagem"
     }
    }
   },
@@ -11527,6 +12367,42 @@
     "wave": "Onda"
    }
   },
+  "thermalvision": {
+   "aliases": [
+    "Visão Noturna",
+    "Câmera de Calor",
+    "Infravermelho"
+   ],
+   "description": "Câmera de calor: o escuro fica frio e o claro fica quente, com várias escalas de cor.",
+   "name": "Visão Térmica",
+   "params": {
+    "scale": {
+     "label": "Escala de cor",
+     "options": [
+      "Clássica",
+      "Ferro",
+      "Quente branco",
+      "Quente preto",
+      "Visão noturna"
+     ]
+    },
+    "heat": {
+     "label": "Calor"
+    },
+    "range": {
+     "label": "Contraste"
+    },
+    "blur": {
+     "label": "Suavidade"
+    },
+    "grain": {
+     "label": "Ruído do sensor"
+    },
+    "strength": {
+     "label": "Força"
+    }
+   }
+  },
   "threshold": {
    "description": "Preto e branco puro, dividido por um nível de brilho.",
    "name": "Limiar",
@@ -11705,6 +12581,46 @@
       "Clássico",
       "Padrão"
      ]
+    }
+   }
+  },
+  "tilesreveal": {
+   "aliases": [
+    "Blocos",
+    "Transição em Quadrados"
+   ],
+   "description": "Quebra a camada em quadrados que encolhem, giram ou caem um por um. Anime Escondido.",
+   "name": "Revelar em Blocos",
+   "params": {
+    "progress": {
+     "label": "Escondido"
+    },
+    "tiles": {
+     "label": "Blocos"
+    },
+    "kind": {
+     "label": "Movimento",
+     "options": [
+      "Encolher",
+      "Girar",
+      "Sumir",
+      "Cair"
+     ]
+    },
+    "order": {
+     "label": "Ordem",
+     "options": [
+      "Aleatória",
+      "Esquerda pra direita",
+      "De cima pra baixo",
+      "Do centro"
+     ]
+    },
+    "delay": {
+     "label": "Atraso"
+    },
+    "seed": {
+     "label": "Variação"
     }
    }
   },
@@ -12124,6 +13040,25 @@
       "Clássico",
       "Padrão"
      ]
+    }
+   }
+  },
+  "tvoff": {
+   "aliases": [
+    "TV Desligando",
+    "TV Antiga"
+   ],
+   "description": "Espreme a imagem numa linha brilhante e depois num ponto, como TV antiga desligando. Anime Escondido de 0 a 1.",
+   "name": "Desligar TV",
+   "params": {
+    "progress": {
+     "label": "Escondido"
+    },
+    "glow": {
+     "label": "Brilho"
+    },
+    "color": {
+     "label": "Cor da linha"
     }
    }
   },

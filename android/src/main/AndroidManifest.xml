@@ -135,7 +135,9 @@
                 <data android:pathPattern=".*\\.xml" />
                 <data android:pathPattern=".*\\..*\\.xml" />
                 <data android:pathPattern=".*\\.abmfx" />
+                <data android:pathPattern=".*\\.cube" />
                 <data android:pathPattern=".*\\..*\\.abmfx" />
+                <data android:pathPattern=".*\\..*\\.cube" />
                 <data android:pathPattern=".*\\.json" />
                 <data android:pathPattern=".*\\..*\\.json" />
             </intent-filter>
@@ -147,7 +149,9 @@
                 <data android:scheme="content" />
                 <data android:host="*" />
                 <data android:pathPattern=".*\\.abmfx" />
+                <data android:pathPattern=".*\\.cube" />
                 <data android:pathPattern=".*\\..*\\.abmfx" />
+                <data android:pathPattern=".*\\..*\\.cube" />
                 <data android:pathPattern=".*\\.json" />
                 <data android:pathPattern=".*\\..*\\.json" />
             </intent-filter>
