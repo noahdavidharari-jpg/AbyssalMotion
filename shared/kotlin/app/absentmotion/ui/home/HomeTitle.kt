@@ -12,12 +12,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -25,22 +28,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.absentmotion.ui.adaptive.LOGO_PEAK
+import app.absentmotion.ui.adaptive.LOGO_WAVE
 import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.launch
 
 internal object TitleTrick {
-    const val WORD = "AbsentMotion"
+    const val WORD = "Abyssal Motion"
     const val SHORT = "ABM"
     const val LENGTH_MS = 3700
     const val LOGO_DP = 32f
-    val Kept = listOf(0, 1, 6)
-    val Arcs = listOf(floatArrayOf(200f, 130f), floatArrayOf(114f, 60f), floatArrayOf(64f, 24f))
-    const val RADIUS = 24f / 55f
-    const val STROKE = 7f / 55f
-    const val DOT = 7f / 55f
-    const val SPARK = 3.5f / 55f
-    const val SPARK_X = 18.912f / 55f
-    const val SPARK_Y = 14.776f / 55f
+    val Kept = listOf(0, 1, 8)
 
     private fun part(ms: Float, from: Int, to: Int): Float = ((ms - from) / (to - from)).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
 
@@ -97,13 +95,20 @@ private fun DrawScope.drawLogo(ms: Float) {
     val drawn = TitleTrick.drawn(ms)
     if (drawn <= 0f) return
     val whole = TitleTrick.LOGO_DP.dp.toPx()
-    val radius = TitleTrick.RADIUS * whole
     val dot = TitleTrick.dot(ms)
-    rotate(TitleTrick.turn(ms)) {
-        TitleTrick.Arcs.forEach { (from, sweep) ->
-            drawArc(Am.Navy, from, sweep * drawn, false, center - Offset(radius, radius), Size(radius * 2f, radius * 2f), style = Stroke(TitleTrick.STROKE * whole, cap = StrokeCap.Round), alpha = (drawn * 3f).coerceAtMost(1f))
+    val unit = whole / 55f
+    withTransform({
+        translate(center.x - 54f * unit, center.y - 54f * unit)
+        scale(unit, unit, Offset.Zero)
+    }) {
+        listOf(LogoPeak to 7f, LogoWave to 5.5f).forEach { (path, width) ->
+            val measure = PathMeasure().apply { setPath(path, false) }
+            val part = Path().also { measure.getSegment(0f, measure.length * drawn, it, true) }
+            drawPath(part, Am.Navy, alpha = drawn, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
-        drawCircle(Am.Navy, TitleTrick.SPARK * whole * dot, center + Offset(TitleTrick.SPARK_X * whole, TitleTrick.SPARK_Y * whole))
+        drawCircle(Am.Navy, 3.6f * dot, Offset(54f, 75f))
     }
-    drawCircle(Am.Navy, TitleTrick.DOT * whole * dot, center)
 }
+
+private val LogoPeak by lazy { PathParser().parsePathString(LOGO_PEAK).toPath() }
+private val LogoWave by lazy { PathParser().parsePathString(LOGO_WAVE).toPath() }

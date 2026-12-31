@@ -24,10 +24,10 @@ class ThemeChoiceTest {
     }
 
     @Test fun onlyNewInstallsStartOnSystemDefault() {
-        assertEquals(Themes.SYSTEM, Themes.firstChoice(null, 0, false))
-        assertEquals(Themes.DEFAULT, Themes.firstChoice(null, 2, false))
-        assertEquals(Themes.DEFAULT, Themes.firstChoice(null, 1, false))
-        assertEquals(Themes.DEFAULT, Themes.firstChoice(null, 0, true))
+        assertEquals("Dark", Themes.firstChoice(null, 0, false))
+        assertEquals("Dark", Themes.firstChoice(null, 2, false))
+        assertEquals("Dark", Themes.firstChoice(null, 1, false))
+        assertEquals("Dark", Themes.firstChoice(null, 0, true))
         assertEquals("Dark", Themes.firstChoice("Dark", 0, false))
         assertEquals("Daylight", Themes.firstChoice("Daylight", 2, true))
     }

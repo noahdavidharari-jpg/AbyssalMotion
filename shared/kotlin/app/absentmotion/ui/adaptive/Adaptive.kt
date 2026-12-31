@@ -79,21 +79,21 @@ fun AdaptiveWindow(maxCardWidth: Dp, maxCardHeight: Dp, heightRatio: Float? = nu
     }
 }
 
-private val LogoOrange = Color(0xFFFF5A36)
+private val LogoSea = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0E5E86), Color(0xFF072E4F), Color(0xFF01060C)))
 
-internal val LogoMark: ImageVector = ImageVector.Builder("AbsentMotionLogo", 108.dp, 108.dp, 108f, 108f).apply {
-    listOf(
-        "M31.447,45.792 A24,24 0 0 1 74.785,42",
-        "M44.238,75.925 A24,24 0 0 1 30.131,56.509",
-        "M64.521,75.571 A24,24 0 0 1 54.838,77.985",
-    ).forEach { addPath(addPathNodes(it), stroke = SolidColor(Color.White), strokeLineWidth = 7f, strokeLineCap = StrokeCap.Round) }
-    addPath(addPathNodes("M69.412,68.776 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 z"), fill = SolidColor(Color.White))
-    addPath(addPathNodes("M47,54 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 z"), fill = SolidColor(Color.White))
+internal const val LOGO_PEAK = "M34,72 L54,32 L74,72"
+internal const val LOGO_WAVE = "M44.5,62 C47.5,57.5 51,57.5 54,61 C57,64.5 60.5,64.5 63.5,60"
+internal const val LOGO_LIGHT = "M50.4,75 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 z"
+
+internal val LogoMark: ImageVector = ImageVector.Builder("AbyssalMotionLogo", 108.dp, 108.dp, 108f, 108f).apply {
+    addPath(addPathNodes(LOGO_PEAK), stroke = SolidColor(Color(0xFFEAF6FB)), strokeLineWidth = 7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round)
+    addPath(addPathNodes(LOGO_WAVE), stroke = SolidColor(Color(0xFF2FE0C8)), strokeLineWidth = 5.5f, strokeLineCap = StrokeCap.Round)
+    addPath(addPathNodes(LOGO_LIGHT), fill = SolidColor(Color(0xFF9FE8FF)))
 }.build()
 
 @Composable
 fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(LogoOrange)) {
+    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(LogoSea)) {
         Image(LogoMark, null, Modifier.fillMaxSize())
     }
 }

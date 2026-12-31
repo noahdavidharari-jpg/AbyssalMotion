@@ -102,7 +102,7 @@ internal fun icon(name: String): ImageVector = icons.getOrPut(name) {
 }
 
 internal enum class SettingsSection(@StringRes val title: Int, @StringRes val summary: Int, val icon: String, val tint: Color) {
-    Customization(R.string.settings_section_customization, R.string.settings_summary_customization, "palette", Color(0xFFDB5322)),
+    Customization(R.string.settings_section_customization, R.string.settings_summary_customization, "palette", Color(0xFF007C86)),
     Editor(R.string.settings_group_editor, R.string.settings_summary_editor, "editor", Color(0xFF3B82F6)),
     Playback(R.string.settings_group_playback, R.string.settings_summary_playback, "play", Color(0xFF22A06B)),
     Projects(R.string.settings_group_projects, R.string.settings_summary_projects, "folder", Color(0xFFD98A0B)),
@@ -265,7 +265,7 @@ private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
             AppLogo(56.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("AbsentMotion", color = Am.HomeInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("Abyssal Motion", color = Am.HomeInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                 if (version.isNotEmpty()) Text(stringResource(R.string.about_version, version.keptLeftToRight()), color = Am.HomeDim, fontSize = 14.sp)
             }
         }

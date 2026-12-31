@@ -62,7 +62,8 @@ import app.absentmotion.Tier
 import app.absentmotion.ui.HoldName
 
 internal const val HOME_PAGE ="https://github.com/Comett1225/AbsentMotion"
-internal val UPDATE_HOME = if (app.absentmotion.BuildConfig.TESTER) "$HOME_PAGE-Testing" else HOME_PAGE
+internal const val UPDATE_HOME = "https://github.com/noahdavidharari-jpg/AbyssalMotion"
+internal const val BASED_ON = "Based on AbsentMotion by the AbsentMotion authors, https://github.com/Comett1225/AbsentMotion"
 internal const val WEBSITE = "https://absentmotion.com/"
 internal const val TIKTOK = "https://www.tiktok.com/@absentmotionapp"
 internal const val YOUTUBE = "https://www.youtube.com/@absentmotion"
@@ -100,7 +101,7 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
             val room = maxWidth
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.widthIn(max = room * 0.66f)) {
-                    Text("AbsentMotion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("Abyssal Motion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     if (version.isNotEmpty()) Text(stringResource(if (Tier.compatible) R.string.about_version_compatible else R.string.about_version, version.keptLeftToRight()),
                         Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 14.sp)
                     if (notes != null) Box(
@@ -118,6 +119,8 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
             }
             Spacer(Modifier.height(20.dp))
             Body(stringResource(R.string.about_licence_line))
+            Spacer(Modifier.height(12.dp))
+            Body(BASED_ON)
             Spacer(Modifier.height(12.dp))
             Body(stringResource(R.string.about_independent_note))
             Spacer(Modifier.height(12.dp))

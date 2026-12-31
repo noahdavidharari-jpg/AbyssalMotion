@@ -66,7 +66,7 @@ internal fun engineProblemText(problem: String): Int = when {
 internal fun openGlAlsoFailed(problem: String): Boolean = problem.contains("; OpenGL: ")
 
 internal fun engineProblemDetails(version: String, facts: PhoneFacts, problem: String): String = listOf(
-    "AbsentMotion $version (${if (Tier.compatible) "Compatible" else "Latest"})",
+    "Abyssal Motion $version (${if (Tier.compatible) "Compatible" else "Latest"})",
     "Device: ${facts.device}",
     "Android: ${facts.android}",
     "Graphics chip: ${facts.gpu ?: "unknown"}",

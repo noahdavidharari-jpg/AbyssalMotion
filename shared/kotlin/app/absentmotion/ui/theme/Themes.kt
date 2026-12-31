@@ -79,7 +79,7 @@ object Themes {
 
     fun resolve(id: String, systemDark: Boolean): String = if (id != SYSTEM) id else if (systemDark) "Dark" else DEFAULT
 
-    fun firstChoice(saved: String?, onboarding: Int, lookChosen: Boolean): String = saved ?: if (onboarding == 0 && !lookChosen) SYSTEM else DEFAULT
+    fun firstChoice(saved: String?, onboarding: Int, lookChosen: Boolean): String = saved ?: "Dark"
 
     fun palette(context: Context, id: String, systemDark: Boolean = false): Palette = palette(context, resolve(id, systemDark))
 

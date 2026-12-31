@@ -65,7 +65,7 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
     }
 
     companion object {
-        val BuiltIn = ReportLinks("$HOME_PAGE/issues", "https://discord.gg/xXEHj8Sx8X", "https://forms.gle/6bY8KBPMKc2iUypV6", BuiltInFeature)
+        val BuiltIn = ReportLinks("$UPDATE_HOME/issues", "https://discord.gg/xXEHj8Sx8X", "$UPDATE_HOME/issues", BuiltInFeature)
         private const val PREFS = "report_links"
         @Volatile private var fetched: ReportLinks? = null
 
@@ -107,14 +107,12 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
     }
 }
 
-private const val BuiltInFeature = "https://forms.gle/5ZohVpB2eBPvzhu4A"
+private const val BuiltInFeature = "$UPDATE_HOME/issues"
 
 @Composable
 internal fun rememberReportLinks(): ReportLinks {
     val context = LocalContext.current
-    var found by remember { mutableStateOf(ReportLinks.stored(context)) }
-    LaunchedEffect(Unit) { found = withContext(Dispatchers.IO) { ReportLinks.refresh(context) } }
-    return found
+    return remember { ReportLinks.stored(context) }
 }
 
 internal object ReadmeSource : UpdateSource {
@@ -153,7 +151,7 @@ internal fun scrubReport(text: String, home: String? = System.getProperty("user.
     MailAddress.replace(redactPaths(redactHome(text, home)), "[email]")
 
 internal fun reportDetails(context: Context, summary: String, live: Boolean = true): String =
-    fitReport(scrubReport(if (live) "AbsentMotion ${versionName(context)}\n${systemName()}\n\n$summary\n\n${runCatching { CrashLogs.snapshot() }.getOrDefault("")}".trimEnd() else summary))
+    fitReport(scrubReport(if (live) "Abyssal Motion ${versionName(context)}\n${systemName()}\n\n$summary\n\n${runCatching { CrashLogs.snapshot() }.getOrDefault("")}".trimEnd() else summary))
 
 @Suppress("DEPRECATION")
 @Composable

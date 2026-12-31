@@ -2,9 +2,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M31.447,45.792 A24,24 0 0 1 74.785,42" android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
-    <path android:pathData="M44.238,75.925 A24,24 0 0 1 30.131,56.509" android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
-    <path android:pathData="M64.521,75.571 A24,24 0 0 1 54.838,77.985" android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M69.412,68.776 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M47,54 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 z" />
+    <path android:pathData="M34,72 L54,32 L74,72" android:strokeColor="#FFEAF6FB" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M44.5,62 C47.5,57.5 51,57.5 54,61 C57,64.5 60.5,64.5 63.5,60" android:strokeColor="#FF2FE0C8" android:strokeWidth="5.5" android:strokeLineCap="round" />
+    <path android:fillColor="#FF9FE8FF" android:pathData="M50.4,75 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 z" />
 </vector>
