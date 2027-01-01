@@ -1,0 +1,35 @@
+name: Publish a finished APK
+
+on:
+  push:
+    branches: [abyssal]
+    paths: ['.github/publish.txt']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          read -r VERSION RUN COMMIT < .github/publish.txt
+          echo "$VERSION" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+'
+          echo "$RUN" | grep -Eqx '[0-9]+'
+          echo "$COMMIT" | grep -Eqx '[0-9a-f]{40}'
+          test "$(gh api "repos/$GH_REPO/actions/runs/$RUN" -q .head_sha)" = "$COMMIT"
+          gh run download "$RUN" -n AbyssalMotion -D out
+          APK=$(ls out/*.apk | head -1)
+          mv "$APK" "out/AbyssalMotion-$VERSION.apk"
+          tail -n +3 "shared/assets/whats-new/$VERSION.md" > notes.md
+          printf '\n---\nVersão de teste. Ela instala como "Abyssal Teste". Se o celular disser que há conflito, faça o backup dos projetos, desinstale a versão anterior e instale esta.\n\nBaseado no AbsentMotion (Apache-2.0).\n' >> notes.md
+          gh release create "v$VERSION" "out/AbyssalMotion-$VERSION.apk" --target "$COMMIT" --title "Abyssal Motion $VERSION" --notes-file notes.md
