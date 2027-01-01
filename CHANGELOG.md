@@ -21,6 +21,16 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.8.1] - Abyssal Motion
+
+### Added
+- A pin shared from the Pinterest app, or its link pasted in the search, gives its picture or clip straight away, without signing in.
+- Open Pinterest button in the online library, and a short explanation in Turn into 3D.
+
+### Fixed
+- Things shared as text open in the project that is already open.
+- Google sign-in, which Google does not allow inside other apps, now says so instead of failing in silence.
+
 ## [6.8.0] - Abyssal Motion
 
 ### Added

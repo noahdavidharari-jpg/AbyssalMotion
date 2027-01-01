@@ -4426,4 +4426,10 @@
     <string name="online_ideas_videos">chuva, onda, nuvem, foguete, fogo, lua, neve, cidade</string>
     <string name="online_ideas_sounds">chuva, trovão, sino, passos, palmas, vento, explosão, piano</string>
     <string name="online_ideas_textures">madeira, tijolo, metal, pedra</string>
+    <string name="online_pin_hint">Não precisa de login aqui: abra o Pinterest, toque em Compartilhar no pin e escolha Abyssal. Também dá para colar o link do pin na busca.</string>
+    <string name="online_pin_app">Abrir Pinterest</string>
+    <string name="online_pin_getting">Pegando a imagem do pin…</string>
+    <string name="online_pin_open">Não consegui pegar a imagem sozinho. Quando a página abrir, toque em Pegar imagens.</string>
+    <string name="online_google_blocked">O Google não deixa entrar com a conta dentro de outros apps. Use o botão Abrir Pinterest.</string>
+    <string name="solid_make_about">Cria um objeto 3D novo. A camada original fica escondida, de reserva, e o material muda no botão Material da camada nova.</string>
 </resources>

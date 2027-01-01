@@ -242,6 +242,7 @@ internal fun SolidSheet(state: EditorState, layer: Layer, onClose: () -> Unit) {
                 Column(Modifier.fillMaxWidth().clip(SheetShape).background(Am.Panel).clickable(interactionSource = null, indication = null) {}.verticalScroll(rememberScrollState()).padding(16.dp)) {
                     Text(stringResource(R.string.solid_make), color = Am.OnDark, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     Text(layer.shownName(), Modifier.padding(top = 4.dp), color = Am.OnDarkDim, fontSize = 13.sp, maxLines = 1)
+                    Text(stringResource(R.string.solid_make_about), Modifier.padding(top = 6.dp), color = Am.Caption, fontSize = 12.sp, lineHeight = 16.sp)
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp).height(36.dp), Arrangement.spacedBy(6.dp)) {
                         for ((kind, label) in listOf(SolidStyle.Extrude to R.string.solid_extrude, SolidStyle.Inflate to R.string.solid_inflate, SolidStyle.Relief to R.string.solid_relief))
                             RampChip(stringResource(label), !busy, kind == style, Modifier.weight(1f)) { style = kind }

@@ -89,6 +89,7 @@ import app.absentmotion.library.OnlineItem
 import app.absentmotion.library.OnlineKind
 import app.absentmotion.library.OnlineMedia
 import app.absentmotion.library.enc
+import app.absentmotion.library.fetchPin
 import app.absentmotion.library.largerPictures
 import app.absentmotion.media.ReadyModel
 import app.absentmotion.media.readyModels
@@ -111,8 +112,10 @@ object OnlineLink {
     var link by mutableStateOf<String?>(null)
     private val Pin = Regex("""https://(?:pin\.it|(?:[a-z]{2,3}\.)?pinterest\.[a-z.]{2,6})/\S+""", RegexOption.IGNORE_CASE)
 
+    fun pin(text: String?): String? = text?.take(8192)?.let(Pin::find)?.value?.trimEnd('.', ',', ')', '"')
+
     fun take(text: String?): Boolean {
-        link = text?.take(8192)?.let(Pin::find)?.value ?: return false
+        link = pin(text) ?: return false
         return true
     }
 }
@@ -178,6 +181,7 @@ internal fun OnlineLibrary(state: EditorState, start: String) {
     var shelf by remember { mutableStateOf(OnlineShelf.entries.firstOrNull { it.name == start } ?: OnlineShelf.Photos) }
     var words by remember { mutableStateOf(lastOnlineWords) }
     LaunchedEffect(words) { lastOnlineWords = words }
+    LaunchedEffect(OnlineLink.link, words) { if (OnlineLink.link != null || OnlineLink.pin(words) != null) shelf = OnlineShelf.Pinterest }
     val asked = debounced(words, 800)
     val picks = remember { mutableStateListOf<Pick>() }
     var working by remember { mutableStateOf<String?>(null) }
@@ -479,11 +483,35 @@ private fun SitePage(site: Site, query: String, picks: List<Pick>, toggle: (Pick
     var found by remember { mutableStateOf<List<String>?>(null) }
     val pick by androidx.compose.runtime.rememberUpdatedState { link: String -> toggle(Pick(link, largerPictures(link))) }
     DisposableEffect(Unit) { onDispose { web?.destroy(); web = null } }
-    val first = remember { OnlineLink.link?.also { OnlineLink.link = null } ?: if (query.isBlank()) site.home else site.find(query) }
+    val outside = LocalUriHandler.current
+    val pins = site === Pinterest
+    fun address(words: String) = OnlineLink.pin(words) ?: if (words.isBlank()) site.home else site.find(words)
+    val first = remember { OnlineLink.link ?: address(query) }
     var opened by remember { mutableStateOf(query) }
-    LaunchedEffect(query, web) { if (web != null && query != opened) { opened = query; found = null; web?.loadUrl(if (query.isBlank()) site.home else site.find(query)) } }
+    LaunchedEffect(query, web) { if (web != null && query != opened) { opened = query; found = null; web?.loadUrl(address(query)) } }
+    var pin by remember { mutableStateOf<String?>(null) }
+    var fetching by remember { mutableStateOf(false) }
+    LaunchedEffect(OnlineLink.link, query) {
+        val shared = OnlineLink.link
+        if (shared != null) { pin = shared; web?.loadUrl(shared); OnlineLink.link = null } else OnlineLink.pin(query)?.let { pin = it }
+    }
+    LaunchedEffect(pin) {
+        val wanted = pin ?: return@LaunchedEffect
+        fetching = true
+        try {
+            val media = runInterruptible(Dispatchers.IO) { runCatching { fetchPin(wanted) }.getOrDefault(emptyList()) }
+            if (media.isNotEmpty()) {
+                found = media
+                if (picks.none { it.id == media.first() }) pick(media.first())
+            } else Toast.makeText(context, context.getString(R.string.online_pin_open), Toast.LENGTH_LONG).show()
+        } finally { fetching = false }
+    }
     BackHandler(found != null || back) { if (found != null) found = null else web?.goBack() }
     Column(modifier) {
+        if (pins && found == null) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Am.Panel).padding(10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+            Text(stringResource(if (fetching) R.string.online_pin_getting else R.string.online_pin_hint), Modifier.weight(1f), color = Am.OnDarkDim, fontSize = 12.sp, lineHeight = 15.sp)
+            OnlineChip(stringResource(R.string.online_pin_app), true) { runCatching { outside.openUri(if (query.isBlank() || OnlineLink.pin(query) != null) "https://www.pinterest.com/" else "https://www.pinterest.com/search/pins/?q=${enc(query)}") } }
+        }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             AndroidView(factory = { base ->
                 runCatching { WebView(base) }.getOrNull()?.apply {
@@ -492,8 +520,12 @@ private fun SitePage(site: Site, query: String, picks: List<Pick>, toggle: (Pick
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
                     settings.setSupportMultipleWindows(false)
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     webViewClient = object : WebViewClient() {
-                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.url.scheme?.lowercase() !in setOf("https", "http")
+                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                            if (request.url.host.equals("accounts.google.com", true)) { Toast.makeText(context, context.getString(R.string.online_google_blocked), Toast.LENGTH_LONG).show(); return true }
+                            return request.url.scheme?.lowercase() !in setOf("https", "http")
+                        }
                         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) { back = view.canGoBack(); forward = view.canGoForward() }
                     }
                     webChromeClient = object : WebChromeClient() {
@@ -517,14 +549,14 @@ private fun SitePage(site: Site, query: String, picks: List<Pick>, toggle: (Pick
                 } ?: android.widget.TextView(base).apply { text = base.getString(R.string.help_unavailable); setPadding(48, 48, 48, 48) }
             }, modifier = Modifier.fillMaxSize())
             if (progress in 1..99) Box(Modifier.fillMaxWidth(progress / 100f).height(3.dp).background(Am.Accent))
-            found?.let { links ->
+            found?.let { shownLinks ->
                 Column(Modifier.fillMaxSize().background(Am.TopBar).clickable(interactionSource = null, indication = null) {}) {
                     Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(44.dp).clickable { found = null }, Alignment.Center) { Icon(ChromeIcons.Back, stringResource(R.string.topbar_back), Modifier.size(20.dp), tint = Am.OnDark) }
-                        Text(stringResource(R.string.online_found, links.size), color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
+                        Text(stringResource(R.string.online_found, shownLinks.size), color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
                     }
                     LazyVerticalGrid(GridCells.Adaptive(108.dp), Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(links, key = { it }) { link -> OnlineTile(link, picks.indexOfFirst { it.id == link } + 1, true, if (movingLink(link)) stringResource(R.string.online_videos) else "", 0, { pick(link) }) { pick(link) } }
+                        items(shownLinks, key = { it }) { link -> OnlineTile(link, picks.indexOfFirst { it.id == link } + 1, true, if (movingLink(link)) stringResource(R.string.online_videos) else "", 0, { pick(link) }) { pick(link) } }
                     }
                 }
             }

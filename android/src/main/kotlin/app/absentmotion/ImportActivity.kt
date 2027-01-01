@@ -51,9 +51,16 @@ class ImportActivity : Activity() {
                         .apply { if (grant) { addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = clip } },
                 )
             }
+        } else if (intent.action == Intent.ACTION_SEND) sharedText()?.let { text ->
+            startActivity(
+                Intent(this, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            )
         }
         finish()
     }
+
+    private fun sharedText(): String? = runCatching { intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() }.getOrNull()?.takeIf { it.isNotBlank() }?.take(8192)
 
     private fun clipUris(): List<Uri> = intent.clipData?.let { clip -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } }.orEmpty()
 

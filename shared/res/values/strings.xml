@@ -4414,4 +4414,10 @@
     <string name="online_ideas_videos">rain, waves, clouds, rocket, fire, moon, snow, city</string>
     <string name="online_ideas_sounds">rain, thunder, bell, footsteps, applause, wind, explosion, piano</string>
     <string name="online_ideas_textures">wood, brick, metal, rock</string>
+    <string name="online_pin_hint">No sign-in needed: open Pinterest, tap Share on a pin and choose Abyssal Motion. You can also paste a pin link in the search.</string>
+    <string name="online_pin_app">Open Pinterest</string>
+    <string name="online_pin_getting">Getting the image of the pin…</string>
+    <string name="online_pin_open">Could not get the image by itself. When the page opens, tap Get images.</string>
+    <string name="online_google_blocked">Google does not allow signing in inside other apps. Use the Open Pinterest button.</string>
+    <string name="solid_make_about">Makes a new 3D object. The original layer stays hidden as a spare, and the material is changed in the Material button of the new layer.</string>
 </resources>

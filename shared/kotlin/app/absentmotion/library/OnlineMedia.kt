@@ -215,6 +215,30 @@ internal fun textureFile(text: String): List<String> {
     return listOf("2k", "4k", "1k").mapNotNull { sizes.optJSONObject(it)?.let { s -> s.optJSONObject("jpg") ?: s.optJSONObject("png") }?.text("url")?.takeIf(::usable) }
 }
 
+private val PinMeta = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
+private val PinVideo = Regex("""https://v\d*\.pinimg\.com/videos/[\w./-]+?\.mp4""")
+private val PinterestHost = Regex("""(?:[a-z0-9-]+\.)*pinterest\.(?:[a-z]{2,3}|com?\.[a-z]{2})|pin\.it""")
+
+/** the clip and the picture that a pin's own page names for previews, without the other pins around it */
+internal fun pinMedia(html: String): List<String> {
+    fun tag(name: String) = PinMeta.findAll(html).map { it.value }.filter { Regex("""(?:property|name)\s*=\s*["']$name["']""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+        .mapNotNull { Regex("""content\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE).find(it)?.groupValues?.get(1)?.replace("&amp;", "&") }.toList()
+    val clips = PinVideo.findAll(html.replace("\\u002F", "/").replace("\\/", "/")).map { it.value }.distinct().sortedByDescending { Regex("""/(\d+)p/""").find(it)?.groupValues?.get(1)?.toIntOrNull() ?: 0 }.take(1).toList()
+    return (clips + tag("og:image") + tag("twitter:image:src") + tag("twitter:image")).map(::https)
+        .filter { link -> runCatching { URI(link) }.getOrNull()?.let { it.scheme == "https" && it.host?.endsWith("pinimg.com") == true } == true }.distinctBy { it.substringAfterLast('/') }
+}
+
+internal fun fetchPin(link: String): List<String> = linkHttp(timeout = 15_000) { standardHttps(it) && PinterestHost.matches(it.host.orEmpty().lowercase()) }
+    .get(link, mapOf("Accept" to "text/html", "Accept-Language" to "pt-BR,pt;q=0.9,en;q=0.5")) { response ->
+        if (response.responseCode != HttpURLConnection.HTTP_OK) emptyList()
+        else pinMedia(response.inputStream.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (out.size() < MaxAnswer) { val count = input.read(buffer); if (count < 0) break; out.write(buffer, 0, count) }
+            out.toString("UTF-8")
+        })
+    }
+
 private val PinSize = Regex("""^(https://i\.pinimg\.com)/(?:originals|\d+x(?:\d+)?(?:_RS)?)/(.+)\.(\w+)$""")
 private val PixabaySize = Regex("""_(?:\d{3}|\d{2,3}x\d{2,3}|__\d+)(?=\.\w+$)""")
 
