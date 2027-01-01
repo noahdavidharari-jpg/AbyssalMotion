@@ -326,7 +326,14 @@ async function abPack(w, hh, say) {
   if (lamps.length > 4) notes.add('luzes');
   const around = await abAround();
   if (around) around.file = files.push({ name: 'Ambiente', data: around.png, ext: 'png' }) - 1;
-  const mood = JSON.stringify([S.world.env, S.world.envI, S.world.bg, { ...S.world.sky, T: S.world.sky.T ? S.world.sky.T.id : 0 }]);
+  // o chão invisível que só recebe a sombra
+  if (S.world.ground && !sky.length && parts.some((p) => p.cast) && lamps.slice(0, 4).some((x) => x.p.shadows)) {
+    const box = abSceneBox(), wide = box.getSize(new THREE.Vector3()).length() * 4 + 2, at = box.getCenter(new THREE.Vector3()).setY(box.min.y - wide * 0.0004);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wide, wide, 8, 8).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#000000', side: THREE.DoubleSide })); m.name = 'Sombra'; m.position.copy(at); m.updateMatrixWorld(true);
+    const b = abBake(m, [m], m.matrixWorld);
+    parts.unshift({ id: 'ground', name: 'Sombra no chão', kind: 'model', catcher: true, clear: true, cast: false, faces: b.faces, file: files.push({ name: 'Sombra', data: await abGlb(b.root) }) - 1, size: abR(L.k * b.r, 2), ...abMotion(L, { time: () => 0 }, [m.matrixWorld], b) });
+  }
+  const mood = JSON.stringify([S.world.ground, S.world.env, S.world.envI, S.world.bg, { ...S.world.sky, T: S.world.sky.T ? S.world.sky.T.id : 0 }]);
   if (L.mood !== mood) { L.mood = mood; L.off = []; }
   const heavy = parts.reduce((n, p) => n + (p.faces || 0), 0);
   return { files, heavy, notes: [...notes], manifest: { v: 1, app: 'abyssal-3d', scene: L.scene, name: S.projName || 'Cena 3D', w, h: hh, fps: S.fps, duration: Math.round(end), bg: sky.length ? '#' + (skyHorizonColor() || new THREE.Color(S.world.bg)).getHexString() : S.world.bg, synced: !!AB.info.synced,
