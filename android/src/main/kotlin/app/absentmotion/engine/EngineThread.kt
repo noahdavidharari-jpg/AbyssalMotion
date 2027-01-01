@@ -1,5 +1,6 @@
 package app.absentmotion.engine
 
+import app.absentmotion.effects.UltraPack
 import app.absentmotion.effects.usedEffectIds
 import android.graphics.Rect
 import android.graphics.Bitmap
@@ -276,7 +277,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
             effectCatalog.value = if (closed) catalog else catalog.loadInto { _, source -> status[source] ?: "" }
             effectAudio.catalog(effectCatalog.value, mediaScene ?: scene)
             withContext(dispatcher) { surviveLater(); renderNow() }
-            if (!closed) app.absentmotion.effects.UltraPack.fetch(app, effectCatalog.value)?.let { keepPack(store, it) }
+            if (!closed) UltraPack.fetch(app, effectCatalog.value)?.let { keepPack(store, it) }
         }
     }
 
