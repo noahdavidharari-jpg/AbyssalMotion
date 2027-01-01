@@ -10,10 +10,14 @@ internal const val HumanRig = "human"
 internal const val AnimalRig = "animal"
 internal const val ChainRig = "chain"
 
+private const val RigEdge = 0.11f
+private const val RigTriangles = 24_000
+
 private class RigBone(val name: String, val at: V3, val end: V3, val parent: Int, val side: Int = 0, val reach: Float = 1f)
 
-internal fun rigged(mesh: Mesh, kind: String): Mesh {
-    if (mesh.skin != null || mesh.vertexCount < 3) return mesh
+internal fun rigged(plain: Mesh, kind: String): Mesh {
+    if (plain.skin != null || plain.vertexCount < 3) return plain
+    val mesh = dense(plain, RigEdge, max(RigTriangles, plain.triangleCount))
     val points = List(mesh.vertexCount) { V3(mesh.positions[it * 3], -mesh.positions[it * 3 + 1], -mesh.positions[it * 3 + 2]) }
     val upright = when (kind.substringBefore(':')) {
         HumanRig -> human(points)
@@ -47,21 +51,35 @@ private fun chain(points: List<V3>, wanted: Int, axis: String?): List<RigBone> {
 
 private fun human(points: List<V3>): List<RigBone> {
     val tall = points.span { it.y }; val height = tall.size.coerceAtLeast(1e-4f)
-    val center = points.filter { it.y > tall.at(0.45f) && it.y < tall.at(0.85f) }.ifEmpty { points }.middle()
+    val trunk = points.filter { it.y > tall.at(0.45f) && it.y < tall.at(0.6f) }.ifEmpty { points }
+    val center = V3(trunk.span { it.x }.at(0.5f), 0f, trunk.span { it.z }.at(0.5f))
     fun spot(f: Float, x: Float = 0f, z: Float = 0f) = V3(center.x + x * height, tall.at(f), center.z + z * height)
-    val slices = (60..92).map { f -> f / 100f to points.filter { kotlin.math.abs(it.y - tall.at(f / 100f)) < height * 0.012f && kotlin.math.abs(it.x - center.x) < height * 0.2f }.let { s -> if (s.isEmpty()) 9f else s.maxOf { kotlin.math.abs(it.x - center.x) } } }
-    val thin = slices.minBy { it.second }.first.coerceIn(0.68f, 0.88f)
+    class Reach(val shoulder: Float, val tip: V3)
+    val reaches = listOf(1, -1).map { side ->
+        fun out(p: V3) = (p.x - center.x) * side
+        val widest = points.maxOf(::out)
+        val tip = points.filter { out(it) > widest * 0.92f }.middle()
+        val near = points.filter { out(it) > widest * 0.5f && out(it) < widest * 0.66f && kotlin.math.abs(it.y - tip.y) < height * 0.13f }
+        if (widest < height * 0.28f || tip.y < tall.at(0.5f) || near.isEmpty()) null else {
+            val from = near.middle(); val step = out(tip) - out(from)
+            Reach((from.y + (from.y - tip.y) / step.coerceAtLeast(1e-4f) * (out(from) - 0.105f * height)).coerceIn(tall.at(0.55f), tall.at(0.8f)), tip)
+        }
+    }
+    val lift = reaches.filterNotNull().takeIf { it.isNotEmpty() }?.map { (it.shoulder - tall.start) / height }?.average()?.toFloat()
+    val slices = (if (lift == null) 60..92 else (lift * 100 + 4).roundToInt()..(lift * 100 + 16).roundToInt()).map { f -> f / 100f to points.filter { kotlin.math.abs(it.y - tall.at(f / 100f)) < height * 0.012f && kotlin.math.abs(it.x - center.x) < height * 0.2f }.let { s -> if (s.isEmpty()) 9f else s.maxOf { kotlin.math.abs(it.x - center.x) } } }
+    val thin = slices.minBy { it.second }.first.coerceIn(0.6f, 0.88f)
     val hips = spot(0.5f); val spine = spot(0.5f + (thin - 0.5f) * 0.3f); val chest = spot(0.5f + (thin - 0.5f) * 0.62f); val neck = spot(thin - 0.01f); val head = spot(thin + 0.04f); val top = spot(1f)
     val bones = arrayListOf(RigBone("hips", hips, spine, -1), RigBone("spine", spine, chest, 0), RigBone("chest", chest, neck, 1), RigBone("neck", neck, head, 2), RigBone("head", head, top, 3))
     for (side in intArrayOf(1, -1)) {
         val tag = if (side > 0) "L" else "R"
-                val outer = points.filter { (it.x - center.x) * side > 0 && it.y > tall.at(0.36f) }.ifEmpty { points }
+        val outer = points.filter { (it.x - center.x) * side > 0 && it.y > tall.at(0.36f) }.ifEmpty { points }
         val widest = outer.maxOf { (it.x - center.x) * side }
         val high = outer.filter { (it.x - center.x) * side > widest * 0.3f && (it.x - center.x) * side < widest * 0.45f }.maxOfOrNull { it.y } ?: tall.at(0.8f)
-        val shoulder = V3(center.x + 0.105f * side * height, minOf(tall.at(0.8f), max(high - 0.035f * height, tall.at(0.62f))), center.z)
+        val found = reaches[if (side > 0) 0 else 1]
+        val shoulder = V3(center.x + 0.105f * side * height, found?.shoulder ?: minOf(tall.at(0.8f), tall.at(thin) - 0.05f * height, max(high - 0.035f * height, tall.at(0.62f))), center.z)
         val limb = outer.filter { (it.x - center.x) * side > widest * 0.5f }.ifEmpty { outer }
         val far = limb.maxOf { (it - shoulder).length }
-        val tip = limb.filter { (it - shoulder).length > far * 0.93f }.middle()
+        val tip = found?.tip ?: limb.filter { (it - shoulder).length > far * 0.93f }.middle()
         val angle = Math.toDegrees(atan2((shoulder.y - tip.y).toDouble(), ((tip.x - shoulder.x) * side).toDouble())).roundToInt().coerceIn(-90, 100)
         val elbow = shoulder + (tip - shoulder) * 0.47f; val hand = shoulder + (tip - shoulder) * 0.85f
         bones += RigBone("arm$tag|$angle", shoulder, elbow, 2, side, 0.8f); bones += RigBone("elbow$tag", elbow, hand, bones.size - 1, side, 0.8f); bones += RigBone("hand$tag", hand, tip, bones.size - 1, side, 0.8f)
@@ -121,7 +139,7 @@ private fun skinOf(mesh: Mesh, points: List<V3>, bones: List<RigBone>): MeshSkin
         shift(b.at * -1f).copyInto(inverse, i * 16)
     }
     val joints = IntArray(points.size * 4) { -1 }; val weights = FloatArray(points.size * 4)
-    val middle = points.middle()
+    val middle = bones[0].at
     val share = FloatArray(bones.size)
     points.forEachIndexed { v, p ->
         for (i in bones.indices) {

@@ -1,0 +1,2265 @@
+[
+{
+"id": "boy",
+"cat": "characters",
+"pt": "Menino",
+"en": "Boy",
+"rig": "human",
+"turn": -18,
+"up": 4,
+"size": 0.42
+},
+{
+"id": "girl",
+"cat": "characters",
+"pt": "Menina",
+"en": "Girl",
+"rig": "human",
+"turn": -18,
+"up": 4,
+"size": 0.42
+},
+{
+"id": "astronaut",
+"cat": "characters",
+"pt": "Astronauta",
+"en": "Astronaut",
+"rig": "human",
+"turn": -22,
+"up": 4,
+"size": 0.42
+},
+{
+"id": "diver",
+"cat": "characters",
+"pt": "Mergulhador",
+"en": "Diver",
+"rig": "human",
+"turn": -22,
+"up": 4,
+"size": 0.42
+},
+{
+"id": "ninja",
+"cat": "characters",
+"pt": "Ninja",
+"en": "Ninja",
+"rig": "human",
+"turn": -20,
+"up": 4,
+"size": 0.42
+},
+{
+"id": "robot",
+"cat": "characters",
+"pt": "Robô",
+"en": "Robot",
+"rig": "human",
+"turn": -22,
+"up": 5,
+"size": 0.42
+},
+{
+"id": "alien",
+"cat": "characters",
+"pt": "Alienígena",
+"en": "Alien",
+"rig": "human",
+"turn": -18,
+"up": 4,
+"size": 0.42
+},
+{
+"id": "ghost",
+"cat": "characters",
+"pt": "Fantasma",
+"en": "Ghost",
+"turn": -18,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "king",
+"cat": "characters",
+"pt": "Rei",
+"en": "King",
+"rig": "human",
+"turn": -18,
+"up": 5,
+"size": 0.42
+},
+{
+"id": "cat",
+"cat": "animals",
+"pt": "Gato",
+"en": "Cat",
+"rig": "animal",
+"turn": 50,
+"up": 10,
+"size": 0.36
+},
+{
+"id": "dog",
+"cat": "animals",
+"pt": "Cachorro",
+"en": "Dog",
+"rig": "animal",
+"turn": 50,
+"up": 10,
+"size": 0.36
+},
+{
+"id": "fox",
+"cat": "animals",
+"pt": "Raposa",
+"en": "Fox",
+"rig": "animal",
+"turn": 50,
+"up": 10,
+"size": 0.36
+},
+{
+"id": "rabbit",
+"cat": "animals",
+"pt": "Coelho",
+"en": "Rabbit",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "bear",
+"cat": "animals",
+"pt": "Urso de pelúcia",
+"en": "Teddy bear",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "panda",
+"cat": "animals",
+"pt": "Panda",
+"en": "Panda",
+"turn": -20,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "penguin",
+"cat": "animals",
+"pt": "Pinguim",
+"en": "Penguin",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "duck",
+"cat": "animals",
+"pt": "Patinho de borracha",
+"en": "Rubber duck",
+"turn": 35,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "chick",
+"cat": "animals",
+"pt": "Pintinho",
+"en": "Chick",
+"turn": -25,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "fish",
+"cat": "animals",
+"pt": "Peixe-palhaço",
+"en": "Clownfish",
+"rig": "chain:6",
+"turn": -25,
+"up": 6,
+"size": 0.36
+},
+{
+"id": "shark",
+"cat": "animals",
+"pt": "Tubarão",
+"en": "Shark",
+"rig": "chain:7",
+"turn": -32,
+"up": 8,
+"size": 0.38
+},
+{
+"id": "whale",
+"cat": "animals",
+"pt": "Baleia",
+"en": "Whale",
+"turn": -30,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "octopus",
+"cat": "animals",
+"pt": "Polvo",
+"en": "Octopus",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "jellyfish",
+"cat": "animals",
+"pt": "Água-viva",
+"en": "Jellyfish",
+"turn": 0,
+"up": -4,
+"size": 0.3
+},
+{
+"id": "turtle",
+"cat": "animals",
+"pt": "Tartaruga",
+"en": "Turtle",
+"turn": 40,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "butterfly",
+"cat": "animals",
+"pt": "Borboleta",
+"en": "Butterfly",
+"turn": -15,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "bee",
+"cat": "animals",
+"pt": "Abelha",
+"en": "Bee",
+"turn": -30,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "bird",
+"cat": "animals",
+"pt": "Passarinho",
+"en": "Bird",
+"turn": -30,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "dino",
+"cat": "animals",
+"pt": "Dinossauro",
+"en": "Dinosaur",
+"turn": 40,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "elephant",
+"cat": "animals",
+"pt": "Elefante",
+"en": "Elephant",
+"turn": 38,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "frog",
+"cat": "animals",
+"pt": "Sapo",
+"en": "Frog",
+"turn": -22,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "snail",
+"cat": "animals",
+"pt": "Caracol",
+"en": "Snail",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "tree",
+"cat": "nature",
+"pt": "Árvore",
+"en": "Tree",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "pine",
+"cat": "nature",
+"pt": "Pinheiro",
+"en": "Pine tree",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "palm",
+"cat": "nature",
+"pt": "Palmeira",
+"en": "Palm tree",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "cactus",
+"cat": "nature",
+"pt": "Cacto",
+"en": "Cactus",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "mushroom",
+"cat": "nature",
+"pt": "Cogumelo",
+"en": "Mushroom",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "daisy",
+"cat": "nature",
+"pt": "Margarida",
+"en": "Daisy",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "sunflower",
+"cat": "nature",
+"pt": "Girassol",
+"en": "Sunflower",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "tulip",
+"cat": "nature",
+"pt": "Tulipa",
+"en": "Tulip",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "leaf",
+"cat": "nature",
+"pt": "Folha",
+"en": "Leaf",
+"turn": -20,
+"up": 0,
+"size": 0.3
+},
+{
+"id": "rock",
+"cat": "nature",
+"pt": "Pedra",
+"en": "Rock",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "mountain",
+"cat": "nature",
+"pt": "Montanha",
+"en": "Mountain",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "island",
+"cat": "nature",
+"pt": "Ilha",
+"en": "Island",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "fire",
+"cat": "nature",
+"pt": "Fogo",
+"en": "Fire",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "campfire",
+"cat": "nature",
+"pt": "Fogueira",
+"en": "Campfire",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "cloud",
+"cat": "nature",
+"pt": "Nuvem",
+"en": "Cloud",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "storm",
+"cat": "nature",
+"pt": "Nuvem de chuva",
+"en": "Storm cloud",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "rainbow",
+"cat": "nature",
+"pt": "Arco-íris",
+"en": "Rainbow",
+"turn": -18,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "sun",
+"cat": "nature",
+"pt": "Sol",
+"en": "Sun",
+"turn": -25,
+"up": 0,
+"size": 0.3
+},
+{
+"id": "moon",
+"cat": "nature",
+"pt": "Lua",
+"en": "Crescent moon",
+"turn": -20,
+"up": 0,
+"size": 0.3
+},
+{
+"id": "drop",
+"cat": "nature",
+"pt": "Gota de água",
+"en": "Water drop",
+"turn": -25,
+"up": 0,
+"size": 0.3
+},
+{
+"id": "snowflake",
+"cat": "nature",
+"pt": "Floco de neve",
+"en": "Snowflake",
+"turn": -25,
+"up": 0,
+"size": 0.3
+},
+{
+"id": "snowman",
+"cat": "nature",
+"pt": "Boneco de neve",
+"en": "Snowman",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "potted-plant",
+"cat": "nature",
+"pt": "Planta no vaso",
+"en": "Potted plant",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "apple",
+"cat": "food",
+"pt": "Maçã",
+"en": "Apple",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "banana",
+"cat": "food",
+"pt": "Banana",
+"en": "Banana",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "orange",
+"cat": "food",
+"pt": "Laranja",
+"en": "Orange",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "strawberry",
+"cat": "food",
+"pt": "Morango",
+"en": "Strawberry",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "cherry",
+"cat": "food",
+"pt": "Cerejas",
+"en": "Cherries",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "watermelon",
+"cat": "food",
+"pt": "Melancia",
+"en": "Watermelon",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "pineapple",
+"cat": "food",
+"pt": "Abacaxi",
+"en": "Pineapple",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "avocado",
+"cat": "food",
+"pt": "Abacate",
+"en": "Avocado",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "carrot",
+"cat": "food",
+"pt": "Cenoura",
+"en": "Carrot",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "corn",
+"cat": "food",
+"pt": "Milho",
+"en": "Corn",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "burger",
+"cat": "food",
+"pt": "Hambúrguer",
+"en": "Burger",
+"turn": 0,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "hotdog",
+"cat": "food",
+"pt": "Cachorro-quente",
+"en": "Hot dog",
+"turn": -30,
+"up": 25,
+"size": 0.3
+},
+{
+"id": "pizza",
+"cat": "food",
+"pt": "Pizza",
+"en": "Pizza slice",
+"turn": -25,
+"up": 40,
+"size": 0.3
+},
+{
+"id": "fries",
+"cat": "food",
+"pt": "Batata frita",
+"en": "Fries",
+"turn": -20,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "donut",
+"cat": "food",
+"pt": "Donut",
+"en": "Donut",
+"turn": -25,
+"up": 35,
+"size": 0.3
+},
+{
+"id": "ice-cream",
+"cat": "food",
+"pt": "Sorvete",
+"en": "Ice cream",
+"turn": -15,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "popsicle",
+"cat": "food",
+"pt": "Picolé",
+"en": "Popsicle",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "cupcake",
+"cat": "food",
+"pt": "Cupcake",
+"en": "Cupcake",
+"turn": 0,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "cookie",
+"cat": "food",
+"pt": "Biscoito",
+"en": "Cookie",
+"turn": -25,
+"up": 45,
+"size": 0.3
+},
+{
+"id": "cake",
+"cat": "food",
+"pt": "Bolo",
+"en": "Cake",
+"turn": 0,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "egg",
+"cat": "food",
+"pt": "Ovo frito",
+"en": "Fried egg",
+"turn": -25,
+"up": 40,
+"size": 0.3
+},
+{
+"id": "cheese",
+"cat": "food",
+"pt": "Queijo",
+"en": "Cheese",
+"turn": -20,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "sushi",
+"cat": "food",
+"pt": "Sushi",
+"en": "Sushi",
+"turn": -35,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "coffee",
+"cat": "food",
+"pt": "Café",
+"en": "Coffee",
+"turn": -25,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "takeaway",
+"cat": "food",
+"pt": "Café para viagem",
+"en": "Takeaway cup",
+"turn": 0,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "soda",
+"cat": "food",
+"pt": "Lata de refrigerante",
+"en": "Soda can",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "popcorn",
+"cat": "food",
+"pt": "Pipoca",
+"en": "Popcorn",
+"turn": 0,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "lollipop",
+"cat": "food",
+"pt": "Pirulito",
+"en": "Lollipop",
+"turn": -15,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "chocolate",
+"cat": "food",
+"pt": "Chocolate",
+"en": "Chocolate bar",
+"turn": -25,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "chair",
+"cat": "home",
+"pt": "Cadeira",
+"en": "Chair",
+"turn": -35,
+"up": 16,
+"size": 0.3
+},
+{
+"id": "table",
+"cat": "home",
+"pt": "Mesa",
+"en": "Table",
+"turn": -25,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "sofa",
+"cat": "home",
+"pt": "Sofá",
+"en": "Sofa",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "armchair",
+"cat": "home",
+"pt": "Poltrona",
+"en": "Armchair",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "bed",
+"cat": "home",
+"pt": "Cama",
+"en": "Bed",
+"turn": -35,
+"up": 28,
+"size": 0.3
+},
+{
+"id": "lamp",
+"cat": "home",
+"pt": "Abajur",
+"en": "Lamp",
+"turn": 0,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "desk-lamp",
+"cat": "home",
+"pt": "Luminária",
+"en": "Desk lamp",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "book",
+"cat": "home",
+"pt": "Livro",
+"en": "Book",
+"turn": 25,
+"up": 15,
+"size": 0.3
+},
+{
+"id": "open-book",
+"cat": "home",
+"pt": "Livro aberto",
+"en": "Open book",
+"turn": -15,
+"up": 45,
+"size": 0.3
+},
+{
+"id": "tv",
+"cat": "home",
+"pt": "Televisão",
+"en": "TV",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "retro-tv",
+"cat": "home",
+"pt": "TV antiga",
+"en": "Retro TV",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "door",
+"cat": "home",
+"pt": "Porta",
+"en": "Door",
+"turn": -30,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "window",
+"cat": "home",
+"pt": "Janela",
+"en": "Window",
+"turn": -28,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "clock",
+"cat": "home",
+"pt": "Relógio",
+"en": "Clock",
+"turn": -22,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "alarm-clock",
+"cat": "home",
+"pt": "Despertador",
+"en": "Alarm clock",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "fridge",
+"cat": "home",
+"pt": "Geladeira",
+"en": "Fridge",
+"turn": -30,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "shelf",
+"cat": "home",
+"pt": "Estante",
+"en": "Bookshelf",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "bathtub",
+"cat": "home",
+"pt": "Banheira",
+"en": "Bathtub",
+"turn": -25,
+"up": 25,
+"size": 0.3
+},
+{
+"id": "bucket",
+"cat": "home",
+"pt": "Balde",
+"en": "Bucket",
+"turn": -35,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "toilet",
+"cat": "home",
+"pt": "Vaso sanitário",
+"en": "Toilet",
+"turn": -35,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "phone",
+"cat": "tech",
+"pt": "Celular",
+"en": "Phone",
+"turn": -28,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "laptop",
+"cat": "tech",
+"pt": "Notebook",
+"en": "Laptop",
+"turn": -25,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "monitor",
+"cat": "tech",
+"pt": "Computador",
+"en": "Computer",
+"turn": -22,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "tablet",
+"cat": "tech",
+"pt": "Tablet",
+"en": "Tablet",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "camera",
+"cat": "tech",
+"pt": "Câmera",
+"en": "Camera",
+"turn": -28,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "video-camera",
+"cat": "tech",
+"pt": "Filmadora",
+"en": "Movie camera",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "clapper",
+"cat": "tech",
+"pt": "Claquete",
+"en": "Clapperboard",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "headphones",
+"cat": "tech",
+"pt": "Fone de ouvido",
+"en": "Headphones",
+"turn": -30,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "gamepad",
+"cat": "tech",
+"pt": "Controle",
+"en": "Game controller",
+"turn": -20,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "mic",
+"cat": "tech",
+"pt": "Microfone",
+"en": "Microphone",
+"turn": -20,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "studio-mic",
+"cat": "tech",
+"pt": "Microfone de estúdio",
+"en": "Studio microphone",
+"turn": -20,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "speaker",
+"cat": "tech",
+"pt": "Caixa de som",
+"en": "Speaker",
+"turn": -28,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "boombox",
+"cat": "tech",
+"pt": "Rádio",
+"en": "Boombox",
+"turn": -20,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "bulb",
+"cat": "tech",
+"pt": "Lâmpada",
+"en": "Light bulb",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "battery",
+"cat": "tech",
+"pt": "Pilha",
+"en": "Battery",
+"turn": -20,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "vinyl",
+"cat": "tech",
+"pt": "Disco de vinil",
+"en": "Vinyl record",
+"turn": -30,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "cassette",
+"cat": "tech",
+"pt": "Fita cassete",
+"en": "Cassette tape",
+"turn": -22,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "film-reel",
+"cat": "tech",
+"pt": "Rolo de filme",
+"en": "Film reel",
+"turn": -35,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "handheld",
+"cat": "tech",
+"pt": "Videogame portátil",
+"en": "Handheld console",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "joystick",
+"cat": "tech",
+"pt": "Joystick de fliperama",
+"en": "Arcade joystick",
+"turn": -25,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "floppy",
+"cat": "tech",
+"pt": "Disquete",
+"en": "Floppy disk",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "vr",
+"cat": "tech",
+"pt": "Óculos VR",
+"en": "VR headset",
+"turn": -32,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "car",
+"cat": "vehicles",
+"pt": "Carro",
+"en": "Car",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "taxi",
+"cat": "vehicles",
+"pt": "Táxi",
+"en": "Taxi",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "police",
+"cat": "vehicles",
+"pt": "Carro de polícia",
+"en": "Police car",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "sports-car",
+"cat": "vehicles",
+"pt": "Carro esportivo",
+"en": "Sports car",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "truck",
+"cat": "vehicles",
+"pt": "Caminhão",
+"en": "Truck",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "bus",
+"cat": "vehicles",
+"pt": "Ônibus",
+"en": "Bus",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "train",
+"cat": "vehicles",
+"pt": "Trem",
+"en": "Train",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "bike",
+"cat": "vehicles",
+"pt": "Bicicleta",
+"en": "Bicycle",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "motorcycle",
+"cat": "vehicles",
+"pt": "Moto",
+"en": "Motorcycle",
+"turn": -30,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "scooter",
+"cat": "vehicles",
+"pt": "Patinete",
+"en": "Kick scooter",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "plane",
+"cat": "vehicles",
+"pt": "Avião",
+"en": "Airplane",
+"turn": -35,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "biplane",
+"cat": "vehicles",
+"pt": "Avião de hélice",
+"en": "Propeller plane",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "helicopter",
+"cat": "vehicles",
+"pt": "Helicóptero",
+"en": "Helicopter",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "rocket",
+"cat": "vehicles",
+"pt": "Foguete",
+"en": "Rocket",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "boat",
+"cat": "vehicles",
+"pt": "Barco à vela",
+"en": "Sailboat",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "ship",
+"cat": "vehicles",
+"pt": "Navio",
+"en": "Cruise ship",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "submarine",
+"cat": "vehicles",
+"pt": "Submarino",
+"en": "Submarine",
+"turn": -30,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "balloon-ride",
+"cat": "vehicles",
+"pt": "Balão de ar quente",
+"en": "Hot air balloon",
+"turn": -10,
+"up": 3,
+"size": 0.3
+},
+{
+"id": "skateboard",
+"cat": "vehicles",
+"pt": "Skate",
+"en": "Skateboard",
+"turn": -30,
+"up": -18,
+"size": 0.3
+},
+{
+"id": "tractor",
+"cat": "vehicles",
+"pt": "Trator",
+"en": "Tractor",
+"turn": -35,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "house",
+"cat": "city",
+"pt": "Casa",
+"en": "House",
+"turn": -32,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "building",
+"cat": "city",
+"pt": "Prédio",
+"en": "Building",
+"turn": -32,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "skyscraper",
+"cat": "city",
+"pt": "Arranha-céu",
+"en": "Skyscraper",
+"turn": -35,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "castle",
+"cat": "city",
+"pt": "Castelo",
+"en": "Castle",
+"turn": -25,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "lighthouse",
+"cat": "city",
+"pt": "Farol",
+"en": "Lighthouse",
+"turn": -15,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "windmill",
+"cat": "city",
+"pt": "Moinho",
+"en": "Windmill",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "store",
+"cat": "city",
+"pt": "Lojinha",
+"en": "Shop",
+"turn": -28,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "street-lamp",
+"cat": "city",
+"pt": "Poste de luz",
+"en": "Street lamp",
+"turn": -20,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "bench",
+"cat": "city",
+"pt": "Banco de praça",
+"en": "Park bench",
+"turn": -28,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "traffic-light",
+"cat": "city",
+"pt": "Semáforo",
+"en": "Traffic light",
+"turn": -25,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "traffic-cone",
+"cat": "city",
+"pt": "Cone",
+"en": "Traffic cone",
+"turn": -25,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "stop-sign",
+"cat": "city",
+"pt": "Placa de pare",
+"en": "Stop sign",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "hydrant",
+"cat": "city",
+"pt": "Hidrante",
+"en": "Fire hydrant",
+"turn": -28,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "mailbox",
+"cat": "city",
+"pt": "Caixa de correio",
+"en": "Mailbox",
+"turn": -35,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "bridge",
+"cat": "city",
+"pt": "Ponte",
+"en": "Bridge",
+"turn": -28,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "fence",
+"cat": "city",
+"pt": "Cerca",
+"en": "Fence",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "fountain",
+"cat": "city",
+"pt": "Fonte",
+"en": "Fountain",
+"turn": 0,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "tent",
+"cat": "city",
+"pt": "Barraca",
+"en": "Tent",
+"turn": -32,
+"up": 16,
+"size": 0.3
+},
+{
+"id": "ferris-wheel",
+"cat": "city",
+"pt": "Roda-gigante",
+"en": "Ferris wheel",
+"turn": -28,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "earth",
+"cat": "space",
+"pt": "Terra",
+"en": "Earth",
+"turn": 45,
+"up": 10,
+"size": 0.34
+},
+{
+"id": "full-moon",
+"cat": "space",
+"pt": "Lua cheia",
+"en": "Moon",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "mars",
+"cat": "space",
+"pt": "Marte",
+"en": "Mars",
+"turn": -25,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "saturn",
+"cat": "space",
+"pt": "Saturno",
+"en": "Saturn",
+"turn": -20,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "jupiter",
+"cat": "space",
+"pt": "Júpiter",
+"en": "Jupiter",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "sun-3d",
+"cat": "space",
+"pt": "Estrela Sol",
+"en": "Sun star",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "ufo",
+"cat": "space",
+"pt": "Disco voador",
+"en": "UFO",
+"turn": 0,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "satellite",
+"cat": "space",
+"pt": "Satélite",
+"en": "Satellite",
+"turn": -25,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "telescope",
+"cat": "space",
+"pt": "Telescópio",
+"en": "Telescope",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "asteroid",
+"cat": "space",
+"pt": "Asteroide",
+"en": "Asteroid",
+"turn": -25,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "comet",
+"cat": "space",
+"pt": "Cometa",
+"en": "Comet",
+"turn": -10,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "galaxy",
+"cat": "space",
+"pt": "Galáxia",
+"en": "Galaxy",
+"turn": 0,
+"up": 50,
+"size": 0.3
+},
+{
+"id": "space-station",
+"cat": "space",
+"pt": "Estação espacial",
+"en": "Space station",
+"turn": -25,
+"up": 20,
+"size": 0.3
+},
+{
+"id": "soccer-ball",
+"cat": "things",
+"pt": "Bola de futebol",
+"en": "Soccer ball",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "basketball",
+"cat": "things",
+"pt": "Bola de basquete",
+"en": "Basketball",
+"turn": -30,
+"up": 15,
+"size": 0.3
+},
+{
+"id": "tennis-ball",
+"cat": "things",
+"pt": "Bola de tênis",
+"en": "Tennis ball",
+"turn": -25,
+"up": 15,
+"size": 0.3
+},
+{
+"id": "bowling",
+"cat": "things",
+"pt": "Boliche",
+"en": "Bowling",
+"turn": -10,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "racket",
+"cat": "things",
+"pt": "Raquete de badminton",
+"en": "Badminton racket",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "shuttlecock",
+"cat": "things",
+"pt": "Peteca",
+"en": "Shuttlecock",
+"turn": 0,
+"up": -8,
+"size": 0.3
+},
+{
+"id": "sword",
+"cat": "things",
+"pt": "Espada",
+"en": "Sword",
+"turn": -25,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "shield",
+"cat": "things",
+"pt": "Escudo",
+"en": "Shield",
+"turn": -25,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "chest",
+"cat": "things",
+"pt": "Baú do tesouro",
+"en": "Treasure chest",
+"turn": -25,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "potion",
+"cat": "things",
+"pt": "Poção",
+"en": "Potion",
+"turn": 0,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "crown",
+"cat": "things",
+"pt": "Coroa",
+"en": "Crown",
+"turn": 0,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "key",
+"cat": "things",
+"pt": "Chave",
+"en": "Key",
+"turn": -20,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "padlock",
+"cat": "things",
+"pt": "Cadeado",
+"en": "Padlock",
+"turn": -25,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "wand",
+"cat": "things",
+"pt": "Varinha mágica",
+"en": "Magic wand",
+"turn": -15,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "trophy",
+"cat": "things",
+"pt": "Troféu",
+"en": "Trophy",
+"turn": -20,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "medal",
+"cat": "things",
+"pt": "Medalha",
+"en": "Medal",
+"turn": -20,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "bell",
+"cat": "things",
+"pt": "Sino",
+"en": "Bell",
+"turn": 0,
+"up": 2,
+"size": 0.3
+},
+{
+"id": "gift",
+"cat": "things",
+"pt": "Presente",
+"en": "Gift",
+"turn": -32,
+"up": 20,
+"size": 0.3
+},
+{
+"id": "bomb",
+"cat": "things",
+"pt": "Bomba de desenho",
+"en": "Cartoon bomb",
+"turn": -15,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "skull",
+"cat": "things",
+"pt": "Caveira",
+"en": "Skull",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "dice",
+"cat": "things",
+"pt": "Dados",
+"en": "Dice",
+"turn": -25,
+"up": 18,
+"size": 0.3
+},
+{
+"id": "hourglass",
+"cat": "things",
+"pt": "Ampulheta",
+"en": "Hourglass",
+"turn": 0,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "umbrella",
+"cat": "things",
+"pt": "Guarda-chuva",
+"en": "Umbrella",
+"turn": -15,
+"up": -5,
+"size": 0.3
+},
+{
+"id": "party-balloons",
+"cat": "things",
+"pt": "Balões de festa",
+"en": "Party balloons",
+"turn": -10,
+"up": 3,
+"size": 0.3
+},
+{
+"id": "magnifier",
+"cat": "things",
+"pt": "Lupa",
+"en": "Magnifying glass",
+"turn": -18,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "scissors",
+"cat": "things",
+"pt": "Tesoura",
+"en": "Scissors",
+"turn": -15,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "pencil",
+"cat": "things",
+"pt": "Lápis",
+"en": "Pencil",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "paintbrush",
+"cat": "things",
+"pt": "Pincel",
+"en": "Paintbrush",
+"turn": -15,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "palette",
+"cat": "things",
+"pt": "Paleta de tintas",
+"en": "Paint palette",
+"turn": -15,
+"up": -30,
+"size": 0.3
+},
+{
+"id": "hammer",
+"cat": "things",
+"pt": "Martelo",
+"en": "Hammer",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "money-bag",
+"cat": "things",
+"pt": "Saco de dinheiro",
+"en": "Money bag",
+"turn": -10,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "ring",
+"cat": "things",
+"pt": "Anel",
+"en": "Diamond ring",
+"turn": -25,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "lantern",
+"cat": "things",
+"pt": "Lanterna",
+"en": "Lantern",
+"turn": -15,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "guitar",
+"cat": "things",
+"pt": "Violão",
+"en": "Acoustic guitar",
+"turn": -22,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "electric-guitar",
+"cat": "things",
+"pt": "Guitarra",
+"en": "Electric guitar",
+"turn": -22,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "drum",
+"cat": "things",
+"pt": "Tambor",
+"en": "Drum",
+"turn": 0,
+"up": 22,
+"size": 0.3
+},
+{
+"id": "piano",
+"cat": "things",
+"pt": "Teclado musical",
+"en": "Keyboard",
+"turn": -20,
+"up": 28,
+"size": 0.3
+},
+{
+"id": "backpack",
+"cat": "things",
+"pt": "Mochila",
+"en": "Backpack",
+"turn": -28,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "glasses",
+"cat": "things",
+"pt": "Óculos escuros",
+"en": "Sunglasses",
+"turn": -25,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "cap",
+"cat": "things",
+"pt": "Boné",
+"en": "Cap",
+"turn": -28,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "sneaker",
+"cat": "things",
+"pt": "Tênis",
+"en": "Sneaker",
+"turn": -28,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "suitcase",
+"cat": "things",
+"pt": "Mala",
+"en": "Suitcase",
+"turn": -28,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "candle",
+"cat": "things",
+"pt": "Vela",
+"en": "Candle",
+"turn": -20,
+"up": 14,
+"size": 0.3
+},
+{
+"id": "speech",
+"cat": "signs",
+"pt": "Balão de fala",
+"en": "Speech bubble",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "chat",
+"cat": "signs",
+"pt": "Conversa",
+"en": "Chat",
+"turn": -20,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "like",
+"cat": "signs",
+"pt": "Joinha",
+"en": "Thumbs up",
+"turn": -25,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "pointer",
+"cat": "signs",
+"pt": "Mãozinha",
+"en": "Hand pointer",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "cursor",
+"cat": "signs",
+"pt": "Cursor",
+"en": "Cursor",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "play",
+"cat": "signs",
+"pt": "Botão de play",
+"en": "Play button",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "pin",
+"cat": "signs",
+"pt": "Alfinete de mapa",
+"en": "Map pin",
+"turn": -10,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "target",
+"cat": "signs",
+"pt": "Alvo",
+"en": "Target",
+"turn": -28,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "check",
+"cat": "signs",
+"pt": "Certo",
+"en": "Check",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "wrong",
+"cat": "signs",
+"pt": "Errado",
+"en": "Cross mark",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "exclamation",
+"cat": "signs",
+"pt": "Exclamação",
+"en": "Exclamation mark",
+"turn": -25,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "question",
+"cat": "signs",
+"pt": "Interrogação",
+"en": "Question mark",
+"turn": -25,
+"up": 4,
+"size": 0.3
+},
+{
+"id": "warning",
+"cat": "signs",
+"pt": "Atenção",
+"en": "Warning",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "envelope",
+"cat": "signs",
+"pt": "Carta",
+"en": "Envelope",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "calendar",
+"cat": "signs",
+"pt": "Calendário",
+"en": "Calendar",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "cart",
+"cat": "signs",
+"pt": "Carrinho de compras",
+"en": "Shopping cart",
+"turn": -25,
+"up": 12,
+"size": 0.3
+},
+{
+"id": "tag",
+"cat": "signs",
+"pt": "Etiqueta de preço",
+"en": "Price tag",
+"turn": -20,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "megaphone",
+"cat": "signs",
+"pt": "Megafone",
+"en": "Megaphone",
+"turn": -20,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "infinity",
+"cat": "signs",
+"pt": "Infinito",
+"en": "Infinity",
+"turn": -15,
+"up": 10,
+"size": 0.3
+},
+{
+"id": "hashtag",
+"cat": "signs",
+"pt": "Hashtag",
+"en": "Hashtag",
+"turn": -22,
+"up": 8,
+"size": 0.3
+},
+{
+"id": "flag",
+"cat": "signs",
+"pt": "Bandeira",
+"en": "Flag",
+"turn": -15,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "finish-flag",
+"cat": "signs",
+"pt": "Bandeira de chegada",
+"en": "Finish flag",
+"turn": -15,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "music-note",
+"cat": "signs",
+"pt": "Nota musical",
+"en": "Music note",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "wifi",
+"cat": "signs",
+"pt": "Wi-Fi",
+"en": "Wi-Fi",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "battery-sign",
+"cat": "signs",
+"pt": "Bateria",
+"en": "Battery level",
+"turn": -20,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "pause",
+"cat": "signs",
+"pt": "Pausa",
+"en": "Pause",
+"turn": -22,
+"up": 6,
+"size": 0.3
+},
+{
+"id": "percent",
+"cat": "signs",
+"pt": "Porcentagem",
+"en": "Percent",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "dollar",
+"cat": "signs",
+"pt": "Cifrão",
+"en": "Dollar",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "broken-heart",
+"cat": "signs",
+"pt": "Coração partido",
+"en": "Broken heart",
+"turn": -20,
+"up": 5,
+"size": 0.3
+},
+{
+"id": "heart-3d",
+"cat": "signs",
+"pt": "Coração fofo",
+"en": "Puffy heart",
+"turn": -20,
+"up": 5,
+"size": 0.3
+}
+]
