@@ -1056,38 +1056,12 @@ The pictures of several Abyssal Motion effects (Vignette Blur, Clarity, Color Lo
 Preset placeholder pictures
 ---------------------------
 
-The placeholder pictures of My Presets (shared/assets/presets/placeholders/*.webp) are made by tools/preset_placeholders.py. Three are crops of CC0 1.0 photographs listed below: "Ruby Mountain refected in Diablo Lake" (hills), "Seattle Kerry Park Skyline" (city) and "Sunset rolling waves" (ocean). shapes.webp is drawn from code: circles, rectangles and lines, original to AbsentMotion and covered by its own licence.
+Effect thumbnail pictures
+-------------------------
 
-Effect thumbnail photos
------------------------
+The effect covers (shared/assets/effects/thumb), the picture the app previews added effects on (shared/assets/effects/sample.webp), the pictures of the animation tiles, the effect packs, My Presets and the sample media show scenes drawn with the 3D models of this app by tools/covers_art.py, tools/covers.py and tools/covers_rest.py. No photograph is used in them.
 
-The effect thumbnails (shared/assets/effects/thumb/*.webp, 192 x 192 pixels) are rendered by tools/effect_thumbs.py from the seven photographs below, all from Wikimedia Commons. Each author released the photograph under CC0 1.0, a public domain dedication (https://creativecommons.org/publicdomain/zero/1.0/), so no credit is required; they are listed for the record. The licence of each was checked on 2026-10-19 (Seattle: 2026-12-22) on the file's Commons page and in its metadata (License: cc0, Credit: own work); the script checks it again whenever it downloads a photograph. Only the small thumbnails and one photograph ship: shared/assets/effects/sample.webp (512 x 512 pixels), a crop of "Ara ararauna portrait Rhodes" made by tools/effect_thumbs.py --sample, on which the app previews added and downloaded effects. The other photographs are not in the repository or the app. Which effect uses which photograph, the crop and the effect settings are in tools/effect_showcase.json. The green and black backgrounds of the Chroma Key and Luma Key thumbnails are drawn by the script. The thumbnails of Community effects (in the AbsentMotion Community repository, not in this repository or the app) are rendered by tools/community_thumbs.py on five of the same photographs.
-
-The pictures of the help (site/assets/img/*.webp) are annotated screenshots of the app, made by tools/help_shots.py. They show four of the photographs below ("Ruby Mountain refected in Diablo Lake", "Sunset rolling waves", "Ara ararauna portrait Rhodes" and "Fleabane With Black Background"), downloaded and checked by the same code as the thumbnails, and a short video made from the sunset photograph. They are CC0 as well, so no credit is required.
-
-Two pictures of the help (the Video Downloader with a checked link) show the title and a small thumbnail of the film "Big Buck Bunny" from its YouTube page, used as the example link. The film is licensed under Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/): "Big Buck Bunny", (c) copyright 2008, Blender Foundation, www.bigbuckbunny.org. Nothing of the film is in the repository or the app; only the small thumbnail appears inside those two screenshots.
-
-- "Fishmonger smiling" by Wilfredor, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Fishmonger_smiling.jpg (the page records the subject's consent and carries a personality rights notice).
-- "Ruby Mountain refected in Diablo Lake" by Ron Clausen, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Ruby_Mountain_refected_in_Diablo_Lake.jpg
-- "Speculum Feather from Pacific Black Duck" by Hallo3800, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Speculum_Feather_from_Pacific_Black_Duck.jpg
-- "Sunset rolling waves" by Mingiki, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Sunset_rolling_waves.jpg
-- "Ara ararauna portrait Rhodes" by Jebulon, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Ara_ararauna_portrait_Rhodes.jpg
-- "Fleabane With Black Background" by Tfbybyhf, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Fleabane_With_Black_Background.jpg
-- "Seattle Kerry Park Skyline" by CommunistSquared, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Seattle_Kerry_Park_Skyline.jpg
-
-The thumbnails of 3D Book also show "Hot Air Balloon over Lake", CC0 1.0, listed below with the animation tiles.
-
-The thumbnails and large pictures (*.hero.avif and *.loop.mp4) of 53 effects are rendered by the same script from the four pictures below, also from Wikimedia Commons, under Creative Commons Attribution licences, so they are credited here. The licence of each was checked on 2026-12-03 and 2026-12-21 on the file's Commons page and in its metadata; the script accepts a CC BY picture only when tools/effect_showcase.json records its credit. Each was cropped and scaled and the effect applied; the pictures themselves are not in the repository or the app.
-
-- "2021-10-10 Pepper" (Pepper&Carrot) by David Revoy, www.peppercarrot.com, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://commons.wikimedia.org/wiki/File:2021-10-10_Pepper_by-David-Revoy.jpg; cropped and scaled; effect applied (Broken Glass, Flag Wave).
-- "Big.Buck.Bunny.-.Landscape", a still of the film "Big Buck Bunny", (c) copyright 2008, Blender Foundation, www.bigbuckbunny.org (screenshot by Church of emacs), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), https://commons.wikimedia.org/wiki/File:Big.Buck.Bunny.-.Landscape.png; cropped and scaled; effect applied (Stabilizer); behind the cat (2D Bones).
-- "2023-11-22 Cozy" (Pepper&Carrot) by David Revoy, www.peppercarrot.com, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://commons.wikimedia.org/wiki/File:2023-11-22_Cozy_by-David-Revoy.jpg; cropped and scaled; effect applied (Warm Glow, Quick Shake).
-- "Carrot from Pepper&Carrot" by David Revoy, www.peppercarrot.com, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://commons.wikimedia.org/wiki/File:Carrot_from_Pepper%26Carrot.jpg; cut out of its background, cropped and scaled; effect applied (2D Bones, Audio React, Auto-Shake, Contour Gradient, Contour Lines, Directional Echo, Drop Shadow, Echo Keyframes, Electric Edges, Feather, Grid Repeat, Inner Blur, Inner Glow, Light & Shadow, Linear Repeat, Linear Streaks, Long Shadow, Matte Choker, Motion Blur, Move Along Path, Offset, Oscillate, Outline, Parenting Helper, Popcorn, Pulse Opacity, Pulse Size, Radial Repeat, Radial Shadow, Random Displacement, Random Jitter, Raster Transform, Repeat, Repeat Along Path, Roughen Edges, Scale Assist, Scatter Field, Scatter Repeat, Smooth Bevel, Spin, Spin Streaks, Stretch Axis, Swing, Time Quantization, Time Slice, True Motion Blur, Turbulent Displace, Zoom Streaks).
-
-The pictures behind the animation and transition tiles (shared/assets/motions/*.webp, 256 x 256 pixels) are crops of eleven photographs and pictures, made by tools/motion_pictures.py with the same download and licence check. Nine are the ones listed above: the seven CC0 photographs, and "2023-11-22 Cozy" by David Revoy, www.peppercarrot.com, CC BY 4.0, and "Big.Buck.Bunny.-.Landscape", (c) copyright 2008, Blender Foundation, www.bigbuckbunny.org, CC BY 3.0, each cropped and scaled. The other two are CC0 1.0 (checked on 2026-12-09), so no credit is required; they are listed for the record:
-
-- "Waikiki Aquarium Jellyfish" by Jackhill, own work, CC0 1.0, https://commons.wikimedia.org/wiki/File:Waikiki_Aquarium_Jellyfish.jpg
-- "Hot Air Balloon over Lake" by Bonnie Moreland (ISO Republic), CC0 1.0, https://commons.wikimedia.org/wiki/File:Hot_Air_Balloon_over_Lake.jpg
+The 3D models of the library (shared/assets/models) are made by the scripts in tools/models. The outline of the continents of the Earth model comes from Natural Earth (1:110m land, public domain, https://www.naturalearthdata.com), read from the world-atlas package (ISC, Copyright 2013-2019 Michael Bostock).
 
 Effect packs from Community (downloaded on request, not part of the app)
 ------------------------------------------------------------------------

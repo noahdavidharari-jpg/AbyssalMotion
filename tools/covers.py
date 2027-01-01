@@ -42,7 +42,7 @@ def photo(name, work, made, side=T.RENDER, width=960):
 T.photo = photo
 
 SAY = {"Text&#10;Progress": "Texto", "Typewriter": "Digitando", "Text&#10;Transform": "Texto&#10;vivo", "Random&#10;Text": "Sorteio", "Scramble": "Mistura", "Font Weight": "Peso", "Text&#10;Spacing": "Espaço", "Text&#10;Shake": "Treme!", "ABSENT MOTION": "ABYSSAL MOTION", "DROP": "CAIU", "3D": "3D",
-       "Nervous": "Nervoso", "Scared": "Medo", "Floaty": "Leve", "Wavy": "Onda", "Dizzy": "Tonto", "Wobbly": "Mole", "Wave": "Onda", "Spin&#10;Cascade": "Giro", "Monster": "Monstro", "Robot": "Robô", "Hero": "Herói"}
+       "Nervous": "Nervoso", "Scared": "Medo", "Floaty": "Leve", "Wavy": "Onda", "Dizzy": "Tonto", "Wobbly": "Mole", "Wave": "Onda", "Spin&#10;Cascade": "Giro", "Monster": "Monstro", "Robot": "Robô", "Hero": "Herói", "Fade In&#10;by Word": "Uma&#10;a uma", "Slide Up&#10;by Letter": "Letra&#10;por letra", "Pop In": "Pop!", "Uneasy,&#10;so uneasy": "Inquieto,&#10;tão inquieto", "Fast&#10;Talker": "Fala&#10;rápido", "Text&#10;Blips": "Bip&#10;bip"}
 old_words = T.words
 def words(id, content, *a, **k): return old_words(id, SAY.get(content, content), *a, **k)
 T.words = words
@@ -101,9 +101,9 @@ OWN = {
     "pixelstretch": dict(photo="balloon", animate=20, params=dict(reach=sw(.1, .9))), "thermalvision": dict(photo="cozy"), "starglints": dict(photo="nightcity", animate=20, params=dict(intensity=1.4)),
     "prismlens": dict(photo="colour", params=dict(clear=.15, spread=.25)), "heathaze": dict(photo="sunset", animate=24, params=dict(strength=2.5)), "infinitezoom": dict(photo="balloon", animate=30, params=dict(twist=1, inner=.3)),
     "rimlight": dict(photo="cat", under="wall", half=170, params=dict(blur=40, strength=2, second=1.4)), "innershadow": dict(photo="cat", under="studio", half=170, params=dict(offset_=18, blur=34)),
-    "neonsign": dict(layout="text", text="Abyss", size=34, under="grid", animate=24, params=dict(tube=7)), "metaltext": dict(layout="text", text="Abyss", size=34, under="grid", animate=24),
+    "neonsign": dict(layout="text", text="Abyss", size=34, under="grid", animate=24, params=dict(tube=7)), "metaltext": dict(layout="text", text="Abyss", size=34, under="grid"),
     "glitter": dict(layout="text", text="Abyss", size=34, under="grid", animate=20, params=dict(grain=5)), "fireedges": dict(photo="cat", under="wall", half=150, animate=24, params=dict(reach=120)),
-    "frostedges": dict(photo="landscape", animate=24), "multistroke": dict(photo="cat", under="grid", half=165, params=dict(w1=12, w2=12, w3=0)), "tvoff": dict(photo="meadow", animate=24, params=dict(progress=sw(0, 1))),
+    "frostedges": dict(photo="landscape"), "multistroke": dict(photo="cat", under="grid", half=165, params=dict(w1=12, w2=12, w3=0)), "tvoff": dict(photo="meadow", animate=24, params=dict(progress=sw(0, 1))),
     "pencilsketch": dict(photo="pepper"), "comicbook": dict(photo="pepper"), "oilpaint": dict(photo="meadow"), "crtscreen": dict(photo="nightcity", animate=16), "hologram": dict(photo="cat", under="sea_bg", half=170, animate=24),
     "reededglass": dict(photo="flower"), "synthgrid": dict(photo="sunset", animate=24), "videoblur": dict(photo="landscape", still=1),
 }
@@ -114,7 +114,19 @@ def net(half, moved):
 OWN["meshwarp"] = dict(photo="colour", under="grid", half=130, xml=net(130, {(r, c): (48 * math.sin(r * 1.4), 40 * math.sin(c * 1.5 + r * .6)) for r in range(4) for c in range(4)}))
 OWN["objecttrack"] = dict(photo="city", params={}); OWN["spritecontroller"] = dict(photo="cat", under="grid", half=110); OWN["collider2d"] = dict(photo="cat", under="grid", half=110)
 T.SHOWCASE["effects"].update(OWN)
-T.SHOWCASE["effects"]["bones"]["under"] = "grid"
+_e = T.SHOWCASE["effects"]
+def px(x, y): return [round(x * 177), round(-(y - .06) * 177)]
+_e["bones"] = dict(photo="boy", under="grid", animate=24, params=dict(softness=.3), joints=[
+    [0, *px(0, 0)], [1, *px(0, .3)], [2, *px(0, .55), [-9, 9, -9]], [3, *px(0, .95)],
+    [2, *px(-.2, .38), [-55, -20, -55]], [5, *px(-.45, .36), [-40, 20, -40]], [6, *px(-.74, .33)], [2, *px(.2, .38), [60, 30, 60]], [8, *px(.45, .36)], [9, *px(.74, .33)],
+    [1, *px(-.12, -.06)], [11, *px(-.14, -.42)], [12, *px(-.15, -.84)], [1, *px(.12, -.06), [-8, 10, -8]], [14, *px(.14, -.42)], [15, *px(.15, -.84)]])
+_e["replacecolor"]["params"].update(source="#7a3fc4", target="#ff8a1f")
+_e["innerblur"]["half"] = 170
+for k in ("huesaturation", "polar"): _e[k]["limit"] = 260000
+_e["denoise"]["photo"] = "noisy"
+_e["skinsmooth"].update(photo="rough", params=dict(amount=1, reach=30, texture=0, edges=0, onlySkin=0))
+_e["floorreflection"].update(photo="landscape", half=[170, 96])
+_e["burnreveal"].update(photo="jellyfish", under="grid", half=130, animate=22, step=2)
 
 def made_by_hand():
     """covers that explain a tool instead of showing a filter"""
@@ -130,6 +142,16 @@ def made_by_hand():
     for x, y, a in ((18, 196, 0), (190, 186, -24), (96, 46, 18)):
         im.alpha_composite(duck.rotate(a, Image.BICUBIC), (x, y)); q = [(x + 85 + 78 * (c * math.cos(math.radians(a)) + s * math.sin(math.radians(a))), y + 85 + 74 * (s * math.cos(math.radians(a)) - c * math.sin(math.radians(a)))) for c, s in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; d.line(q + q[:1], fill=(69, 240, 220, 255), width=4)
     d.rectangle([0, 356, side, 364], fill=(69, 240, 220, 255)); out["collider2d"] = im
+    from PIL import ImageFont
+    im = photo("grid", WORK, {}, side).convert("RGBA"); d = ImageDraw.Draw(im)
+    for k, w in enumerate((150, 350, 550, 750, 900)):
+        f = ImageFont.truetype(str(FONTS / "Raleway/Raleway-Variable.ttf"), 62); f.set_variation_by_axes([w]); d.text((side / 2, 62 + k * 66), "Abyssal", font=f, fill=(255, 255, 255, 255) if k != 2 else (69, 240, 220, 255), anchor="mm")
+    out["fontweight"] = im
+    im = photo("grid", WORK, {}, side).convert("RGBA"); d = ImageDraw.Draw(im); f = ImageFont.truetype(str(FONTS / "Fredoka/Fredoka-Bold.ttf"), 50)
+    for k, gap in enumerate((-4, 4, 14, 26)):
+        word = "ESPAÇO"; total = sum(f.getlength(c) for c in word) + gap * (len(word) - 1); x = (side - total) / 2
+        for c in word: d.text((x, 66 + k * 84), c, font=f, fill=(255, 255, 255, 255) if k != 3 else (69, 240, 220, 255), anchor="lm"); x += f.getlength(c) + gap
+    out["textspacing"] = im
     import covers_art as A
     bg = A.grad((0, "6FC4F2"), (.62, "D9F1FF"), (.62, "5C6678"), (1, "3E4656")); a = np.zeros((A.S, A.S, 4)); n = 28
     for k in range(n): a += np.asarray(A.models([("sports-car", .5 + .012 * (k - n / 2), .6, .3, -8, 8)]).convert("RGBA")).astype(float) * np.array([1, 1, 1, 1]) if 0 else 0

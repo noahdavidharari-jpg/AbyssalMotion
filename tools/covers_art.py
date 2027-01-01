@@ -94,6 +94,15 @@ def balloon(): return over(grad((0,'4FB0F0'),(1,'DDF4FF')),models([('balloon-rid
 @art
 def cat(): return cut('duck',.5,.5,.42,35,8)
 @art
+def boy(): return cut('boy',.5,.5,.46,0,0)
+@art
+def rough():
+    im=np.asarray(portrait()).astype(float); R=np.random.RandomState(3); n=np.asarray(Image.fromarray((R.rand(150,150)*255).astype('uint8')).resize((S,S),Image.BICUBIC)).astype(float)/255-.5; m=(im[...,0]>im[...,2]*1.5)&(im[...,0]<215)&(im[...,0]>60)
+    d=np.where(n>.22,-38,np.where(n<-.3,24,0))[...,None]; return Image.fromarray(np.clip(im+d*m[...,None],0,255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2))
+@art
+def noisy():
+    im=np.asarray(detail()).astype(float); R=np.random.RandomState(5); n=np.repeat(np.repeat(R.normal(0,34,(S//3+1,S//3+1,3)),3,0),3,1)[:S,:S]; return Image.fromarray(np.clip(im+n,0,255).astype('uint8'))
+@art
 def sea_bg(): return over(grad((0,'14506E'),(1,'071F33')),rays(40))
 if __name__=='__main__':
     for n in sys.argv[1:] or A:
