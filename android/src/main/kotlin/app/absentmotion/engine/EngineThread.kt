@@ -241,10 +241,12 @@ class EngineThread(private val background: Int, context: Context? = null, privat
             val catalog = EffectCatalog.read(app).also { it.givePictures(NativeEngine::effectPicture) }
             val store = AddedEffectStore(app)
             val used = (mediaScene ?: scene)?.node?.let(::usedEffectIds).orEmpty()
-            val ordered = catalog.definitions.sortedBy { if (it.id in used) 0 else 1 }
+            val later = catalog.definitions.filter { it.inside }.map { it.runtimeXml() }
+            val ordered = catalog.definitions.filterNot { it.inside }.sortedBy { if (it.id in used) 0 else 1 }
             val sources = ordered.map { it.runtimeXml() }
             val ids = ordered.map { it.id }
             val status = HashMap<String, String>()
+            later.associateWithTo(status) { "ok" }
             var made = -1
             var at = 0
             var priorityDone = false
@@ -262,7 +264,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                     if (closed) return@withContext
                     val result = runCatching {
                         val native = engine()
-                        if (made != generation) { made = generation; at = 0 }
+                        if (made != generation) { made = generation; at = 0; later.forEach(native::loadEffect) }
                         if (mediaJob?.isActive == true) pauseWatch() else gpuCheck?.keep(native.openGl)
                         store.loading(ids[at]) { native.loadEffect(sources[at]) }
                     }.getOrElse { e -> "shader error: ${e.message}" }
@@ -274,6 +276,22 @@ class EngineThread(private val background: Int, context: Context? = null, privat
             effectCatalog.value = if (closed) catalog else catalog.loadInto { _, source -> status[source] ?: "" }
             effectAudio.catalog(effectCatalog.value, mediaScene ?: scene)
             withContext(dispatcher) { surviveLater(); renderNow() }
+            if (!closed) app.absentmotion.effects.UltraPack.fetch(app, effectCatalog.value)?.let { keepPack(store, it) }
+        }
+    }
+
+    private suspend fun keepPack(store: AddedEffectStore, added: List<AddedEffectPreview>) = captureLock.withLock {
+        runCatching { withContext(Dispatchers.IO) { store.putAll(added) } }.onSuccess {
+            withContext(dispatcher) {
+                if (closed) return@withContext
+                val old = effectCatalog.value
+                val next = old.withAdded(store)
+                val native = engine()
+                next.definitions.filter { it.inside && old.find(it.id) == null }.forEach { native.loadEffect(it.runtimeXml()) }
+                effectCatalog.value = next.withStatus { old.find(it.id)?.status ?: it.status }
+                native.forgetHeld()
+                requestRender()
+            }
         }
     }
 
@@ -305,7 +323,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                 if (physicsTextActive) next.applyTextPhysics(physicsText, document, textTime)
             }
             val store = appContext?.let { AddedEffectStore(it) }
-            effectCatalog.value.loadInto { id, source -> store?.loading(id) { next.loadEffect(source) } ?: next.loadEffect(source) }
+            effectCatalog.value.loadInto { id, source -> store?.takeUnless { source.take(120).contains("<effect lazy=") }?.loading(id) { next.loadEffect(source) } ?: next.loadEffect(source) }
         }
     }
 

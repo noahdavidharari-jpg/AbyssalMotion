@@ -324,6 +324,7 @@ class EditorState(
     var presetsOpen by mutableStateOf(false)
 
     var mediaBrowserOpen by mutableStateOf(false)
+    var onlineOpen by mutableStateOf<String?>(null)
 
 
     var toolOpen by mutableStateOf(0)

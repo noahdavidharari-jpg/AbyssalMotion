@@ -268,7 +268,7 @@ internal fun bundleSlugMap(groups: List<OfficialPackGroup>, definitions: List<Ef
 }
 
 internal fun creatorsOf(definitions: List<EffectDefinition>, bundleSlugMap: Map<String, String>): Map<String, List<EffectDefinition>> =
-    definitions.filter { it.isAdded }.groupBy { bundleSlugMap[it.addedCreator] ?: it.addedCreator }.mapValues { (_, effects) ->
+    definitions.filter { it.fromPack }.groupBy { bundleSlugMap[it.addedCreator] ?: it.addedCreator }.mapValues { (_, effects) ->
         effects.sortedBy { it.name.lowercase() }
     }
 
@@ -421,6 +421,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     var category by remember { mutableStateOf<String?>(state.effectCategory ?: if (audio) "audio" else null) }
     var creator by remember { mutableStateOf<String?>(null) }
     var packCategory by remember { mutableStateOf<String?>(null) }
+    var maker by remember { mutableStateOf<String?>(null) }
     var askPack by remember { mutableStateOf<OfficialPackGroup?>(null) }
     var openPack by remember { mutableStateOf<OfficialPackGroup?>(null) }
     val officialPacks = remember(context) { officialEffectPacks(context) }
@@ -593,7 +594,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     }
     val twoPane = app.absentmotion.ui.adaptive.LocalAdaptiveSpace.current?.wide == true
     var packMenu by remember { mutableStateOf(false) }
-    val packEffects = creatorPage?.takeIf { !searching && detail == null && LocalAddedEffectImport.current != null }?.let { creators[it] }
+    val packEffects = creatorPage?.takeIf { !searching && detail == null && LocalAddedEffectImport.current != null }?.let { creators[it] }?.takeIf { all -> all.none { it.inside } }
     val packMenuButton: @Composable () -> Unit = {
         if (packEffects != null) Box {
             if (deskLayout) DeskIcon(EffectIcons.MoreVert, stringResource(R.string.effects_more)) { packMenu = true }
@@ -693,6 +694,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             val results = remember(catalog, creators, category, creatorPage, packCategory, folderCategories, searching, audio, hits) {
                 browserResults(catalog, creators, category, creatorPage, packCategory, folderCategories, searching, audio, hits)
             }
+            val makers = remember(results, categoryPage) { if (categoryPage == null) emptyList() else EffectMakers.filter { (key, _) -> results.any { it.maker == key } }.takeIf { it.size > 1 }.orEmpty() }
+            val fromMaker = remember(results, makers, maker) { if (makers.none { it.first == maker }) results else results.filter { it.maker == maker } }
             val groupFolders = remember(officialGroups, definitions) { officialGroups.associate { group -> group.name to groupFolder(group, definitions) } }
             val actions = if (app.absentmotion.platform.PlatformFeatures.ai && (searching || category == "ai")) AiAction.entries.filter { it.offered && (!audio || it.sound) && matchesSearch(query, stringResource(it.title), *it.aliases.toTypedArray()) } else emptyList()
             val resultGrid = grids.getOrPut(if (searching) "search:$query" else creatorPage?.let { CreatorCategoryPrefix + it } ?: category.orEmpty()) { androidx.compose.foundation.lazy.grid.LazyGridState() }
@@ -703,7 +706,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 if (!searching && folderCategories != null && packCategory == null) {
                     val names = catalog.categories.toMap()
                     items(folderCategories.entries.sortedBy { (key, _) -> catalog.categories.indexOfFirst { it.first == key }.let { if (it < 0) Int.MAX_VALUE else it } }.toList(), key = { "folder-${it.key}" }) { (key, effects) ->
-                        FolderCategoryTile(catalog, names[key] ?: key, effects.size, effects.firstNotNullOfOrNull { it.addedPicture }, 100f) { packCategory = key }
+                        FolderCategoryTile(catalog, names[key] ?: key, effects.size, effects.firstNotNullOfOrNull { it.folderPicture }, 100f) { packCategory = key }
                     }
                 }
                 if (addedPage && creator == null) {
@@ -711,7 +714,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                         val (folder, slugs) = groupFolders[group.name] ?: (null to emptyList())
                         val shown = slugs.any { it in catalog.shownAddedCreators }
                         val download = { if (app.absentmotion.ui.home.sessionAllowed) openPack = group else askPack = group }
-                        OfficialPackTile(group, 100f, slugs, shown, download) { if (folder != null) creator = folder else download() }
+                        OfficialPackTile(group, 100f, slugs, shown, definitions.any { it.inside && it.addedCreator in slugs }, download) { if (folder != null) creator = folder else download() }
                     }
                     items(officialGroups, key = { "pack-${it.name}" }) { packTile(it) }
                     val handledFolders = groupFolders.values.mapNotNullTo(HashSet()) { it.first }
@@ -722,7 +725,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                     if (creators.isEmpty()) item(key = "added-empty", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { AddedEffectsEmpty() }
                 }
                 items(actions, key = { "ai-${it.name}" }) { action -> AiTile(action, layer, ai) }
-                items(results, key = { it.shortcut ?: it.id }) { effect ->
+                if (makers.isNotEmpty()) item(key = "makers", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { MakerChips(makers, maker) { maker = it } }
+                items(fromMaker, key = { it.shortcut ?: it.id }) { effect ->
                     EffectTile(catalog, effect, 100f, { if (effect in byPreset) detail = effect else pick(effect) }, { detail = effect }, effect.id in favourites,
                         target = "effect_choice".takeIf { deskLayout && searching && effect.key == "vignette" && effect !in byPreset })
                 }
@@ -1061,6 +1065,23 @@ internal fun EffectTile(catalog: EffectCatalog, effect: EffectDefinition, width:
 
 private const val FolderCategoryMin = 24
 
+private val EffectMakers = listOf("abyssal" to "Abyssal", "toji-motion" to "Toji", "ultra-motion" to "Ultra", "ae" to "AE", "gold-motion-looks" to "Gold")
+
+private val EffectDefinition.maker: String get() = if (!inside) "abyssal" else if (EffectMakers.any { it.first == addedCreator }) addedCreator else "ae"
+
+@Composable
+private fun MakerChips(makers: List<Pair<String, String>>, chosen: String?, onPick: (String?) -> Unit) {
+    val shown = chosen.takeIf { c -> makers.any { it.first == c } }
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 5.dp, vertical = 4.dp), Arrangement.spacedBy(6.dp)) {
+        for ((key, name) in listOf(null to stringResource(R.string.mediatab_all)) + makers) {
+            val on = key == shown
+            Box(Modifier.height(30.dp).clip(RoundedCornerShape(15.dp)).background(if (on) Am.Accent else Am.Field).clickable { onPick(key) }.padding(horizontal = 13.dp), Alignment.Center) {
+                Text(name, color = if (on) Am.OnAccent else Am.OnDark, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            }
+        }
+    }
+}
+
 @Composable
 private fun packCovers(): Set<String> {
     val context = LocalContext.current
@@ -1098,7 +1119,7 @@ internal fun packCoverIds(packs: List<app.absentmotion.library.CommunityItem>): 
     packs.mapNotNullTo(hashSetOf()) { pack -> pack.coverContent()?.let { AddedEffectPrefix + it.id } }
 
 internal fun creatorPicture(effects: List<EffectDefinition>, covers: Set<String>): String? =
-    (effects.firstOrNull { it.id in covers && it.addedPicture != null } ?: effects.firstOrNull { it.addedPicture != null })?.addedPicture
+    (effects.firstOrNull { it.id in covers && it.folderPicture != null } ?: effects.firstOrNull { it.folderPicture != null })?.folderPicture
 
 internal fun officialEffectPacks(context: app.absentmotion.platform.Context): List<app.absentmotion.library.CommunityItem> = runCatching {
     val text = context.assets.open("effect-packs.json").use { it.readBytes().toString(Charsets.UTF_8) }
@@ -1138,12 +1159,12 @@ internal fun officialPackGroups(packs: List<app.absentmotion.library.CommunityIt
 
 internal fun packSlug(pack: app.absentmotion.library.CommunityItem, definitions: List<EffectDefinition>): String? {
     val ids = pack.contents.mapTo(HashSet()) { AddedEffectPrefix + it.id }
-    return definitions.firstOrNull { it.isAdded && it.id in ids }?.addedCreator
-        ?: definitions.firstOrNull { it.isAdded && it.addedCreator == pack.name }?.addedCreator
+    return definitions.firstOrNull { it.fromPack && it.id in ids }?.addedCreator
+        ?: definitions.firstOrNull { it.fromPack && it.addedCreator == pack.name }?.addedCreator
 }
 
 @Composable
-private fun OfficialPackTile(group: OfficialPackGroup, width: Float, slugs: List<String>, shown: Boolean, onAdd: () -> Unit, onOpen: () -> Unit) {
+private fun OfficialPackTile(group: OfficialPackGroup, width: Float, slugs: List<String>, shown: Boolean, inside: Boolean, onAdd: () -> Unit, onOpen: () -> Unit) {
     val context = LocalContext.current
     var menu by remember(group.name) { mutableStateOf(false) }
     val logo by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, group.name) {
@@ -1161,7 +1182,7 @@ private fun OfficialPackTile(group: OfficialPackGroup, width: Float, slugs: List
             if (slugs.isNotEmpty()) {
                 Row(Modifier.align(Alignment.BottomEnd).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     val addLabel = stringResource(R.string.added_effect_add)
-                    Box(Modifier.size(24.dp).clip(RoundedCornerShape(4.dp)).background(RecommendedBg).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = addLabel, onClick = onAdd)
+                    if (!inside) Box(Modifier.size(24.dp).clip(RoundedCornerShape(4.dp)).background(RecommendedBg).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = addLabel, onClick = onAdd)
                         .semantics { contentDescription = addLabel }, Alignment.Center) {
                         Icon(ChromeIcons.Plus, null, Modifier.size(16.dp), tint = Am.OnDark)
                     }

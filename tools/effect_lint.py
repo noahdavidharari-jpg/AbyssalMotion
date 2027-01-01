@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "shared/assets/effects"
-SKIP = {"index.json", "releases.json", "foreign.json"}
+SKIP = {"index.json", "releases.json", "foreign.json", "packs.json"}
 CATEGORIES = {"color", "drawing", "blur", "distort", "procedural", "3d", "move", "repeat", "key", "opacity", "text", "other"}
 KINDS = {"float", "angle", "point", "color", "switch", "choice", "text"}
 UNIFORM = re.compile(r"^\s*(?:layout\([^)]*\)\s*)?uniform\s+(\w+)\s+(\w+)\s*;", re.M)

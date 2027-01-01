@@ -22,6 +22,7 @@ data class EffectCatalog(
     private val shownAddedEffects: Set<String> = emptySet(),
     internal val shownAddedCreators: Set<String> = emptySet(),
     internal val mergedPacks: Set<String> = emptySet(),
+    private val packWords: PackWords? = null,
 ) {
     private val byId by lazy(LazyThreadSafetyMode.PUBLICATION) { definitions.associateBy { it.id } }
 
@@ -96,13 +97,16 @@ data class EffectCatalog(
 
     internal fun withAdded(store: AddedEffectStore): EffectCatalog {
         val pictures = mutableMapOf<String, java.io.File>()
-        val added = store.definitions().map { effect ->
+        val included = definitions.filterNot { it.stored }.associateBy { it.id }
+        val added = store.definitions().filter { effect -> included[effect.id].let { it == null || it.addedVersion < effect.addedVersion } }.map { effect ->
             fun path(file: java.io.File, extension: String) = file.takeIf { it.isFile }?.let {
                 "added/${effect.key}/${java.util.UUID.randomUUID()}.$extension".also { path -> pictures[path] = it }
             }
-            effect.copy(addedPicture = path(store.picture(effect.key), "webp"), addedHero = path(store.hero(effect.key), "hero.webp"))
+            if (effect.addedCreator == UltraPack.Name) effect.copy(inside = true, stored = true).let { packWords?.translate(it) ?: it }
+            else effect.copy(stored = true, addedPicture = path(store.picture(effect.key), "webp"), addedHero = path(store.hero(effect.key), "hero.webp"))
         }
-        return copy(definitions = definitions.filterNot { it.isAdded } + added, addedPictures = pictures,
+        val newer = added.mapTo(HashSet()) { it.id }
+        return copy(definitions = definitions.filterNot { it.stored || it.id in newer } + added, addedPictures = pictures,
             shownAddedEffects = store.shownEffects, shownAddedCreators = store.shownCreators, mergedPacks = store.mergedPacks)
     }
 
@@ -174,10 +178,45 @@ data class EffectCatalog(
                 if (!app.absentmotion.platform.PlatformFeatures.physics && key == "textphysics") return@mapNotNull null
                 runCatching { EffectDefinition.parse(JSONObject(text("$key.json")), ownImages = true) }.getOrNull()
             }
+            val packs = runCatching { JSONArray(text("packs.json")) }.getOrNull()?.let { all -> List(all.length()) { all.getJSONObject(it) }.flatMap(::packEffects) }.orEmpty()
+            val words = if (language == "en") null else runCatching { PackWords(JSONObject(text("pack-words/$language.json"))) }.getOrNull()
             val releases = runCatching { JSONArray(text("releases.json")).let { a -> List(a.length()) { a.getString(it) } } }.getOrDefault(emptyList())
             val catalog = EffectCatalog(definitions, open = open, newest = (definitions.mapNotNull { it.since } + definitions.flatMap { it.shortcuts }.mapNotNull { it.since }).let { since -> newestLine(releases + since, since) })
-            if (language == "en") catalog else runCatching { catalog.translated(JSONObject(text("i18n/$language.json"))) }.getOrDefault(catalog)
+            (if (language == "en") catalog else runCatching { catalog.translated(JSONObject(text("i18n/$language.json"))) }.getOrDefault(catalog))
+                .let { own -> own.copy(definitions = own.definitions + packs.map { words?.translate(it) ?: it }, packWords = words) }
         }.getOrElse { EffectCatalog(message = "The effects could not be loaded") }
+    }
+}
+
+private fun packEffects(pack: JSONObject): List<EffectDefinition> {
+    val creator = pack.getString("creator")
+    val effects = pack.getJSONArray("effects")
+    return List(effects.length()) { effects.getJSONObject(it) }.mapNotNull { json ->
+        runCatching {
+            val key = "$creator.${json.getString("id")}"
+            EffectDefinition.parse(json, ownImages = true).copy(
+                id = AddedEffectPrefix + key, key = key, inside = true, addedAuthor = pack.optString("author"), addedCreator = creator,
+                addedVersion = json.optLong("version", 1L), addedPack = pack.getString("pack"), addedMoves = json.optBoolean("moves"),
+            )
+        }.getOrNull()
+    }
+}
+
+/** names and settings of the packs' effects in another language: one short entry per effect, and the settings by their English word */
+internal class PackWords(json: JSONObject) {
+    private val effects = json.optJSONObject("effects") ?: JSONObject()
+    private val words = json.optJSONObject("words") ?: JSONObject()
+
+    private fun word(text: String) = words.optString(text).ifBlank { text }
+
+    fun translate(effect: EffectDefinition): EffectDefinition {
+        val entry = effects.optJSONArray(effect.key)
+        return effect.copy(
+            name = entry?.optString(0)?.ifBlank { null } ?: effect.name,
+            description = entry?.optString(1)?.ifBlank { null } ?: effect.description,
+            aliases = (effect.aliases + effect.name).distinct(),
+            params = effect.params.map { p -> p.copy(label = word(p.label), options = p.options.map(::word)) },
+        )
     }
 }
 

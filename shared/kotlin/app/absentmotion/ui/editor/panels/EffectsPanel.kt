@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.editor.*
-import app.absentmotion.effects.AddedEffectPrefix
 import app.absentmotion.effects.EffectDefinition
 import app.absentmotion.effects.EffectParam
 import app.absentmotion.effects.PresetFavouriteStore
@@ -412,7 +411,7 @@ private fun EffectAccordionItem(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(if (expanded) EffectIcons.Expanded else EffectIcons.Expand, null, Modifier.size(iconSize).alpha(if (expanded) 0.9f else if (rail) 0.45f else 0.3f), tint = Am.OnDark)
-                    if (effect["id"]?.startsWith(AddedEffectPrefix) == true) AddedEffectBadge(Modifier.padding(start = 6.dp))
+                    if (definition?.isAdded == true) AddedEffectBadge(Modifier.padding(start = 6.dp))
                     Box(Modifier.weight(1f).fillMaxHeight().padding(start = nameStart, end = 4.dp), contentAlignment = Alignment.CenterStart) {
                         Text(name, color = Am.OnDark, fontSize = nameSize, fontWeight = nameWeight, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }

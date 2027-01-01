@@ -240,7 +240,7 @@ internal fun EditorState.setHotWheel(index: Int, hp: EffectParam, ap: EffectPara
     }
 }
 
-internal val EffectDefinition.movesLayer: Boolean get() = if (isAdded) addedMoves else key in MovesTheLayer
+internal val EffectDefinition.movesLayer: Boolean get() = if (fromPack) addedMoves else key in MovesTheLayer
 
 internal fun EffectDefinition.mixesPieces(instance: XmlNode, t: Float): Boolean =
     key in PieceEffects && (key != "particles" || instance.effectProperty("depth")?.valueAt(t) == "true")

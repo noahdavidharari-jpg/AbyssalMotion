@@ -86,7 +86,7 @@ internal class TrustedHttp(private val source: UpdateSource, private val connect
                 connection.useCaches = false
                 connection.connectTimeout = connectMs
                 connection.readTimeout = readMs
-                connection.setRequestProperty("User-Agent", "AbsentMotion")
+                connection.setRequestProperty("User-Agent", "AbyssalMotion/6 (+$UPDATE_HOME)")
                 connection.setRequestProperty("Accept-Encoding", "identity")
                 headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
                 val code = connection.responseCode

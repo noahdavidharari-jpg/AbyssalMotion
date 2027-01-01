@@ -537,7 +537,12 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND -> runCatching { intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() }.getOrNull()
             else -> null
         } ?: return
-        val link = app.absentmotion.library.externalAlightLink(text) ?: return
+        val link = app.absentmotion.library.externalAlightLink(text)
+        if (link == null) {
+            if (intent.action == Intent.ACTION_SEND && app.absentmotion.ui.editor.OnlineLink.take(text) && editor == null)
+                android.widget.Toast.makeText(this, getString(R.string.online_open_project), android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         openAlightJob?.cancel()
         val offerChoice = intent.action == Intent.ACTION_VIEW &&
             runCatching { packageManager.getApplicationInfo(AlightPackage, 0).enabled }.getOrDefault(false)

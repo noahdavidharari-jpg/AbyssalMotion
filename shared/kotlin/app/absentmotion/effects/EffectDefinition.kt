@@ -127,6 +127,9 @@ data class EffectDefinition(
     internal val addedPack: String? = null,
     internal val addedModified: Long = 0L,
     internal val addedMoves: Boolean = false,
+    /** part of a pack that comes with the app: shown and used like the app's own effects */
+    val inside: Boolean = false,
+    internal val stored: Boolean = false,
     val passes: List<EffectPass> = emptyList(),
     val images: Map<String, String> = emptyMap(),
     val repeat: String? = null,
@@ -135,10 +138,12 @@ data class EffectDefinition(
 ) {
     val available: Boolean get() = status == "ok"
     val pictureFiles: List<String> get() = images.values.filter { it.endsWith(".png") }
-    val isAdded: Boolean get() = id.startsWith(AddedEffectPrefix)
-    val thumbnail: String get() = if (isAdded) addedPicture ?: "added/$key.webp" else "thumb/${shortcut ?: key}.webp"
-    val hero: String get() = if (isAdded) addedHero ?: thumbnail else "thumb/${shortcut ?: key}.hero.avif"
-    val loop: String? get() = if (isAdded) null else "thumb/${shortcut ?: key}.loop.mp4"
+    val fromPack: Boolean get() = id.startsWith(AddedEffectPrefix)
+    val isAdded: Boolean get() = fromPack && !inside
+    internal val folderPicture: String? get() = if (inside) thumbnail else addedPicture
+    val thumbnail: String get() = if (inside) "pack/$key.webp" else if (isAdded) addedPicture ?: "added/$key.webp" else "thumb/${shortcut ?: key}.webp"
+    val hero: String get() = if (inside) thumbnail else if (isAdded) addedHero ?: thumbnail else "thumb/${shortcut ?: key}.hero.avif"
+    val loop: String? get() = if (fromPack) null else "thumb/${shortcut ?: key}.loop.mp4"
 
     fun shortcutTiles(): List<EffectDefinition> = shortcuts.map { s ->
         copy(name = s.name, description = s.description, since = s.since ?: since, shortcut = s.key, shortcuts = emptyList(), alsoIn = s.also, aliases = emptyList())
@@ -168,7 +173,7 @@ data class EffectDefinition(
         val attrs = buildMap {
             put("id", id)
             put("hidden", "false")
-            if (isAdded) {
+            if (fromPack) {
                 put("name", name)
                 put("version", addedVersion.toString())
                 addedPack?.let { put("pack", it) }
@@ -195,7 +200,7 @@ data class EffectDefinition(
         return fits(param.showWhen ?: return true) || param.orWhen?.let(::fits) == true
     }
 
-    fun runtimeXml(): String = XmlNode("effect", listOfNotNull("id" to id, sksl?.let { "sksl" to it }, sides?.let { "sides" to it }, repeat?.let { "repeat" to it },
+    fun runtimeXml(): String = XmlNode("effect", listOfNotNull(("lazy" to "true").takeIf { inside }, "id" to id, sksl?.let { "sksl" to it }, sides?.let { "sides" to it }, repeat?.let { "repeat" to it },
         condition?.let { "when" to it.first }, condition?.let { "above" to it.second.toString() }).toMap(),
         params.map { XmlNode("param", mapOf("name" to it.id, "value" to it.missingDefault)) } +
             passes.map { p ->

@@ -2337,6 +2337,16 @@ static void Unpack(std::map<std::string, sk_sp<SkImage>>& images) {
 }
 
 std::string EffectRuntime::load(const std::string& xml) {
+    static const std::string kLater = "<effect lazy=\"true\" id=\"";
+    if (const size_t start = xml.substr(0, 120).find(kLater); start != std::string::npos) {
+        const size_t at = start + kLater.size(), end = xml.find('"', at);
+        if (end == std::string::npos) return "shader error: bad definition";
+        const std::string id = xml.substr(at, end - at);
+        fDefinitions.erase(id);
+        if (xml.find(" orient;") != std::string::npos) NoteOrientedEffect(id);
+        fLater[id] = xml;
+        return "ok";
+    }
     std::string error;
     auto root = ParseXml(xml, &error);
     if (!root || root->name != "effect" || !root->attr("id")) return "shader error: bad definition " + error;
@@ -2351,6 +2361,7 @@ std::string EffectRuntime::load(const std::string& xml) {
     const char* remove = root->attr("remove");
     if (added && remove && std::string(remove) == "true") {
         fDefinitions.erase(id);
+        fLater.erase(id);
         NoteOrientedEffect(id, false);
         return "ok";
     }
@@ -2478,6 +2489,15 @@ std::string EffectRuntime::load(const std::string& xml) {
 
 const EffectRuntime::Definition* EffectRuntime::find(const std::string& id) const {
     auto d = fDefinitions.find(id);
+    if (d == fDefinitions.end()) {
+        if (auto later = fLater.find(id); later != fLater.end()) {
+            std::string xml = std::move(later->second);
+            fLater.erase(later);
+            xml.erase(xml.find(" lazy=\"true\""), 12);
+            const_cast<EffectRuntime*>(this)->load(xml);
+            d = fDefinitions.find(id);
+        }
+    }
     return d == fDefinitions.end() ? nullptr : &d->second;
 }
 

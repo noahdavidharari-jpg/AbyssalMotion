@@ -21,6 +21,18 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.8.0] - Abyssal Motion
+
+### Added
+- Online library in the Media tab: photos, PNG, drawings, videos, sounds and textures from free libraries, and Pinterest and other websites inside the app, with a button that collects the pictures of a page. Chosen files go into the project or to the phone's gallery.
+- Pins shared from the Pinterest app open in the library.
+- The Toji Motion, AE and Gold Motion effects are part of the app (835 effects), sorted into the category tabs, with a filter by pack; the 209 Ultra Motion effects are fetched once by the app and sit in the same tabs.
+- Portuguese names, settings and descriptions for all pack effects.
+
+### Changed
+- New covers for the 1044 pack effects.
+- Pack effects are prepared only when they are first used, so opening the app does not get slower with them.
+
 ## [6.7.0] - Abyssal Motion
 
 ### Added

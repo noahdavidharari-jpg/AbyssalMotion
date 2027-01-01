@@ -114,6 +114,7 @@ private:
     double fAudioTime = 0;
     std::function<float(const LayerEffect&, float, int)> fAudioRead;
     std::unordered_map<std::string, Definition> fDefinitions;
+    mutable std::unordered_map<std::string, std::string> fLater;
     mutable std::mutex fHeldLock;
     mutable std::map<std::tuple<int64_t, int, int>, Held> fHeld;
 };

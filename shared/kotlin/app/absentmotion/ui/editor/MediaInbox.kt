@@ -33,6 +33,8 @@ private val MediaTypes = mapOf(
     "image/png" to "png", "image/jpeg" to "jpg", "image/jpg" to "jpg", "image/gif" to "gif", "image/webp" to "webp", "image/bmp" to "bmp",
     "image/heic" to "heic", "image/heif" to "heif", "image/avif" to "avif", "image/svg+xml" to "svg",
     "video/mp4" to "mp4", "video/webm" to "webm", "video/quicktime" to "mov", "video/x-m4v" to "m4v", "video/x-matroska" to "mkv",
+    "audio/mpeg" to "mp3", "audio/mp3" to "mp3", "audio/mp4" to "m4a", "audio/x-m4a" to "m4a", "audio/aac" to "aac", "audio/ogg" to "ogg", "application/ogg" to "ogg", "audio/opus" to "opus",
+    "audio/wav" to "wav", "audio/x-wav" to "wav", "audio/vnd.wave" to "wav", "audio/flac" to "flac", "audio/x-flac" to "flac",
 )
 
 private val Moving = setOf("gif", "mp4", "webm", "mov", "m4v", "mkv")

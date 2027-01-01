@@ -1096,21 +1096,19 @@ The 3D models of the library (`shared/assets/models`) are made by the scripts in
 continents of the Earth model comes from Natural Earth (1:110m land, public domain, https://www.naturalearthdata.com),
 read from the world-atlas package (ISC, Copyright 2013-2019 Michael Bostock).
 
-### Effect packs from Community (downloaded on request, not part of the app)
+### Effect packs inside the app
 
-The app lists the official effect packs (`assets/effect-packs.json`) and shows each one's logo, but the effects are downloaded
-only when a user adds a pack and keep their own licences:
+The effects of these packs are in assets/effects/packs.json, each pack with its licence, and the app uses them under their own licences. Names, settings and short descriptions in Portuguese, the grouping in the tabs and the covers were made for Abyssal Motion. tools/embed_packs.py writes the file from the published packs.
 
-- Toji Motion: effects by Toji Motion and Tanryu, collected by anxyis in https://github.com/anxyis/anxy-patches, under the GNU
-  General Public License, version 3 (text in appendix A.37). The pack is a separate work under that licence; it is not
-  part of AbsentMotion. `tools/alight_fx/overrides.json`, which the pack's converter uses and which quotes short lines of
-  these effects' shader code, is under the same licence; it is a build tool and not part of the app.
-- Ultra Motion: effects collected by Ultra Motion from many modders (https://github.com/Hibandd122/AlightMotionUltra); no
-  licence is given.
-- Gold Motion: effects written new by the AbsentMotion project under CC BY 4.0, inspired by Gold Motion and its creator; the
-  pack holds no files or code of Gold Motion. The logo on its tile belongs to Gold Motion and only names it.
+- Toji Motion: effects by Toji Motion and Tanryu, collected by anxyis in https://github.com/anxyis/anxy-patches, under the GNU General Public License, version 3 (text in appendix A.37). The pack is a separate work under that licence, kept in its own file; its full source is that file, also in https://github.com/noahdavidharari-jpg/AbyssalMotion. tools/alight_fx/overrides.json, which quotes short lines of these effects' shader code, is under the same licence; it is a build tool and not part of the app.
+- AE Studio, AE Compositor and AE Classic: effects written new by the AbsentMotion project, from the effect list of krutkrutaya, under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Not made by or linked to Adobe.
+- Gold Motion: effects written new by the AbsentMotion project under CC BY 4.0, inspired by Gold Motion and its creator; the pack holds no files or code of Gold Motion.
 
----
+Ultra Motion (not part of the app): effects collected by Ultra Motion from many modders (https://github.com/Hibandd122/AlightMotionUltra); no licence is given, so the app does not carry them. It downloads the pack once from where it is published (https://github.com/Comett1225/AbsentMotion-Community).
+
+### Online library
+
+The online library shows media from Openverse (https://openverse.org), Wikimedia Commons (https://commons.wikimedia.org), the NASA Image and Video Library (https://images.nasa.gov) and Poly Haven (https://polyhaven.com, CC0). Each item keeps the licence shown with it. The website pages (Pinterest, Pexels, Pixabay, Unsplash, GIPHY, Google, Freesound) are opened as they are, in the phone's own web view, under the terms of each website.
 
 ## 5. Appendix: licence texts
 

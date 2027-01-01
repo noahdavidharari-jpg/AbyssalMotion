@@ -514,6 +514,12 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
                     }
                 }
             }
+            item(key = "online") {
+                Column(cell.padding(6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    MediaSquare(TextIcons.Cloud, stringResource(R.string.online_library), false) { state.playing = false; state.onlineOpen = OnlineFree }
+                    MediaSquare(PanelIcons.Pin, stringResource(R.string.online_pinterest), false) { state.playing = false; state.onlineOpen = OnlinePinterest }
+                }
+            }
             item(key = "camera") {
                 Column(cell.padding(6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     if (app.absentmotion.platform.PlatformFeatures.camera) MediaSquare(CameraIcons.Camera, stringResource(R.string.camera), false) { state.playing = false; state.cameraOpen = true }

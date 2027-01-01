@@ -94,7 +94,7 @@ internal fun EffectPage(
                 }
                 if (effect.description.isNotBlank()) Text(effect.description, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), color = Am.OnDark.copy(alpha = 0.82f), fontSize = 15.sp, lineHeight = 21.sp)
                 if (!presets) SettingNames(effect)
-                if (!effect.isAdded) Row(
+                if (!effect.fromPack) Row(
                     Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp)).background(Am.PanelInset).clickable(onClick = onHelp).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

@@ -243,6 +243,10 @@ private fun EditorMain(state: EditorState, onExit: () -> Unit) {
             SlideOver(state.cutoutFix != null) { CutoutFixHost(state) }
             if (state.quickEffectsOpen) app.absentmotion.ui.editor.panels.NativeOverlayLayer { app.absentmotion.ui.editor.effects.QuickEffectsPalette(state) { state.quickEffectsOpen = false } }
         }
+        androidx.compose.runtime.LaunchedEffect(OnlineLink.link) { if (OnlineLink.link != null) { state.playing = false; state.onlineOpen = OnlinePinterest } }
+        val onlineStart = remember { arrayOf(OnlineFree) }
+        state.onlineOpen?.let { onlineStart[0] = it }
+        SlideOver(state.onlineOpen != null) { OnlineLibrary(state, onlineStart[0]) }
         if (state.beatMarkersOpen) state.selectedLayer?.takeIf { it.soundUri != null }?.let { BeatMarkerSheet(state, it) { state.beatMarkersOpen = false } }
         if (state.reframeOpen) state.selectedLayer?.takeIf { it.canTrack }?.let { ReframeSheet(state, it) { state.reframeOpen = false } }
         if (state.midiMarkersOpen) MidiMarkersDialog(state) { state.midiMarkersOpen = false }

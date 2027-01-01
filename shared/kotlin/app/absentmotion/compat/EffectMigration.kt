@@ -373,7 +373,7 @@ class EffectMigration(
         val attrs = buildMap {
             putAll(effect.attrs)
             put("id", own.id)
-            if (own.isAdded) {
+            if (own.fromPack) {
                 put("name", own.name)
                 put("version", own.addedVersion.toString())
                 own.addedPack?.let { put("pack", it) }
