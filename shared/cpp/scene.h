@@ -160,6 +160,13 @@ struct Lamp {
     bool orthographic = false;
 };
 
+struct Haze {
+    SkColor4f color{0, 0, 0, 0};
+    float near = 0, far = 0;
+
+    float at(float depth) const { return color.fA * (far > near ? std::clamp((depth - near) / (far - near), 0.0f, 1.0f) : depth >= near ? 1.0f : 0.0f); }
+};
+
 struct Sight {
     const std::vector<Layer>* layers = nullptr;
     const Layer* layer = nullptr;
@@ -171,6 +178,7 @@ struct Sight {
     float depth = 0;
     std::vector<depth::Cut> cuts;
     const Lamp* lamp = nullptr;
+    Haze haze;
 };
 
 struct MediaCrop {
@@ -261,7 +269,7 @@ struct Layer {
     BrushMask brushMask;
     Camera camera;
     std::string lightType;
-    bool castsShadows = false;
+    bool castsShadows = false, throwsShadow = true, shadowOnly = false, foggy = true;
     std::vector<std::pair<int, uint32_t>> tints;
     Anim steps;
     bool stepMiddle = false;
@@ -318,7 +326,11 @@ struct Light {
     float intensity = 1, falloff = 0;
     bool shadow = false;
     float strength = 0, softness = 0;
+    SkV3 aim{0, 0, 1};
+    float rim = -2, core = -2;
 };
+
+float Beam(const Light& light, const SkV3& toLight);
 
 struct LightSet {
     std::array<Light, 4> lights;

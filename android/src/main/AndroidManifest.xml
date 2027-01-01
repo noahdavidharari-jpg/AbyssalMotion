@@ -72,6 +72,13 @@
         </activity>
 
         <activity
+            android:name=".StudioActivity"
+            android:exported="false"
+            android:label="@string/studio_title"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|density|screenSize|smallestScreenSize|layoutDirection|colorMode|fontWeightAdjustment|grammaticalGender" />
+
+        <activity
             android:name=".ImportActivity"
             android:exported="true"
             android:taskAffinity=""

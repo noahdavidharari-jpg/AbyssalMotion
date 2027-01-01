@@ -3837,6 +3837,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
                 depth::Flat flat;
                 SeenFlat(l, timeMs, &flat);
                 pass.whole([&drawStack, i, end](SkCanvas*) { drawStack(i, end); }, l.sight.depth, flat);
+                pass.sources.back().owner = &l;
             }
         }
         pass.draw(canvas);

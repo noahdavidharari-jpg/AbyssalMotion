@@ -567,7 +567,10 @@ private fun SitePage(site: Site, query: String, picks: List<Pick>, toggle: (Pick
             SiteButton(PanelIcons.Animate, R.string.online_reload, true) { web?.reload() }
             SiteButton(ChromeIcons.Trash, R.string.online_sign_out, true) {
                 CookieManager.getInstance().removeAllCookies(null)
-                android.webkit.WebStorage.getInstance().deleteAllData()
+                android.webkit.WebStorage.getInstance().run {
+                    // the 3D modeller keeps its scenes in the same place: those stay
+                    getOrigins { all -> all?.keys?.forEach { origin -> if (!origin.toString().startsWith(app.absentmotion.StudioActivity.ORIGIN)) deleteOrigin(origin.toString()) } }
+                }
                 web?.clearCache(true)
                 web?.loadUrl(site.home)
                 Toast.makeText(context, context.getString(R.string.online_signed_out), Toast.LENGTH_SHORT).show()

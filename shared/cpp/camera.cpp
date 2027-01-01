@@ -208,7 +208,7 @@ float MotionBlurTune(const Layer& camera, float t) {
     return 0;
 }
 
-void AddCameraEffects(const Layer& camera, double timeMs, float depth, SkPoint before, SkPoint now, Layer* seen) {
+void AddCameraEffects(const Layer& camera, double timeMs, float depth, SkPoint before, SkPoint now, bool pieces, Layer* seen) {
     const Camera& c = camera.camera;
     const float t = camera.localTime(timeMs);
     if (c.focusBlur) {
@@ -217,7 +217,9 @@ void AddCameraEffects(const Layer& camera, double timeMs, float depth, SkPoint b
         const float radius = strength * outside * kFocusBlurPerDepth;
         if (radius > 0) seen->effects.push_back(Effect(kFocusBlurId, {{kFocusBlurStrength, {radius}}}));
     }
-    if (c.fog) {
+    if (c.fog && seen->kind == "model" && pieces) {
+        if (seen->foggy) seen->sight.haze = {{c.fogColor.get(1, t, 1), c.fogColor.get(2, t, 1), c.fogColor.get(3, t, 1), c.fogColor.get(0, t, 1)}, c.fogNear.get(0, t, 0), c.fogFar.get(0, t, 500)};
+    } else if (c.fog && seen->foggy) {
         const float nearZ = c.fogNear.get(0, t, 0), farZ = c.fogFar.get(0, t, 500);
         const float amount = farZ > nearZ ? std::clamp((depth - nearZ) / (farZ - nearZ), 0.0f, 1.0f) : depth >= nearZ ? 1 : 0;
         if (amount > 0) {
@@ -277,6 +279,12 @@ bool SpaceViewMatrices(int width, int height, SkM44* eye, SkM44* lens) {
     return true;
 }
 
+float Beam(const Light& light, const SkV3& toLight) {
+    if (light.rim < -1) return 1;
+    const float u = std::clamp((-light.aim.dot(toLight) - light.rim) / (light.core - light.rim), 0.0f, 1.0f);
+    return u * u * (3 - 2 * u);
+}
+
 LightSet SceneLights(const std::vector<Layer>& layers, double timeMs) {
     LightSet result;
     for (const Layer& layer : layers) {
@@ -287,9 +295,15 @@ LightSet SceneLights(const std::vector<Layer>& layers, double timeMs) {
         const SkM44 turn = SkM44::Rotate({0, 0, 1}, p.rotation * 3.14159265f / 180) * p.tilt;
         const SkV4 d = turn.map(0, 0, -1, 0);
         Light& light = result.lights[result.count++];
-        light.type = layer.lightType == "ambient" ? 0 : layer.lightType == "point" ? 2 : 1;
+        light.type = layer.lightType == "ambient" ? 0 : layer.lightType == "point" || layer.lightType == "spot" ? 2 : 1;
         light.position = {p.location.x(), p.location.y(), p.z};
         light.direction = {d.x, d.y, d.z};
+        if (layer.lightType == "spot") {
+            const float half = std::clamp(layer.value("cone", 0, t, 60), 1.0f, 178.0f) * 0.5f * 3.14159265f / 180, soft = std::clamp(layer.value("coneSoft", 0, t, 30) / 100, 0.0f, 1.0f);
+            light.aim = light.direction * -1;
+            light.rim = cosf(half);
+            light.core = std::max(cosf(half * (1 - soft)), light.rim + 1e-3f);
+        }
         light.color = {std::clamp(layer.value("color", 1, t, 1), 0.0f, 1.0f), std::clamp(layer.value("color", 2, t, 1), 0.0f, 1.0f), std::clamp(layer.value("color", 3, t, 1), 0.0f, 1.0f)};
         light.intensity = std::clamp(layer.value("intensity", 0, t, 1), 0.0f, 4.0f);
         light.falloff = std::clamp(layer.value("falloff", 0, t, 0), 0.0f, 100.0f);
@@ -326,7 +340,7 @@ SkV3 Illuminate(const LightSet& lights, SkV3 normal, SkV3 position) {
                 const float distance = direction.length();
                 if (distance > 0) direction = direction * (1 / distance);
                 const float scaled = distance / 1000;
-                amount /= 1 + l.falloff * scaled * scaled;
+                amount *= Beam(l, direction) / (1 + l.falloff * scaled * scaled);
             }
             amount *= std::max(0.0f, normal.dot(direction));
         }
@@ -338,7 +352,7 @@ SkV3 Illuminate(const LightSet& lights, SkV3 normal, SkV3 position) {
 }
 
 bool ThrowsShadow(const Sight& s, const Layer& l, double timeMs) {
-    if (Idle(l, timeMs) || l.kind == "audio" || l.ignoresCamera) return false;
+    if (Idle(l, timeMs) || l.kind == "audio" || l.ignoresCamera || !l.throwsShadow || l.shadowOnly) return false;
     return s.orbit || (s.camera && LookTarget(*s.layers, *s.camera)) || Spatial(l, EffectivePlacement(*s.layers, l, timeMs), timeMs);
 }
 
@@ -801,7 +815,7 @@ bool SeeLayers(const std::vector<Layer>& layers, int width, int height, bool top
                     const Seen earlier = Look(before, EffectivePlacement(layers, l, beforeMs));
                     if (earlier.visible) was = earlier.location;
                 }
-                AddCameraEffects(*camera, timeMs, d, was, s.location, &copy);
+                AddCameraEffects(*camera, timeMs, d, was, s.location, pieces, &copy);
             }
         }
         copy.sight.depth = d;

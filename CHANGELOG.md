@@ -21,6 +21,19 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.9.0] - 2027-01-01
+
+### Added
+- 3D modeller: a full modelling, sculpting, painting and animation app inside Abyssal Motion, under Tools and Add > Object. A finished scene becomes layers: one model per object, with materials, bones, keyframes, camera, lights, room light, sky and fog.
+- Round trip: the 3D modeller tool on any layer of the scene opens it again with what changed in the editor, and saving updates the same layers and keeps their effects. Any other model layer opens there too.
+- Spot lights with a cone angle and a soft edge, layers that cast no shadow, and floors that only show shadows.
+
+### Changed
+- 3D models that share space are now sorted per pixel instead of per face, and camera fog on them follows the distance of each pixel.
+
+### Fixed
+- Point lights were placed wrongly on large floors seen in perspective.
+
 ## [6.8.1] - Abyssal Motion
 
 ### Added

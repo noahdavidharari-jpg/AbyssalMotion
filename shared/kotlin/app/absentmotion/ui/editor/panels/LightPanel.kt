@@ -41,17 +41,22 @@ internal val LightIntensity = EffectParam("intensity", "", "float", "1", 0f, 4f,
 internal val LightFalloff = EffectParam("falloff", "", "float", "1", 0f, 100f, 0.05f)
 internal val LightShadowStrength = EffectParam("shadowStrength", "", "float", "0.6", 0f, 1f, 0.01f)
 internal val LightShadowSoftness = EffectParam("shadowSoftness", "", "float", "20", 0f, 200f, 0.5f)
+internal val LightCone = EffectParam("cone", "", "angle", "60", 1f, 178f, 0.5f)
+internal val LightConeSoft = EffectParam("coneSoft", "", "float", "30", 0f, 100f, 1f)
 internal val LightPhotoTurn = EffectParam("photoTurn", "", "angle", "0", -3600f, 3600f, 1f)
 internal val LightColorRef = PropRef.shape("color")
 
 internal val Layer.lightType: String get() = node["type"] ?: "directional"
-internal val Layer.lightShadows: Boolean get() = node["shadows"] == "true" && (lightType == "directional" || lightType == "point")
+internal val Layer.lightShadows: Boolean get() = node["shadows"] == "true" && lightType in CastingLights
+
+private val CastingLights = setOf("directional", "point", "spot")
+private val PlacedLights = setOf("point", "spot")
 
 internal fun EditorState.lightPhoto(layer: Layer): String? = layer.node["fillImage"]?.let { uri -> scene.media(uri)?.filename?.ifEmpty { null } ?: uri.substringAfterLast('/') }
 
 internal fun Layer.withLightShadows(on: Boolean): Layer = copy(node = node.copy(attrs = if (on) node.attrs + ("shadows" to "true") else node.attrs - "shadows"))
 
-internal fun lightDefault(active: String): String = listOf(LightShadowStrength, LightShadowSoftness, LightPhotoTurn).find { it.id == active }?.default ?: "1"
+internal fun lightDefault(active: String): String = listOf(LightShadowStrength, LightShadowSoftness, LightPhotoTurn, LightCone, LightConeSoft).find { it.id == active }?.default ?: "1"
 
 @Composable
 internal fun LightPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
@@ -60,7 +65,7 @@ internal fun LightPanel(state: EditorState, layer: Layer, modifier: Modifier = M
     val shadows = layer.lightShadows
     val colour = parseColor(layer.propText("color")) ?: 0xffffffff.toInt()
     SideEffect {
-        if (type != "point" && active == "falloff" || !shadows && active.startsWith("shadow") || type != "photo" && active == "photoTurn" || type == "photo" && active == "color") active = "intensity"
+        if (type !in PlacedLights && active == "falloff" || type != "spot" && active.startsWith("cone") || !shadows && active.startsWith("shadow") || type != "photo" && active == "photoTurn" || type == "photo" && active == "color") active = "intensity"
         state.keyTarget = if (active == "color") KeyTarget(LightColorRef, "#ffffffff", "color") else KeyTarget(PropRef.shape(active), lightDefault(active))
     }
     val context = LocalContext.current
@@ -68,10 +73,10 @@ internal fun LightPanel(state: EditorState, layer: Layer, modifier: Modifier = M
     val picker = rememberMediaPicker(imageOnly = true) { uri -> if (uri != null) state.fillFromPick(context, uri, layer.id, scope) }
     Column(modifier.deskVerticalScroll()) {
         Row(Modifier.fillMaxWidth().height(40.dp)) {
-            listOf("ambient" to R.string.light_ambient, "directional" to R.string.light_directional, "point" to R.string.light_point, "photo" to R.string.light_photo).forEach { (id, label) ->
+            listOf("ambient" to R.string.light_ambient, "directional" to R.string.light_directional, "point" to R.string.light_point, "spot" to R.string.light_spot, "photo" to R.string.light_photo).forEach { (id, label) ->
                 Box(Modifier.weight(1f).padding(2.dp).background(if (id == type) Am.Field else PanelDark)
                     .clickable { state.editSelected { it.copy(node = it.node.with("type", id)) } }, contentAlignment = Alignment.Center) {
-                    Text(stringResource(label), color = if (id == type) Am.Accent else Am.OnDark, fontSize = 13.sp, maxLines = 1)
+                    Text(stringResource(label), color = if (id == type) Am.Accent else Am.OnDark, fontSize = 12.sp, maxLines = 1)
                 }
             }
         }
@@ -95,12 +100,16 @@ internal fun LightPanel(state: EditorState, layer: Layer, modifier: Modifier = M
             }
         }
         numbers(LightIntensity, R.string.light_intensity)
-        if (type == "point") numbers(LightFalloff, R.string.light_falloff)
+        if (type in PlacedLights) numbers(LightFalloff, R.string.light_falloff)
+        if (type == "spot") {
+            numbers(LightCone, R.string.light_cone)
+            numbers(LightConeSoft, R.string.light_cone_soft)
+        }
         if (type == "photo") {
             numbers(LightPhotoTurn, R.string.puppet_rotation)
             Text(stringResource(R.string.light_photo_hint), Modifier.padding(horizontal = 8.dp, vertical = 6.dp), color = Am.OnDarkDim, fontSize = 12.sp)
         }
-        if (type == "directional" || type == "point") SwitchRow(stringResource(R.string.light_shadows), shadows) { on -> state.editSelected { it.withLightShadows(on) } }
+        if (type in CastingLights) SwitchRow(stringResource(R.string.light_shadows), shadows) { on -> state.editSelected { it.withLightShadows(on) } }
         if (shadows) {
             numbers(LightShadowStrength, R.string.beat_strength)
             numbers(LightShadowSoftness, R.string.cutout_softness)

@@ -1,0 +1,1 @@
+A 3D modeller inside the editor: model, sculpt, paint and animate a scene, and use it in a video with its camera and lights. Spot lights, distance fog and exact depth between 3D objects.

@@ -967,6 +967,22 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
+### The 3D modeller (`shared/assets/modeler`)
+
+The modeller is a page that runs in the app's WebView. Its own code (`app.js`, `index.html`) is by the author of Abyssal Motion; `tools/modeler`
+makes those files. `vendor.js` and `draco/` hold these libraries:
+
+| What | Copyright | Licence | Source |
+|---|---|---|---|
+| three.js r187, with its loaders and exporters | Copyright 2010-2026 Three.js Authors | MIT | https://threejs.org/ |
+| fflate 0.8.3 | see upstream | MIT | https://github.com/101arrowz/fflate |
+| three-mesh-bvh | see upstream | MIT | https://github.com/gkjohnson/three-mesh-bvh |
+| meshoptimizer (decoder) | see upstream | MIT | https://github.com/zeux/meshoptimizer |
+| mp4-muxer | see upstream | MIT | https://github.com/Vanilagy/mp4-muxer |
+| Draco 3D decoder | Copyright Google LLC | Apache License 2.0 | https://github.com/google/draco |
+
+---
+
 ## 4. Fonts, icons and effect thumbnails
 
 ### Noto Color Emoji

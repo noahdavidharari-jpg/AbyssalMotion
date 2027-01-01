@@ -95,6 +95,7 @@ private fun XmlNode.gatherScan(): MediaScan {
     }
     if (name == "spriteFrame") this["uri"]?.let { uris += it; images += it }
     this["src"]?.let { uris += it }
+    this[STUDIO_FILE]?.let { uris += it }
     val inner = children.map { it.scan() }
     val found = MediaScan(
         union(uris, inner.map { it.uris }),
@@ -112,7 +113,7 @@ private fun union(own: List<String>, inner: List<Set<String>>): Set<String> {
 }
 
 fun XmlNode.mapMediaUris(change: (String) -> String): XmlNode {
-    val keys = if (name in MarkNodes) listOf("uri") else listOf("fillImage", "fillVideo", "src") + when (name) { "spriteFrame" -> listOf("uri"); "ai" -> listOf("original", "result"); else -> emptyList() }
+    val keys = if (name in MarkNodes) listOf("uri") else listOf("fillImage", "fillVideo", "src", STUDIO_FILE) + when (name) { "spriteFrame" -> listOf("uri"); "ai" -> listOf("original", "result"); else -> emptyList() }
     val self = keys.fold(this) { node, key -> node[key]?.let { node.with(key, change(it)) } ?: node }
     return self.copy(children = children.map { it.mapMediaUris(change) })
 }

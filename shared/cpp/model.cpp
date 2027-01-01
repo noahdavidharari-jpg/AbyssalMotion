@@ -804,6 +804,7 @@ constexpr char kSurfaceShader[] = R"(
     uniform shader tangent;
     uniform shader glow;
     uniform shader place;
+    uniform shader placed;
     uniform float3x3 ray;
     uniform float even;
     uniform float reach;
@@ -814,6 +815,9 @@ constexpr char kSurfaceShader[] = R"(
     uniform float3 sky;
     uniform float4 from[4];
     uniform float4 shine[4];
+    uniform float4 aim[4];
+    uniform float4 core;
+    uniform float catcher;
 
     float3 line(float3 c) { return pow(max(c, 0), float3(2.2)); }
 
@@ -892,7 +896,9 @@ constexpr char kSurfaceShader[] = R"(
         float3 matte = dull * mix(0.26, 0.62, 0.5 - 0.5 * n.y) * sky * shade;
         float3 gloss = studio(r, rough) * spread * sky * mix(1, shade, 0.7);
         float3 lit = lamp(n, v, keyFrom, nv, rough, f0, dull) * key;
-        float3 at = (place.eval(p).rgb * 2 - 1) * reach;
+        float2 far2 = placed.eval(p).xy;
+        float3 at = (float3(place.eval(p).xy, far2.x) / max(far2.y, 1e-6) * 2 - 1) * reach;
+        float dark = 0;
         for (int i = 0; i < 4; i++) {
             if (float(i) >= count) break;
             float3 l = from[i].xyz;
@@ -902,9 +908,12 @@ constexpr char kSurfaceShader[] = R"(
                 float far = length(l) / 1000;
                 l = normalize(l);
                 power = 1 / (1 + from[i].w * far * far);
+                if (aim[i].w > -1) power *= smoothstep(aim[i].w, core[i], -dot(l, aim[i].xyz));
             }
             lit += lamp(n, v, l, nv, rough, f0, dull) * shine[i].rgb * power;
+            dark += 0;
         }
+        if (catcher > 0) return half4(0, 0, 0, clamp(dark, 0, 1) * catcher);
         float3 light = matte * paint.a + gloss + lit * mix(paint.a, 1, 0.5) + line(glow.eval(p).rgb) * 4;
         float alpha = paint.a >= 0.999 ? 1 : clamp(max(paint.a, max(gloss.r + lit.r, max(gloss.g + lit.g, gloss.b + lit.b)) * 0.8), 0, 1);
         if (alpha <= 0) return half4(0);
@@ -1022,6 +1031,7 @@ const sk_sp<SkRuntimeEffect>& Surface(bool veiled, bool photo) {
             put("half4 main(float2 p) {", "uniform shader veil0; uniform shader veil1; uniform shader veil2; uniform shader veil3; half4 main(float2 p) {"
                 " float4 open = 1 - float4(veil0.eval(p).r, veil1.eval(p).r, veil2.eval(p).r, veil3.eval(p).r);");
             put("shine[i].rgb * power", "shine[i].rgb * power * open[i]");
+            put("dark += 0;", "dark += (1 - open[i]) * clamp(dot(n, l) * 4, 0, 1) * clamp(power * 4, 0, 1);");
         }
         if (photo) {
             put("half4 main(float2 p) {", kAroundShader);
@@ -1105,6 +1115,7 @@ struct Corner {
     SkV2 uv;
     SkV3 normal, place;
     uint32_t color;
+    float w = 1;
 };
 
 struct Triangle {
@@ -1123,7 +1134,7 @@ struct Studio {
     std::vector<sk_sp<SkImage>> veils;
     sk_sp<SkImage> around;
     SkMatrix toPhoto;
-    float gain = 0;
+    float gain = 0, catcher = 0;
     std::function<uint32_t(int)> tint;
     std::function<SkImage*(int)> map;
 };
@@ -1162,9 +1173,11 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
     }
     const size_t panes = (size_t)std::count_if(triangles.begin(), triangles.end(), glass);
     const bool layered = panes > 0 && (apart || panes < triangles.size());
-    enum Kind { kBase, kNormal, kSurface, kBump, kTangent, kGlow, kPlace, kFaces };
+    enum Kind { kBase, kNormal, kSurface, kBump, kTangent, kGlow, kPlace, kPlaced, kFaces };
+    float ahead = INFINITY;
+    for (const Triangle& tri : triangles) for (const Corner& c : tri.corners) ahead = std::min(ahead, c.w);
     const auto develop = [&](Kind kind, bool front) -> sk_sp<SkImage> {
-        sk_sp<SkSurface> surface = kind == kNormal || kind == kPlace ? make(kRGBA_F16_SkColorType) : nullptr;
+        sk_sp<SkSurface> surface = kind == kNormal || kind == kPlace || kind == kPlaced ? make(kRGBA_F16_SkColorType) : nullptr;
         if (!surface) surface = make(kN32_SkColorType);
         if (!surface) return nullptr;
         SkCanvas* to = surface->getCanvas();
@@ -1174,6 +1187,23 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
             const Triangle& first = triangles[start];
             for (end = start + 1; end < triangles.size() && triangles[end].part == first.part && triangles[end].image == first.image;) end++;
             if (layered && !front && glass(first)) continue;
+            if (kind == kPlace || kind == kPlaced) {
+                static const sk_sp<SkRuntimeEffect> pair = Shader("half4 main(float2 p) { return half4(p.x, p.y, 0, 1); }");
+                SkVertices::Builder spots(SkVertices::kTriangles_VertexMode, (int)(end - start) * 3, 0, SkVertices::kHasTexCoords_BuilderFlag);
+                if (!pair || !spots.isValid()) return nullptr;
+                int n = 0;
+                for (size_t i = start; i < end; i++) for (const Corner& c : triangles[i].corners) {
+                    const SkV4 at = studio.place.map(c.place.x, c.place.y, c.place.z, 1);
+                    const float share = ahead / c.w;
+                    spots.positions()[n] = c.at;
+                    spots.texCoords()[n++] = kind == kPlace ? SkPoint{(at.x * 0.5f + 0.5f) * share, (at.y * 0.5f + 0.5f) * share} : SkPoint{(at.z * 0.5f + 0.5f) * share, share};
+                }
+                SkPaint paint;
+                paint.setShader(pair->makeShader(nullptr, {}));
+                if (front && !glass(first)) paint.setBlendMode(SkBlendMode::kDstOut);
+                to->drawVertices(spots.detach(), SkBlendMode::kModulate, paint);
+                continue;
+            }
             const ModelSurface& own = look(first.part);
             const int slot = kind == kSurface ? own.metalMap : kind == kBump ? own.bumpMap : kind == kGlow ? own.glowMap : -1;
             SkImage* const map = slot >= 0 ? studio.map(slot) : nullptr;
@@ -1211,9 +1241,6 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
                     } else if (kind == kNormal) {
                         const SkV4 n = studio.turn.map(c.normal.x * side, c.normal.y * side, c.normal.z * side, 0);
                         color = Packed(SkV3{n.x, n.y, n.z}.normalize());
-                    } else if (kind == kPlace) {
-                        const SkV4 at = studio.place.map(c.place.x, c.place.y, c.place.z, 1);
-                        color = Packed({at.x, at.y, at.z});
                     }
                     builder.positions()[out] = c.at;
                     builder.texCoords()[out] = {c.uv.x, c.uv.y};
@@ -1264,17 +1291,23 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
     b.uniform("keyFrom") = studio.keyFrom;
     b.uniform("key") = studio.key;
     b.uniform("sky") = studio.sky;
-    std::array<SkV4, 4> from{}, shine{};
+    std::array<SkV4, 4> from{}, shine{}, aim{};
+    std::array<float, 4> core{};
     int count = 0;
     for (const Light& l : studio.lights) {
         if (count == 4) break;
         const SkV3 at = l.type == 2 ? l.position : l.direction;
+        aim[(size_t)count] = {l.aim.x, l.aim.y, l.aim.z, l.rim};
+        core[(size_t)count] = l.core;
         from[(size_t)count] = {at.x, at.y, at.z, l.type == 2 ? l.falloff : -1.0f};
         shine[(size_t)count++] = {l.color.x * l.intensity, l.color.y * l.intensity, l.color.z * l.intensity, 0};
     }
     b.uniform("count") = (float)count;
     b.uniform("from") = from;
     b.uniform("shine") = shine;
+    b.uniform("aim") = aim;
+    b.uniform("core") = SkV4{core[0], core[1], core[2], core[3]};
+    b.uniform("catcher") = studio.catcher;
     if (studio.around) {
         b.child("around") = studio.around->makeRawShader(SkTileMode::kClamp, SkTileMode::kClamp, SkSamplingOptions(SkFilterMode::kLinear));
         b.uniform("toPhoto") = studio.toPhoto;
@@ -1290,7 +1323,7 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
     for (const bool front : {false, true}) {
         if (front && !layered) break;
         if (!(feed("base", kBase, true, front) && feed("normal", kNormal, true, front) && feed("surface", kSurface, true, front) && feed("bump", kBump, bumped, front) &&
-              feed("tangent", kTangent, bumped, front) && feed("glow", kGlow, glowing, front) && feed("place", kPlace, near, front))) return {};
+              feed("tangent", kTangent, bumped, front) && feed("glow", kGlow, glowing, front) && feed("place", kPlace, near, front) && feed("placed", kPlaced, near, front))) return {};
         SkPaint paint;
         paint.setShader(b.makeShader());
         if (front && apart) {
@@ -1748,6 +1781,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     Placement p;
     if (found == Models().end() || !l.projected || !SeenPlacement(l, timeMs, &p)) return;
     const Model& source = *found->second;
+    if (l.shadowOnly && !l.sight.lamp && (!l.sight.layers || !SceneLights(*l.sight.layers, timeMs).count)) return;
     if (l.sight.lamp) return DrawOutline(canvas, l, source, p, timeMs, alpha, pictures);
     const float t = l.localTime(timeMs);
     const float size = l.value("size", 0, t, 200);
@@ -2006,7 +2040,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
             tri.part = f.clipped >= 0 ? clipped[(size_t)f.clipped].part : m.parts.empty() ? -1 : m.parts[(size_t)f.index];
             for (int i = 0; i < 3; i++) {
                 const ClipVertex v = f.clipped >= 0 ? clipped[(size_t)f.clipped].v[i] : makeClipVertex(m.triangles[f.index * 3 + i]);
-                tri.corners[i] = {{v.clip.x / v.clip.w, v.clip.y / v.clip.w}, v.uv, v.normal, v.world, v.color};
+                tri.corners[i] = {{v.clip.x / v.clip.w, v.clip.y / v.clip.w}, v.uv, v.normal, v.world, v.color, v.clip.w};
                 if (tri.part >= 0 && (size_t)tri.part < worn.size()) {
                     const ModelSurface& s = worn[(size_t)tri.part];
                     tri.corners[i].uv = {v.uv.x * s.tileX - s.moveX, v.uv.y * s.tileY - s.moveY};
@@ -2021,6 +2055,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         Studio studio;
         studio.turn = turn;
         studio.keyFrom = light;
+        studio.catcher = l.shadowOnly ? 0.75f : 0;
         const SkM44 world = SkM44::Rotate({0, 0, 1}, p.rotation * kRadians) * p.tilt, eyeTurn = p.turn * world.transpose();
         float reach = 1;
         if (lights.count || photo) {
@@ -2033,6 +2068,8 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
                 if (own.type == 0) continue;
                 const SkV4 d = eyeTurn.map(own.direction.x, own.direction.y, own.direction.z, 0);
                 const SkV4 at = eyeTurn.map(own.position.x - p.location.x(), own.position.y - p.location.y(), own.position.z - p.z, 0);
+                const SkV4 aim = eyeTurn.map(own.aim.x, own.aim.y, own.aim.z, 0);
+                own.aim = {aim.x, aim.y, aim.z};
                 own.direction = {d.x, d.y, d.z};
                 own.position = {at.x, at.y, at.z};
                 studio.lights.push_back(own);
@@ -2118,7 +2155,9 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
             if (pass) {
                 const auto add = [&](const sk_sp<SkImage>& image) {
                     paint.setShader(image->makeShader(SkTileMode::kClamp, SkTileMode::kClamp, smooth, SkMatrix::Translate(area.left(), area.top()).preScale(1.0f / fine, 1.0f / fine)));
-                    return pass->add(SkMatrix::I(), pass->styled(paint));
+                    const int added = pass->add(SkMatrix::I(), pass->styled(paint));
+                    pass->sources[(size_t)added].screen = true;
+                    return added;
                 };
                 const int solid = add(made.image), panes = made.panes ? add(made.panes) : solid;
                 const SkColor white[3] = {SK_ColorWHITE, SK_ColorWHITE, SK_ColorWHITE};

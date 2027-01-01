@@ -18,6 +18,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import app.absentmotion.editor.KeyTarget
+import app.absentmotion.editor.openStudio
+import app.absentmotion.model.studioFile
 import app.absentmotion.editor.keyframedRefs
 import app.absentmotion.editor.toggleKeyframe
 import app.absentmotion.editor.beatLinks
@@ -190,7 +192,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         val outside = stringResource(R.string.screenshot_outside)
         val saved = stringResource(R.string.screenshot_saved)
         val failed = stringResource(R.string.screenshot_failed)
-        val acts = TileActs({ properties = true }, { moving = true }, { captions = true }, { ai.apply(AiAction.Reverse) }) {
+        val acts = TileActs({ properties = true }, { moving = true }, { captions = true }, { ai.apply(AiAction.Reverse) }, { state.openStudio(context, state.selectedLayer) }) {
             fun shoot() {
                 shooting = true
                 editorScope.launch {
@@ -355,7 +357,7 @@ internal class Tool(@StringRes val label: Int, val icon: ImageVector, val iconY:
 
 internal class Tile(val tool: Tool, val enabled: Boolean = true, val active: Boolean = false, val onClick: () -> Unit)
 
-internal class TileActs(val properties: () -> Unit, val cameraMoves: () -> Unit, val captions: () -> Unit, val reverse: () -> Unit, val screenshot: () -> Unit)
+internal class TileActs(val properties: () -> Unit, val cameraMoves: () -> Unit, val captions: () -> Unit, val reverse: () -> Unit, val studio: () -> Unit, val screenshot: () -> Unit)
 
 internal fun toolRows(state: EditorState, still: app.absentmotion.model.Layer?, acts: TileActs): List<List<Tile>> {
     val kind = still?.kind
@@ -416,6 +418,7 @@ internal fun moreTools(state: EditorState, still: app.absentmotion.model.Layer?,
         if (kind == "embedScene" && still.link != null && still.isEditableGroup) Tile(ElementPropsButton) { acts.properties() } else null,
         if (kind == "model") Tile(TexturesTool) { state.panel = EditorPanel.Textures } else null,
         if (kind == "model") Tile(if (posable) PoseTool else Rig3dTool) { state.panel = EditorPanel.Pose } else null,
+        if (kind == "model" || still?.studioFile != null) Tile(StudioTool) { acts.studio() } else null,
         if (kind == "model") Tile(Mesh3dTool) { state.panel = EditorPanel.Mesh3d } else null,
         if (kind == "shape" && still.isShapeTemplate == true) Tile(EditPoints) { state.requestPoints(enter = true) } else null,
         if (kind == "shape" && drawn && still.let(ShapeCatalog::paramsFor).orEmpty().isNotEmpty()) Tile(EditShape) { state.panel = EditorPanel.EditShape } else null,
@@ -479,6 +482,7 @@ private val Rig2dTool = Tool(R.string.rig2d_title, PanelIcons.Bone, 19.4f)
 private val Mesh2dTool = Tool(R.string.mesh2d_title, app.absentmotion.ui.home.HomeIcons.Squares, 19.4f)
 private val Rig3dTool = Tool(R.string.rig3d_title, PanelIcons.Bone, 19.4f)
 private val Mesh3dTool = Tool(R.string.mesh3d_title, ChromeIcons.Model3d, 19.4f)
+private val StudioTool = Tool(R.string.studio_title, ChromeIcons.Modeller, 19.4f)
 private val SolidTool = Tool(R.string.solid_make, ChromeIcons.Model3d, 19.4f)
 private const val ToolPageSnapMs = 120
 private val EditGroup = Tool(R.string.layer_tool_edit_group, SelectionIcons.EnterGroup, 18.1f)

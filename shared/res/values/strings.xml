@@ -4405,6 +4405,15 @@
     <string name="online_forward">Forward</string>
     <string name="online_reload">Reload</string>
     <string name="online_sign_out">Sign out of websites</string>
+    <string name="light_spot">Spot</string>
+    <string name="light_cone">Cone angle</string>
+    <string name="light_cone_soft">Soft edge</string>
+    <string name="studio_title">3D modeller</string>
+    <string name="studio_about">Model, sculpt, paint and animate a whole 3D scene, then use it in a video</string>
+    <string name="studio_taken">Your 3D scene is in the project</string>
+    <string name="studio_failed">The 3D scene could not be brought in</string>
+    <string name="studio_no_web">The modeller needs Android System WebView. Turn it on or update it in the Play Store.</string>
+    <string name="studio_restarted">The modeller ran out of memory and opened again. Your scene was kept.</string>
     <string name="online_signed_out">Signed out</string>
     <string name="online_open_project">Open a project to use this pin</string>
     <string name="online_ideas">Ideas to search for</string>

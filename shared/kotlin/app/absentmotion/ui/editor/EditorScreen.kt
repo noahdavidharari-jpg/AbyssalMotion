@@ -60,6 +60,8 @@ import kotlinx.coroutines.withContext
 import app.absentmotion.editor.canTrack
 import app.absentmotion.editor.EditorPanel
 import app.absentmotion.editor.EditorState
+import app.absentmotion.editor.Studio
+import app.absentmotion.editor.takeStudio
 import app.absentmotion.editor.MultiSelect
 import app.absentmotion.editor.stepBack
 import app.absentmotion.editor.ungroupQuestion
@@ -253,6 +255,18 @@ private fun EditorMain(state: EditorState, onExit: () -> Unit) {
         state.soundTrackPick?.let { SoundTracksDialog(it) }
         if (state.beatLinkOpen) state.selectedLayer?.takeIf { it.soundUri != null }?.let { BeatLinkSheet(state, it) { state.beatLinkOpen = false } }
         LiveEditorLink(state)
+        StudioReturn(state)
+    }
+}
+
+@Composable
+private fun StudioReturn(state: EditorState) {
+    val context = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(state) {
+        androidx.compose.runtime.snapshotFlow { Studio.waiting }.collect {
+            state.takeStudio(context)
+            while (true) state.addPicked(context, android.net.Uri.fromFile(Studio.file(state.projectId) ?: break), alwaysCopy = true)
+        }
     }
 }
 

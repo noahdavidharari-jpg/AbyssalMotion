@@ -73,6 +73,8 @@ struct Source {
     sk_sp<SkPicture> picture;
     std::function<void(SkCanvas*)> whole;
     Flat flat;
+    const Layer* owner = nullptr;
+    bool screen = false;
 };
 
 struct Item {
@@ -96,6 +98,9 @@ struct Pass {
     SkPaint styled(SkPaint paint) const;
     float at(float local) const { return depth + local * perPixel; }
     void draw(SkCanvas* canvas);
+
+private:
+    bool buffered(SkCanvas* canvas) const;
 };
 
 Pass* Active();

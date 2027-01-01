@@ -4417,6 +4417,15 @@
     <string name="online_forward">Avançar</string>
     <string name="online_reload">Recarregar</string>
     <string name="online_sign_out">Sair das contas dos sites</string>
+    <string name="light_spot">Holofote</string>
+    <string name="light_cone">Abertura do cone</string>
+    <string name="light_cone_soft">Borda suave</string>
+    <string name="studio_title">Modelador 3D</string>
+    <string name="studio_about">Modele, esculpa, pinte e anime uma cena 3D inteira e use no vídeo</string>
+    <string name="studio_taken">Sua cena 3D está no projeto</string>
+    <string name="studio_failed">Não consegui trazer a cena 3D</string>
+    <string name="studio_no_web">O modelador precisa do Android System WebView. Ative ou atualize na Play Store.</string>
+    <string name="studio_restarted">Faltou memória e o modelador abriu de novo. Sua cena foi guardada.</string>
     <string name="online_signed_out">Contas desconectadas</string>
     <string name="online_open_project">Abra um projeto para usar este pin</string>
     <string name="online_ideas">Ideias para buscar</string>

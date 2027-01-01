@@ -284,6 +284,8 @@ internal fun ToolsTab(modifier: Modifier, store: ProjectStore, settings: AppSett
         } else {
             Spacer(Modifier.height(24.dp))
         }
+        ToolCard(app.absentmotion.ui.editor.ChromeIcons.Modeller, stringResource(R.string.studio_title), stringResource(R.string.studio_about), engine = null, modifier = Modifier) { app.absentmotion.StudioActivity.open(context) }
+        Spacer(Modifier.height(12.dp))
         if (PlatformFeatures.desktop || LocalWide.current || app.absentmotion.ui.editor.LocalTablet.current) ToolGrid(order, cardFor)
         else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             order.forEach { id -> key(id) { cardFor(id, Modifier) } }

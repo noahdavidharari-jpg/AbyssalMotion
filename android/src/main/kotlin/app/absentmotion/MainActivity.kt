@@ -295,6 +295,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        lifecycleScope.launch {
+            // a scene from the 3D modeller that no open project is waiting for
+            androidx.compose.runtime.snapshotFlow { app.absentmotion.editor.Studio.waiting to (startupChecked && editor == null && !opening && !openingProject) }.collect { (count, free) ->
+                if (count == 0 || !free) return@collect
+                val made = app.absentmotion.editor.Studio.scene(null) ?: return@collect
+                val project = made.store(store)
+                projectsChanged++
+                if (project != null) open(project) else Toast.makeText(this@MainActivity, getString(R.string.studio_failed), Toast.LENGTH_LONG).show()
+            }
+        }
         watchMemory()
         TestHooks.start(this)
         lifecycleScope.launch { androidx.compose.runtime.snapshotFlow { settings.openGl }.drop(1).collect { engine.restart() } }

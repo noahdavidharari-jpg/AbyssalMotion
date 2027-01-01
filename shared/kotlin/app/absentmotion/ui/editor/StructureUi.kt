@@ -81,6 +81,7 @@ import app.absentmotion.editor.addAdjustmentBlock
 import app.absentmotion.editor.addModel
 import app.absentmotion.editor.addNull
 import app.absentmotion.editor.addStage
+import app.absentmotion.editor.openStudio
 import app.absentmotion.editor.alignSelection
 import app.absentmotion.editor.distributeSelection
 import app.absentmotion.editor.groupAsFrames
@@ -235,6 +236,7 @@ private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, 
                 scope.launch { try { state.addStage(context, floor) } finally { staging = false } }
             }
             ObjectTile(stringResource(R.string.adjustment_block), PanelIcons.Effects, tile) { state.addAdjustmentBlock() }
+            ObjectTile(stringResource(R.string.studio_title), ChromeIcons.Modeller, tile) { state.openStudio(context, null) }
         }
     }
 }

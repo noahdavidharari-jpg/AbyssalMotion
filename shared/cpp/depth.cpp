@@ -1,12 +1,16 @@
 #include "depth.h"
+#include "scene.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "include/core/SkBlender.h"
 #include "include/core/SkCanvas.h"
+#include "include/core/SkColorFilter.h"
 #include "include/core/SkPath.h"
+#include "include/core/SkSurface.h"
 #include "include/core/SkVertices.h"
+#include "include/effects/SkRuntimeEffect.h"
 
 namespace am::depth {
 namespace {
@@ -512,6 +516,7 @@ int Pass::add(const SkMatrix& matrix, const SkPaint& paint) {
     sources.back().matrix = matrix;
     sources.back().paint = paint;
     sources.back().flat = flat;
+    sources.back().owner = target;
     return (int)sources.size() - 1;
 }
 
@@ -599,7 +604,226 @@ SkColor Blend(const SkColor c[3], SkV3 w) {
 
 }
 
+namespace {
+
+sk_sp<SkRuntimeEffect> Made(const char* code) {
+    auto [effect, error] = SkRuntimeEffect::MakeForShader(SkString(code));
+    if (!effect) SkDebugf("depth shader: %s\n", error.c_str());
+    return effect;
+}
+
+constexpr char kNearShader[] = R"(
+    uniform float2 about;
+    half4 main(float2 p) {
+        float x = (p.x - about.x) * about.y, u = clamp(0.5 + 0.5 * x / (1 + abs(x)), 0.001, 0.999) * 1024;
+        return half4(floor(u) / 1024, fract(u), 0, 1);
+    }
+)";
+
+constexpr char kMergeShader[] = R"(
+    uniform shader color;
+    uniform shader own;
+    uniform shader held;
+    uniform float over;
+    uniform float keep;
+    uniform float2 about;
+    uniform float3 lens;
+    uniform float4 haze;
+    uniform float2 reach;
+    half4 main(float2 p) {
+        half4 c = color.eval(p);
+        if (c.a <= keep) return half4(0);
+        float2 a = float2(own.eval(p).rg), b = float2(held.eval(p).rg);
+        bool nearer = (a.x - b.x) * 1024 + (a.y - b.y) >= -0.02;
+        if (nearer != (over > 0.5)) return half4(0);
+        if (keep > 0) return half4(half2(a), 0, 1);
+        if (haze.a > 0) {
+            float u = (a.x + a.y / 1024) * 2 - 1, q = u / (1 - min(abs(u), 0.9999)) / about.y + about.x;
+            float far = lens.z > 0 ? -q * lens.x : lens.x / max(q, 1e-9);
+            float part = haze.a * (reach.y > reach.x ? clamp((far - reach.x) / (reach.y - reach.x), 0, 1) : step(reach.x, far));
+            float3 seen = pow(max(float3(c.rgb) / c.a, 0), float3(2.2)), fog = pow(haze.rgb, float3(2.2));
+            c.rgb = half3(pow(mix(seen, fog, part), float3(1 / 2.2))) * c.a;
+        }
+        return c;
+    }
+)";
+
+}
+
+bool Pass::buffered(SkCanvas* canvas) const {
+    const Layer* first = nullptr;
+    bool models = false, several = false, full = false, hazy = false;
+    for (const Source& s : sources) {
+        if (!s.xforms.empty() || !s.paint.isSrcOver() || !s.flat.valid) return false;
+        models = models || !s.positions.empty();
+        full = full || s.whole || s.picture;
+        several = several || (first && s.owner != first) || s.whole;
+        hazy = hazy || (s.owner && s.owner->sight.haze.color.fA > 0);
+        first = first ? first : s.owner;
+    }
+    if (!models || !(several || hazy)) return false;
+    static const sk_sp<SkRuntimeEffect> nearest = Made(kNearShader), merge = Made(kMergeShader);
+    if (!nearest || !merge) return false;
+    const SkMatrix base = canvas->getTotalMatrix();
+    if (base.hasPerspective()) return false;
+
+    std::vector<SkRect> spread(sources.size(), SkRect::MakeEmpty());
+    std::vector<float> depths;
+    SkRect bounds = SkRect::MakeEmpty();
+    const SkIRect clip = canvas->getDeviceClipBounds();
+    for (size_t k = 0; k < sources.size(); k++) {
+        const Source& s = sources[k];
+        if (s.positions.empty()) {
+            spread[k] = SkRect::Make(clip);
+            depths.push_back((float)s.flat.q);
+        } else {
+            if (s.matrix.hasPerspective()) return false;
+            spread[k] = s.matrix.mapRect(SkRect::BoundsOrEmpty({s.positions.data(), s.positions.size()}));
+            for (size_t i = 0; i < s.depths.size(); i += std::max<size_t>(1, s.depths.size() / 64)) depths.push_back((float)s.flat.nearness(s.depths[i]));
+        }
+        if (!spread[k].isFinite()) return false;
+        bounds.join(spread[k]);
+    }
+    SkIRect area = bounds.roundOut();
+    if (full) area = clip;
+    if (!area.intersect(clip) || depths.empty()) return true;
+    std::nth_element(depths.begin(), depths.begin() + depths.size() / 2, depths.end());
+    const float middle = depths[depths.size() / 2];
+    float gap = 0;
+    for (const float d : depths) if (std::isfinite(d)) gap += std::min(std::fabs(d - middle), 1e6f) / depths.size();
+    const SkV2 about{std::isfinite(middle) ? middle : 0, 1 / std::max(gap, 1e-6f)};
+
+    SkCanvas* const target = Shifted::Target(canvas);
+    const bool gpu = target->recordingContext() || target->recorder();
+    const float pixels = (float)area.width() * (float)area.height();
+    const float fine = pixels <= (gpu ? (SmallDevice() || FastShutterBlur() ? 5e5f : 2.3e6f) : 3e6f) ? 2 : 1;
+    const auto make = [&](const SkIRect& box, bool color) {
+        sk_sp<SkSurface> surface;
+        for (const SkColorType type : {kR16G16_float_SkColorType, kRGBA_F16_SkColorType}) {
+            const SkImageInfo info = SkImageInfo::Make(box.width() * (int)fine, box.height() * (int)fine, color ? kN32_SkColorType : type,
+                                                       color || type == kRGBA_F16_SkColorType ? kPremul_SkAlphaType : kOpaque_SkAlphaType, SkColorSpace::MakeSRGB());
+            surface = target->makeSurface(info);
+            if (!surface && !gpu) surface = SkSurfaces::Raster(info);
+            if (surface || color) break;
+        }
+        if (surface) surface->getCanvas()->clear(color ? SK_ColorTRANSPARENT : SK_ColorBLACK);
+        if (surface) surface->getCanvas()->scale(fine, fine);
+        if (surface) surface->getCanvas()->translate(-box.left(), -box.top());
+        return surface;
+    };
+    const auto shown = [&](SkSurface* surface, const SkIRect& box) {
+        const sk_sp<SkImage> image = !gpu || target->recordingContext() ? surface->makeImageSnapshot() : surface->makeTemporaryImage();
+        return image ? image->makeRawShader(SkTileMode::kDecal, SkTileMode::kDecal, SkSamplingOptions(), SkMatrix::Translate(box.left(), box.top()).preScale(1 / fine, 1 / fine)) : nullptr;
+    };
+    const sk_sp<SkSurface> colors = make(area, true), nears = make(area, false);
+    if (!colors || !nears) return false;
+
+    std::vector<std::vector<int>> faces(sources.size());
+    for (const Item& item : items) faces[(size_t)item.source].push_back(item.index);
+    for (size_t k = 0; k < sources.size(); k++) {
+        const Source& s = sources[k];
+        SkIRect box = spread[k].roundOut();
+        if (!box.intersect(area)) continue;
+        const sk_sp<SkSurface> own = make(box, false);
+        if (!own) return false;
+        SkPaint mark;
+        SkRuntimeEffectBuilder code(nearest);
+        code.uniform("about") = about;
+        sk_sp<SkShader> look;
+        if (s.positions.empty()) {
+            const sk_sp<SkSurface> drawn = make(box, true);
+            if (!drawn) return false;
+            SkCanvas* const to = drawn->getCanvas();
+            if (s.whole) {
+                to->concat(base);
+                s.whole(to);
+            } else {
+                to->concat(s.matrix);
+                to->drawPicture(s.picture.get(), nullptr, s.paint.getAlphaf() >= 1 ? nullptr : &s.paint);
+            }
+            look = shown(drawn.get(), box);
+            const bool sloped = s.flat.count >= 3 && s.whole;
+            SkMatrix inverse;
+            if (!base.invert(&inverse)) return false;
+            const SkRect all = SkRect::Make(box);
+            SkPoint corners[4], at[4];
+            all.toQuad(corners);
+            for (int i = 0; i < 4; i++) {
+                const SkPoint p = inverse.mapPoint(corners[i]);
+                at[i] = {(float)(sloped ? s.flat.plane[0] * p.fX + s.flat.plane[1] * p.fY + s.flat.plane[2] : s.flat.q), 0};
+            }
+            const SkPoint positions[6] = {corners[0], corners[1], corners[2], corners[0], corners[2], corners[3]}, places[6] = {at[0], at[1], at[2], at[0], at[2], at[3]};
+            mark.setShader(code.makeShader());
+            own->getCanvas()->drawVertices(SkVertices::MakeCopy(SkVertices::kTriangles_VertexMode, 6, positions, places, nullptr), SkBlendMode::kModulate, mark);
+        } else {
+            const std::vector<int>& list = faces[k];
+            SkVertices::Builder builder(SkVertices::kTriangles_VertexMode, (int)list.size() * 3, 0, SkVertices::kHasTexCoords_BuilderFlag);
+            if (!builder.isValid()) return false;
+            int out = 0;
+            for (const int f : list) for (int i = 0; i < 3; i++, out++) {
+                builder.positions()[out] = s.matrix.mapPoint(s.positions[(size_t)(f * 3 + i)]);
+                builder.texCoords()[out] = {(float)s.flat.nearness(s.depths[(size_t)(f * 3 + i)]), 0};
+            }
+            mark.setShader(code.makeShader());
+            own->getCanvas()->drawVertices(builder.detach(), SkBlendMode::kModulate, mark);
+            if (s.screen && s.matrix.isIdentity() && s.paint.getAlphaf() >= 1 && s.paint.getShader()) {
+                look = s.paint.refShader();
+            } else {
+                const sk_sp<SkSurface> drawn = make(box, true);
+                if (!drawn) return false;
+                SkCanvas* const to = drawn->getCanvas();
+                to->concat(s.matrix);
+                const bool textured = !s.uvs.empty();
+                SkVertices::Builder faced(SkVertices::kTriangles_VertexMode, (int)list.size() * 3, 0,
+                                          SkVertices::kHasColors_BuilderFlag | (textured ? SkVertices::kHasTexCoords_BuilderFlag : 0));
+                if (!faced.isValid()) return false;
+                int next = 0;
+                for (const int f : list) {
+                    std::copy_n(&s.positions[(size_t)f * 3], 3, faced.positions() + next);
+                    std::copy_n(&s.colors[(size_t)f * 3], 3, faced.colors() + next);
+                    if (textured) std::copy_n(&s.uvs[(size_t)f * 3], 3, faced.texCoords() + next);
+                    next += 3;
+                }
+                to->drawVertices(faced.detach(), s.mode, s.paint);
+                look = shown(drawn.get(), box);
+            }
+        }
+        const sk_sp<SkShader> mine = shown(own.get(), box), held = shown(nears.get(), area);
+        if (!look || !mine || !held) return false;
+        SkRuntimeEffectBuilder b(merge);
+        b.child("color") = look;
+        b.child("own") = mine;
+        b.child("held") = held;
+        const Haze haze = s.owner ? s.owner->sight.haze : Haze();
+        b.uniform("about") = about;
+        b.uniform("lens") = SkV3{s.flat.focal, 0, s.flat.orthographic ? 1.0f : 0.0f};
+        b.uniform("haze") = SkV4{haze.color.fR, haze.color.fG, haze.color.fB, haze.color.fA};
+        b.uniform("reach") = SkV2{haze.near, haze.far};
+        SkPaint paint;
+        for (const bool over : {true, false}) {
+            b.uniform("over") = over ? 1.0f : 0.0f;
+            b.uniform("keep") = 0.0f;
+            paint.setShader(b.makeShader());
+            paint.setBlendMode(over ? SkBlendMode::kSrcOver : SkBlendMode::kDstOver);
+            colors->getCanvas()->drawRect(SkRect::Make(box), paint);
+        }
+        b.uniform("over") = 1.0f;
+        b.uniform("keep") = 0.5f;
+        paint.setShader(b.makeShader());
+        paint.setBlendMode(SkBlendMode::kSrcOver);
+        nears->getCanvas()->drawRect(SkRect::Make(box), paint);
+    }
+    const sk_sp<SkImage> image = !gpu || target->recordingContext() ? colors->makeImageSnapshot() : colors->makeTemporaryImage();
+    if (!image) return false;
+    canvas->save();
+    canvas->resetMatrix();
+    canvas->drawImageRect(image, SkRect::Make(area), SkSamplingOptions(fine > 1 ? SkFilterMode::kLinear : SkFilterMode::kNearest));
+    canvas->restore();
+    return true;
+}
+
 void Pass::draw(SkCanvas* canvas) {
+    if (buffered(canvas)) return;
     for (Item& item : items) {
         if (!std::isfinite(item.depth)) item.depth = -INFINITY;
     }
@@ -637,6 +861,13 @@ void Pass::draw(SkCanvas* canvas) {
             }
             continue;
         }
+        SkPaint paint = s.paint;
+        if (s.owner && s.owner->sight.haze.color.fA > 0) {
+            const SkColor4f c = s.owner->sight.haze.color;
+            const float part = s.owner->sight.haze.at(s.owner->sight.depth), left = 1 - part;
+            const float mixed[20] = {left, 0, 0, 0, c.fR * part, 0, left, 0, 0, c.fG * part, 0, 0, left, 0, c.fB * part, 0, 0, 0, 1, 0};
+            paint.setColorFilter(SkColorFilters::Matrix(mixed));
+        }
         canvas->save();
         canvas->setMatrix(s.matrix);
         if (!s.xforms.empty()) {
@@ -649,7 +880,7 @@ void Pass::draw(SkCanvas* canvas) {
                 cells.push_back(s.cells[k]);
                 colors.push_back(s.colors[k]);
             }
-            canvas->drawAtlas(s.sprite.get(), xforms, cells, colors, SkBlendMode::kModulate, s.sampling, nullptr, &s.paint);
+            canvas->drawAtlas(s.sprite.get(), xforms, cells, colors, SkBlendMode::kModulate, s.sampling, nullptr, &paint);
         } else {
             int n = 0;
             for (size_t i = start; i < end; i++) n += arranged && order.parts[i].vertices ? order.parts[i].vertices - 2 : 1;
@@ -685,7 +916,7 @@ void Pass::draw(SkCanvas* canvas) {
                         put(w[j + 1]);
                     }
                 }
-                canvas->drawVertices(builder.detach(), s.mode, s.paint);
+                canvas->drawVertices(builder.detach(), s.mode, paint);
             }
         }
         canvas->restore();
