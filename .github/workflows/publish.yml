@@ -31,5 +31,5 @@ jobs:
           APK=$(ls out/*.apk | head -1)
           mv "$APK" "out/AbyssalMotion-$VERSION.apk"
           tail -n +3 "shared/assets/whats-new/$VERSION.md" > notes.md
-          printf '\n---\nVersão de teste. Ela instala como "Abyssal Teste". Se o celular disser que há conflito, faça o backup dos projetos, desinstale a versão anterior e instale esta.\n\nBaseado no AbsentMotion (Apache-2.0).\n' >> notes.md
+          printf '\n---\nVersão definitiva: instala por cima das versões definitivas anteriores e fica ao lado do app de teste ("Abyssal Teste"). Vindo do teste, faça o backup nele, restaure aqui e só depois desinstale o de teste.\n\nBaseado no AbsentMotion (Apache-2.0).\n' >> notes.md
           gh release create "v$VERSION" "out/AbyssalMotion-$VERSION.apk" --target "$COMMIT" --title "Abyssal Motion $VERSION" --notes-file notes.md
