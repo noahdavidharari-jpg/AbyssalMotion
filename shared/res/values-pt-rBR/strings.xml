@@ -4691,4 +4691,10 @@
     <string name="studio_hint">Este objeto faz parte de uma cena 3D. Para mover, abra Transformação.</string>
     <string name="template_none_about">Ao exportar, ligue a cópia como modelo. Ela aparece aqui.</string>
     <string name="template_no_presets_about">Abra uma camada, vá em Predefinições e salve o visual dela. Ele aparece aqui.</string>
+    <string name="model_in_parts">Veio em %1$s partes. Toque em Abrir partes para mexer em cada uma.</string>
+    <string name="model_part">Parte %1$s</string>
+    <string name="model_separate">Separar partes</string>
+    <string name="model_one_part">Este modelo é uma peça só</string>
+    <string name="model_open_folder">Abrir partes</string>
+    <string name="model_open_folder_about">Mexa em cada peça do modelo</string>
 </resources>

@@ -29,6 +29,7 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - Cut silences, lower the music for speech, sound fades, and split screen for several photos and videos.
 - Preview quality on the preview itself: 100, 50, 33, 25 or 17%.
 - Back in place, for objects of a 3D scene that were moved.
+- A 3D model with several parts comes in as a folder with a layer for each; the folder stands in the 3D space of the scene, with its camera, lights and shadows. Separate parts does the same to a model already in the project.
 
 ### Changed
 - Objects of a 3D scene move only from Transform; a drag on the preview used to pull them out of the scene.

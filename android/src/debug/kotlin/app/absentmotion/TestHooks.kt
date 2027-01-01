@@ -83,6 +83,8 @@ internal object TestHooks {
             "export" -> state.exportOpen = true
             "play" -> state.playing = true
             "studio" -> app.absentmotion.StudioActivity.open(activity)
+            "import" -> activity.lifecycleScope.launch { Log.i("AMTest", "import: " + app.absentmotion.ui.editor.importModel(activity, state, listOf(android.net.Uri.parse(intent.getStringExtra("file"))))) }
+            "enter" -> state.scene.layers.lastOrNull { it.kind == "embedScene" }?.let { state.enterGroup(it.id) }
             "silence", "duck" -> state.soundTool = page
             "many" -> { state.selectedId = null; app.absentmotion.editor.MultiSelect.active = true; app.absentmotion.editor.MultiSelect.ids = state.scene.layers.filter { it.kind == "shape" }.map { it.id }.toSet() }
         }

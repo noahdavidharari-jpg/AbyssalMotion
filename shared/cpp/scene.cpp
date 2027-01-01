@@ -640,6 +640,7 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
     l.retiming.hostFps = fps;
     l.hidden = StrAttr(*n, "hidden") == "true";
     l.force3d = StrAttr(*n, "threeD") == "true";
+    l.roomy = l.kind == "embedScene" && StrAttr(*n, "room") == "true";
     l.mixPieces = StrAttr(*n, "mixPieces") != "false";
     if (const XmlNode* t = n->child("transform")) {
         l.location = ParseAnim(t->child("location"));

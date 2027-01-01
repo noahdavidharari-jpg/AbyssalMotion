@@ -31,6 +31,8 @@ class Mesh(
     val skin: MeshSkin? = null,
     val surfaces: FloatArray = FloatArray(0),
     val film: MeshFilm? = null,
+    /** the middle of the model and how far it reaches, as the file has them; only for a model straight from its file */
+    val frame: FloatArray? = null,
 ) {
     val vertexCount: Int get() = positions.size / 3
     val triangleCount: Int get() = triangles.size / 3
@@ -296,7 +298,7 @@ private class MeshBuilder(val skinned: Boolean = false) {
         }
         return Mesh(p, pick(normals, 3), pick(uvs, 2), IntArray(used) { colors.data[keep[it]] }, triangles.array(), slots.array(), textures, twoSided,
             parts.array(), materials, skin, surfaces,
-            film?.let { data -> MeshFilm(data, IntArray(used) { origin.data[keep[it]] }, floatArrayOf(centre[0], centre[1], centre[2], radius)) })
+            film?.let { data -> MeshFilm(data, IntArray(used) { origin.data[keep[it]] }, floatArrayOf(centre[0], centre[1], centre[2], radius)) }, floatArrayOf(centre[0], centre[1], centre[2], radius))
     }
 
     private fun faceNormal(p: FloatArray, corner: IntArray): FloatArray? {

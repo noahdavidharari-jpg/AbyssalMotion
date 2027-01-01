@@ -1,5 +1,6 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.model.isRoom
 import app.absentmotion.editor.withSoundFade
 import app.absentmotion.model.strayed
 import app.absentmotion.model.studioScene
@@ -200,7 +201,17 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         val outside = stringResource(R.string.screenshot_outside)
         val saved = stringResource(R.string.screenshot_saved)
         val failed = stringResource(R.string.screenshot_failed)
-        val acts = TileActs({ properties = true }, { moving = true }, { captions = true }, { ai.apply(AiAction.Reverse) }, { state.openStudio(context, state.selectedLayer) }) {
+        val separating = androidx.compose.runtime.remember { mutableStateOf(false) }
+        val separate: () -> Unit = {
+            state.selectedLayer?.takeIf { !separating.value }?.let { layer ->
+                separating.value = true
+                editorScope.launch {
+                    val parts = try { separateModel(context, state, layer) } finally { separating.value = false }
+                    Toast.makeText(context, if (parts > 1) context.getString(R.string.model_in_parts, "$parts") else context.getString(R.string.model_one_part), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        val acts = TileActs({ properties = true }, { moving = true }, { captions = true }, { ai.apply(AiAction.Reverse) }, { state.openStudio(context, state.selectedLayer) }, separate) {
             fun shoot() {
                 shooting = true
                 editorScope.launch {
@@ -401,7 +412,7 @@ internal class Tile(val tool: Tool, val enabled: Boolean = true, val active: Boo
 /** pictures, videos, groups and adjustment blocks are what people grade: for them the desk is on the first page */
 internal val app.absentmotion.model.Layer.gradesFirst: Boolean get() = takesGrade && (mediaFill != null || kind == "embedScene" || effects.any { it["id"] == "absent.backdrop" || it["id"] == app.absentmotion.model.GRADE_ID })
 
-internal class TileActs(val properties: () -> Unit, val cameraMoves: () -> Unit, val captions: () -> Unit, val reverse: () -> Unit, val studio: () -> Unit, val screenshot: () -> Unit)
+internal class TileActs(val properties: () -> Unit, val cameraMoves: () -> Unit, val captions: () -> Unit, val reverse: () -> Unit, val studio: () -> Unit, val separate: () -> Unit, val screenshot: () -> Unit)
 
 internal fun toolRows(state: EditorState, still: app.absentmotion.model.Layer?, acts: TileActs): List<List<Tile>> {
     val kind = still?.kind
@@ -411,6 +422,7 @@ internal fun toolRows(state: EditorState, still: app.absentmotion.model.Layer?, 
     val transform = Tile(MoveTransform) { state.panel = EditorPanel.MoveTransform }
     val blending = Tile(Blending) { state.panel = EditorPanel.Blending }
     val studio = if (still != null && (kind == "model" || still.studioFile != null)) Tile(StudioTool) { acts.studio() } else null
+    if (still?.isRoom == true && still.isEditableGroup) return listOf(listOf(Tile(OpenPartsTool) { state.selectedId?.let(state::enterGroup) }, blending), listOf(transform, presets, effects))
     return when (kind) {
         "audio" -> {
             val links = still.beatLinks
@@ -466,6 +478,7 @@ internal fun moreTools(state: EditorState, still: app.absentmotion.model.Layer?,
         if (still?.takesGrade == true && !still.gradesFirst) Tile(GradeTool) { state.openGrade() } else null,
         if (still?.gradesFirst == true && still.picksFrames) Tile(FramePick, active = still.element(FrameRef) != null) { state.frameGrid = false; state.panel = EditorPanel.Frame } else null,
         if (still?.studioFile != null && kind !in setOf("model", "camera", "light")) Tile(StudioTool) { acts.studio() } else null,
+        if (kind == "model") Tile(SeparateTool) { acts.separate() } else null,
         if (kind == "model") Tile(Mesh3dTool) { state.panel = EditorPanel.Mesh3d } else null,
         if (kind == "shape" && still.isShapeTemplate == true) Tile(EditPoints) { state.requestPoints(enter = true) } else null,
         if (kind == "shape" && drawn && still.let(ShapeCatalog::paramsFor).orEmpty().isNotEmpty()) Tile(EditShape) { state.panel = EditorPanel.EditShape } else null,
@@ -543,6 +556,8 @@ private val StudioTool = Tool(R.string.studio_title, ChromeIcons.Modeller, 19.4f
 private val GradeTool = Tool(R.string.grade_title, PanelIcons.Grade, 19.4f, about = R.string.grade_short)
 private val SolidTool = Tool(R.string.solid_make, ChromeIcons.Model3d, 19.4f)
 private const val ToolPageSnapMs = 120
+private val OpenPartsTool = Tool(R.string.model_open_folder, SelectionIcons.EnterGroup, 18.1f, about = R.string.model_open_folder_about)
+private val SeparateTool = Tool(R.string.model_separate, SelectionIcons.EnterGroup, 18.1f)
 private val EditGroup = Tool(R.string.layer_tool_edit_group, SelectionIcons.EnterGroup, 18.1f)
 private val FramePick = Tool(R.string.layer_tool_frame, app.absentmotion.ui.home.HomeIcons.FrameRate, 18.1f)
 private val CutoutEdge = Tool(R.string.cutout_edge, PanelIcons.TabBorder, 18.1f)

@@ -1,3 +1,4 @@
+3D models with several parts come in as a folder, and each part can be edited.
 Sound that follows time remapping, tone that changes or stays, and 15 new audio effects.
 Cut silences, lower the music for speech, and split the screen between photos and videos.
 A preview quality button from 100% down to 17%, and a rounder, tidier editor.

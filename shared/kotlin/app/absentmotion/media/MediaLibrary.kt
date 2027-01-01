@@ -141,7 +141,7 @@ class MediaLibrary(context: Context, private val engine: EngineThread) {
         for (uri in images) engine.publishSource(uri, pictureIdentity(loaded[uri]?.second, loaded[uri]?.third?.first, engine.instance))
         val solids = scene.node.modelUris()
         val budget = if (solids.isEmpty()) 0 else share(solids, scene.node)
-        val sharp = if (solids.size > 8) minOf(full, if (ModelDetail.light.value) 512 else 1024) else if (ModelDetail.light.value) minOf(full, 1024) else if (solids.size > 3) minOf(full, 2048) else full
+        val sharp = if (solids.size > 20) minOf(full, if (ModelDetail.light.value) 384 else 768) else if (solids.size > 8) minOf(full, if (ModelDetail.light.value) 512 else 1024) else if (ModelDetail.light.value) minOf(full, 1024) else if (solids.size > 3) minOf(full, 2048) else full
         for ((place, uri) in solids.withIndex()) {
             val version = versionOf(modelSource(uri))
             if (models[uri]?.let { it.first == version && it.second == generation to sharp to budget } == true) continue

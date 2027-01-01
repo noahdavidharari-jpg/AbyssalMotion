@@ -1,5 +1,6 @@
 package app.absentmotion.editor
 
+import app.absentmotion.model.asModelFolder
 import app.absentmotion.i18n.UiText
 import app.absentmotion.globalState
 
@@ -113,14 +114,22 @@ fun EditorState.addNull() = addAndSelect(
 )
 
 fun EditorState.addModel(uri: String, name: String) {
+    addAndSelect(modelNode(uri, name))
+    selectedId?.let { id -> if (!inGroup) edit { it.withMixing(id, true) } }
+}
+
+private fun EditorState.modelNode(uri: String, name: String): XmlNode {
     fun value(name: String, v: Float) = XmlNode("property", mapOf("name" to name, "type" to "float", "value" to formatFloats(floatArrayOf(v))))
-    addAndSelect(
-        XmlNode("model", newLayerAttrs(name.substringBeforeLast('.').ifBlank { numbered(AppText.get(R.string.model_layer_model)) }) + ("src" to uri) + ("pose" to app.absentmotion.media.MODEL_SKIN_POSE) + ("look" to app.absentmotion.media.MODEL_REAL_LOOK), listOf(
+    return XmlNode("model", newLayerAttrs(name.substringBeforeLast('.').ifBlank { numbered(AppText.get(R.string.model_layer_model)) }) + ("src" to uri) + ("pose" to app.absentmotion.media.MODEL_SKIN_POSE) + ("look" to app.absentmotion.media.MODEL_REAL_LOOK), listOf(
             XmlNode("transform", children = listOf(XmlNode("location", mapOf("value" to formatFloats(floatArrayOf(scene.width / 2f, scene.height / 2f, 0f)))))),
             value("size", min(scene.width, scene.height) * 0.3f), value("lightAngle", 135f), value("ambient", 0.35f), value("intensity", 1f), value("spin", 0f),
-        )),
-    )
-    selectedId?.let { id -> if (!inGroup) edit { it.withMixing(id, true) } }
+        ))
+}
+
+/** a model that came in several parts: a folder with each of them */
+fun EditorState.addModelFolder(uri: String, name: String, frame: FloatArray, pieces: List<app.absentmotion.model.PlacedPiece>) {
+    addAndSelect(Layer(modelNode(uri, name)).asModelFolder(frame, pieces, scene.fps).node)
+    if (!inGroup) edit { it.withDepthOrder(true).withPieceOrder(true) }
 }
 
 internal val Scene.cameraZoom: Float get() = max(width, height) / tan(Math.toRadians(30.0)).toFloat() / 2f

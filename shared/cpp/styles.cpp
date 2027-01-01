@@ -397,7 +397,7 @@ Placement Effective(const std::vector<Layer>& siblings, const Layer& l, double t
     Placement p{};
     if (parent) {
         p = Effective(siblings, *parent, timeMs, depth + 1);
-        const SkV4 offset = Turn(p.rotation) * p.tilt * SkV4{own.location.fX * p.scale.fX, own.location.fY * p.scale.fY, own.z, 0};
+        const SkV4 offset = Turn(p.rotation) * p.tilt * SkV4{own.location.fX * p.scale.fX, own.location.fY * p.scale.fY, l.roomy ? own.z * std::sqrt(std::fabs(p.scale.fX * p.scale.fY)) : own.z, 0};
         own.location = p.location + SkVector{offset.x, offset.y};
         SkPoint followScale;
         float followRotation;
@@ -3548,6 +3548,70 @@ Placement EffectivePlacement(const std::vector<Layer>& siblings, const Layer& la
     return Effective(siblings, layer, timeMs, 0);
 }
 
+// a 3D folder that changes nothing but the place of what it holds
+static bool OpensRoom(const std::vector<Layer>& layers, size_t i, double timeMs) {
+    const Layer& l = layers[i];
+    if (!l.roomy || l.kind != "embedScene" || !l.activeAt(timeMs) || l.inner().empty() || l.clippingMask || (i + 1 < layers.size() && layers[i + 1].clippingMask)) return false;
+    if (gPage && gPage->group == l.id) return false;
+    const float t = l.localTime(timeMs);
+    if (!IsNormal(l.blending) || l.opacity.get(0, t, 1) < 0.999f || l.skew.get(0, t, 0) != 0 || l.skew.get(1, t, 0) != 0) return false;
+    if (l.retiming.method != "off" || l.retiming.speed != 1 || !l.frame.empty() || !l.steps.empty() || (l.innerBackground >> 24)) return false;
+    if ((l.stroke.present && l.stroke.enabled) || ShadowOn(l)) return false;
+    return std::all_of(l.effects.begin(), l.effects.end(), [](const LayerEffect& e) { return e.hidden; });
+}
+
+static void OpenRoom(const Layer& l, double timeMs, int depth, std::vector<Layer>* out) {
+    const int64_t hook = l.id ^ (int64_t(0x5B) << 55);
+    Layer stand = l;
+    stand.kind = "nullobj";
+    stand.children.reset();
+    stand.effects.clear();
+    Layer middle;
+    middle.kind = "nullobj";
+    middle.id = hook;
+    middle.parent = l.id;
+    middle.startTime = l.startTime;
+    middle.endTime = l.endTime;
+    middle.retiming.hostFps = l.retiming.hostFps;
+    middle.roomy = true;
+    const float t = l.localTime(timeMs);
+    middle.location.value = {-l.innerWidth / 2.0f - l.pivot.get(0, t, 0), -l.innerHeight / 2.0f - l.pivot.get(1, t, 0), 0};
+    out->push_back(std::move(stand));
+    out->push_back(std::move(middle));
+    const int shift = l.startTime - l.retiming.cut;
+    const std::vector<Layer>& inner = l.inner();
+    for (size_t i = 0; i < inner.size(); i++) {
+        if (inner[i].kind == "camera") continue;
+        Layer c = inner[i];
+        c.startTime += shift;
+        c.endTime += shift;
+        const bool nested = c.roomy;
+        if (!c.parent) c.parent = hook;
+        c.roomy = true;
+        if (nested && depth < 6) {
+            const std::vector<Layer> one{c};
+            if (OpensRoom(one, 0, timeMs) && !(i + 1 < inner.size() && inner[i + 1].clippingMask)) {
+                OpenRoom(c, timeMs, depth + 1, out);
+                continue;
+            }
+        }
+        out->push_back(std::move(c));
+    }
+}
+
+bool OpenRooms(const std::vector<Layer>& layers, double timeMs, std::vector<Layer>* out) {
+    if (std::none_of(layers.begin(), layers.end(), [](const Layer& l) { return l.roomy && l.kind == "embedScene"; })) return false;
+    bool any = false;
+    for (size_t i = 0; i < layers.size() && !any; i++) any = OpensRoom(layers, i, timeMs);
+    if (!any) return false;
+    out->clear();
+    for (size_t i = 0; i < layers.size(); i++) {
+        if (OpensRoom(layers, i, timeMs)) OpenRoom(layers[i], timeMs, 0, out);
+        else out->push_back(layers[i]);
+    }
+    return true;
+}
+
 bool SpreadCopies(const std::vector<Layer>& layers, double timeMs, std::vector<Layer>* out) {
     constexpr size_t kMostCopies = 256;
     if (std::none_of(layers.begin(), layers.end(), Spreads)) return false;
@@ -3768,8 +3832,9 @@ void DrawShades(SkCanvas* canvas, const std::vector<Layer>& layers, const std::v
 
 void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int height, bool top, double timeMs,
               const MediaPictures& pictures, int64_t only) {
-    std::vector<Layer> inherited, spread, storage;
-    const std::vector<Layer>& whole = InheritEffects(listed, &inherited) ? inherited : listed;
+    std::vector<Layer> opened, inherited, spread, storage;
+    const std::vector<Layer>& open = OpenRooms(listed, timeMs, &opened) ? opened : listed;
+    const std::vector<Layer>& whole = InheritEffects(open, &inherited) ? inherited : open;
     const std::vector<Layer>& source = SpreadCopies(whole, timeMs, &spread) ? spread : whole;
     const bool pieces = gScene && gScene->depthOrder && gScene->pieceOrder;
     const bool seen = SeeLayers(source, width, height, top, gScene ? gScene->fps : 30, timeMs, gScene && gScene->depthOrder, &storage, pieces);

@@ -1,5 +1,11 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.editor.addModelFolder
+import app.absentmotion.i18n.AppText
+import app.absentmotion.model.Layer
+import app.absentmotion.model.withModelFolder
+import app.absentmotion.model.PlacedPiece
+import app.absentmotion.media.modelPieces
 import app.absentmotion.platform.readAtMost
 import app.absentmotion.ui.AppDialog
 import androidx.compose.foundation.background
@@ -353,11 +359,14 @@ internal suspend fun importModel(context: Context, state: EditorState, picked: L
             val mesh = parseModel(names[main], bytes, open)
             val count = mesh.triangleCount
             val unpicked = mesh.materials.any { it.picture != null && !it.embedded && !it.found }
+            // bones move all the parts together, so a character with a skeleton stays in one
+            val placed = if (unpicked) null else takenApart(folder, names[main], bytes, open, rigged = false)
             withContext(Dispatchers.Main) {
-                state.addModel(uri, names[main])
+                if (placed == null) state.addModel(uri, names[main]) else state.addModelFolder(uri, names[main], mesh.frame!!, placed)
                 added = true
                 if (unpicked) state.panel = app.absentmotion.editor.EditorPanel.Textures
             }
+            if (placed != null) { folder.deleteRecursively(); return@withContext context.getString(R.string.model_in_parts, "${placed.size}") to count }
             val budget = ModelDetail.budget.value
             (if (count > budget) context.getString(R.string.model_simplified, "$count", "$budget") else null) to count
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -377,6 +386,48 @@ internal suspend fun importModel(context: Context, state: EditorState, picked: L
             context.getString(R.string.model_unreadable, "") to 0
         }
     }
+
+/** the parts of a model, each in a folder of its own beside [folder]; null when it is a single object */
+private fun takenApart(folder: File, name: String, bytes: ByteArray, open: (String) -> ByteArray?, rigged: Boolean): List<PlacedPiece>? {
+    val made = ArrayList<File>()
+    return try {
+        val whole = modelPieces(name, bytes, open)?.takeIf { rigged || !it.rigged } ?: return null
+        val placed = whole.pieces.mapIndexedNotNull { i, piece ->
+            val place = File(folder.parentFile, "model-${System.currentTimeMillis()}-${i + 1}").also { it.mkdirs(); made += it }
+            val file = File(place, piece.file).also { it.writeBytes(piece.bytes) }
+            if (whole.companions) folder.listFiles { f -> f.isFile && f.name != name }.orEmpty().forEach { it.copyTo(File(place, it.name), overwrite = true) }
+            val frame = runCatching { parseModel(piece.file, piece.bytes, open).frame }.getOrNull()
+            if (frame == null) { place.deleteRecursively(); null }
+            else PlacedPiece(piece.name.ifEmpty { AppText.get(R.string.model_part, "${i + 1}") }, file.toURI().toString(), frame, piece.materials)
+        }
+        if (placed.size >= 2) placed else { made.forEach { it.deleteRecursively() }; null }
+    } catch (e: Exception) {
+        Log.w("AMMedia", "cannot take $name apart", e)
+        made.forEach { it.deleteRecursively() }
+        null
+    } catch (_: OutOfMemoryError) {
+        made.forEach { it.deleteRecursively() }
+        null
+    }
+}
+
+/** takes the model of a layer apart, in its place; answers how many parts came out */
+internal suspend fun separateModel(context: Context, state: EditorState, layer: Layer): Int = withContext(Dispatchers.IO) {
+    val uri = layer.node["src"] ?: return@withContext 0
+    val folder = File(ProjectStore(context).mediaDir(state.projectId), "model-base")
+    val (frame, placed) = try {
+        val (bytes, open) = modelFiles(context.contentResolver, uri)
+        val name = modelFileName(android.net.Uri.decode(uri))
+        val at = app.absentmotion.library.modelFolder(uri) ?: folder
+        val parts = takenApart(at, name, bytes, open, rigged = true) ?: return@withContext 0
+        (parseModel(name, bytes, open).frame ?: return@withContext 0) to parts
+    } catch (e: Exception) {
+        Log.w("AMMedia", "cannot take $uri apart", e)
+        return@withContext 0
+    } catch (_: OutOfMemoryError) { return@withContext 0 }
+    withContext(Dispatchers.Main) { state.edit { it.withModelFolder(layer.id, frame, placed) } }
+    placed.size
+}
 
 internal class ModelTooLarge : Exception()
 

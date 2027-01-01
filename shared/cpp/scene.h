@@ -270,6 +270,7 @@ struct Layer {
     Camera camera;
     std::string lightType;
     bool castsShadows = false, throwsShadow = true, shadowOnly = false, foggy = true;
+    bool roomy = false;  // a group whose layers stand in the 3D space around it, and the layers that came out of one
     int sprites = 0;
     std::vector<std::pair<int, uint32_t>> tints;
     Anim steps;
@@ -471,6 +472,7 @@ bool RepeatEffect(const std::string& id);
 bool ParticleEffect(const std::string& id);
 bool CopiesEffect(const std::string& id);
 bool SpreadCopies(const std::vector<Layer>& layers, double timeMs, std::vector<Layer>* out);
+bool OpenRooms(const std::vector<Layer>& layers, double timeMs, std::vector<Layer>* out);
 bool HasRepeat(const Layer& layer);
 bool RepeatsAlongPath(const Layer& layer);
 void RepeatCopies(const Layer& layer, double timeMs, const RepeatSpace& space, std::vector<RepeatCopy>* copies);

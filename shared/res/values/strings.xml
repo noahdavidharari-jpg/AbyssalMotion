@@ -4679,4 +4679,10 @@
     <string name="studio_hint">This object belongs to a 3D scene. To move it, open Transform.</string>
     <string name="template_none_about">When you export, turn on the copy as a template. It will show up here.</string>
     <string name="template_no_presets_about">Open a layer, go to Presets and save its look. It will show up here.</string>
+    <string name="model_in_parts">It came in %1$s parts. Tap Open parts to work on each one.</string>
+    <string name="model_part">Part %1$s</string>
+    <string name="model_separate">Separate parts</string>
+    <string name="model_one_part">This model is a single part</string>
+    <string name="model_open_folder">Open parts</string>
+    <string name="model_open_folder_about">Work on each part of the model</string>
 </resources>
