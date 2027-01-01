@@ -4420,4 +4420,9 @@
     <string name="online_pin_open">Could not get the image by itself. When the page opens, tap Get images.</string>
     <string name="online_google_blocked">Google does not allow signing in inside other apps. Use the Open Pinterest button.</string>
     <string name="solid_make_about">Makes a new 3D object. The original layer stays hidden as a spare, and the material is changed in the Material button of the new layer.</string>
+    <string name="mesh3d_squares">Squares</string>
+    <string name="mesh3d_squares_side">Squares on each side</string>
+    <string name="mesh3d_squares_times">%1$dx more</string>
+    <string name="mesh3d_sheet_hint">Few squares make big, simple hills. Many squares make fine detail. Then use Shape, Rough, to raise the ground.</string>
+    <string name="mesh3d_squares_hint">Splits each square into smaller squares, keeping the grid even.</string>
 </resources>

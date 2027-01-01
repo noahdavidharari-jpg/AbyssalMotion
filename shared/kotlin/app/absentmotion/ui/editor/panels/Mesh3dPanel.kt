@@ -2,6 +2,7 @@ package app.absentmotion.ui.editor.panels
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +21,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import app.absentmotion.ui.theme.Am
 import app.absentmotion.R
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.KeyTarget
@@ -33,6 +38,7 @@ import app.absentmotion.model.material
 import app.absentmotion.model.withMaterialMap
 import app.absentmotion.ui.editor.deskVerticalScroll
 import app.absentmotion.ui.home.AccentPill
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.collectLatest
 
 private const val CagePoints = 27
@@ -81,6 +87,18 @@ internal fun cagePoints(all: FloatArray?, seen: Layer, chosen: Int, pick: (Int) 
         if (det < 1e-6) return@LayerPoints
         val p = (d * dx - b * dy) / det; val q = (a * dy - b * dx) / det
         move(i, FloatArray(3) { axis -> (seen.propText(cageName(i, axis))?.finiteFloat() ?: 0f) + (x[axis] * p + y[axis] * q).toFloat() })
+    }
+}
+
+@Composable
+private fun SquaresSlider(now: Int, onPick: (Int) -> Unit) {
+    var value by remember(now) { mutableFloatStateOf(now.toFloat()) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.mesh3d_squares_side), Modifier.weight(1f), color = Am.OnDarkDim, fontSize = 12.sp, maxLines = 1)
+            Text("${value.roundToInt()} x ${value.roundToInt()}", color = Am.OnDark, fontSize = 12.sp, maxLines = 1)
+        }
+        ThinSlider(value, { value = it }, Modifier.fillMaxWidth().height(32.dp), valueRange = 2f..200f, onValueChangeFinished = { onPick(value.roundToInt()) })
     }
 }
 
@@ -145,6 +163,12 @@ internal fun Mesh3dPanel(state: EditorState, layer: Layer, modifier: Modifier = 
             }
             else -> if (fixed) RigHint(R.string.mesh3d_own_bones) else {
                 fun map(name: String, value: String?) = state.editSelected { it.withMaterialMap(0, name, value) }
+                RigTitle(R.string.mesh3d_squares)
+                val sheet = layer.node["src"]?.substringAfterLast('/')?.let { name -> if (name.startsWith("floor")) 24 else if (name.startsWith("terrain")) 90 else null }
+                val smooth = look?.get("smooth")
+                if (sheet != null) SquaresSlider(smooth?.takeIf { it.startsWith("g") }?.drop(1)?.toIntOrNull() ?: sheet) { map("smooth", if (it == sheet) null else "g$it") }
+                else ChipRow { for (times in listOf(2, 3, 4, 6, 8)) RampChip(stringResource(R.string.mesh3d_squares_times, times), true, smooth == "q$times") { map("smooth", "q$times") } }
+                RigHint(if (sheet != null) R.string.mesh3d_sheet_hint else R.string.mesh3d_squares_hint)
                 RigTitle(R.string.mesh3d_detail)
                 ChipRow { for ((value, label) in listOf(null to R.string.material_original, "1" to R.string.mesh3d_detail_more, "2" to R.string.mesh3d_detail_most, "s1" to R.string.mesh3d_smooth_1, "s2" to R.string.mesh3d_smooth_2, "s3" to R.string.mesh3d_smooth_3)) RampChip(stringResource(label), true, look?.get("smooth") == value) { map("smooth", value) } }
                 RigTitle(R.string.mesh3d_low)

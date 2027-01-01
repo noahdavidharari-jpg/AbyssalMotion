@@ -4432,4 +4432,9 @@
     <string name="online_pin_open">Não consegui pegar a imagem sozinho. Quando a página abrir, toque em Pegar imagens.</string>
     <string name="online_google_blocked">O Google não deixa entrar com a conta dentro de outros apps. Use o botão Abrir Pinterest.</string>
     <string name="solid_make_about">Cria um objeto 3D novo. A camada original fica escondida, de reserva, e o material muda no botão Material da camada nova.</string>
+    <string name="mesh3d_squares">Quadrados</string>
+    <string name="mesh3d_squares_side">Quadrados de cada lado</string>
+    <string name="mesh3d_squares_times">%1$dx mais</string>
+    <string name="mesh3d_sheet_hint">Poucos quadrados fazem morros grandes e simples. Muitos fazem detalhe fino. Depois use Deformar, Irregular, para levantar o chão.</string>
+    <string name="mesh3d_squares_hint">Divide cada quadrado em quadrados menores, mantendo a grade certinha.</string>
 </resources>

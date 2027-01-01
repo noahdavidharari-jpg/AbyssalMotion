@@ -27,7 +27,10 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A pin shared from the Pinterest app, or its link pasted in the search, gives its picture or clip straight away, without signing in.
 - Open Pinterest button in the online library, and a short explanation in Turn into 3D.
 
+- 3D mesh, Polygons: the floor and the terrain take any number of squares, from 2 to 200 on each side, and other models split into even squares.
+
 ### Fixed
+- Bending, lifting or faceting a floor, a terrain or any model made of squares keeps clean squares instead of uneven triangles.
 - Things shared as text open in the project that is already open.
 - Google sign-in, which Google does not allow inside other apps, now says so instead of failing in silence.
 

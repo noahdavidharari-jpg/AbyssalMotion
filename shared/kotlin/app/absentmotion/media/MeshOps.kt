@@ -46,8 +46,130 @@ private fun welded(at: FloatArray, count: Int): IntArray {
     return IntArray(count) { i -> known.getOrPut(Triple((at[i * 3] * 20000).roundToInt(), (at[i * 3 + 1] * 20000).roundToInt(), (at[i * 3 + 2] * 20000).roundToInt())) { known.size } }
 }
 
+/** for each triangle the other half of its square, or -1: two triangles in a row that share their longest side */
+internal fun squares(mesh: Mesh): IntArray {
+    val mate = IntArray(mesh.triangleCount) { -1 }
+    val weld = welded(mesh.positions, mesh.vertexCount)
+    fun p(i: Int) = V3(mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2])
+    fun longest(f: Int): Int = (0..2).maxByOrNull { k -> (p(mesh.triangles[f * 3 + k]) - p(mesh.triangles[f * 3 + (k + 1) % 3])).length } ?: 0
+    fun way(f: Int) = (p(mesh.triangles[f * 3 + 1]) - p(mesh.triangles[f * 3])).cross(p(mesh.triangles[f * 3 + 2]) - p(mesh.triangles[f * 3])).unit()
+    var f = 0
+    while (f + 1 < mate.size) {
+        val a = longest(f); val b = longest(f + 1)
+        fun side(t: Int, k: Int) = pair(weld[mesh.triangles[t * 3 + k]], weld[mesh.triangles[t * 3 + (k + 1) % 3]])
+        if (side(f, a) == side(f + 1, b) && mesh.slots[f] == mesh.slots[f + 1] && way(f).dot(way(f + 1)) > 0.5f && bulging(mesh, f, f + 1, way(f) + way(f + 1))) { mate[f] = f + 1; mate[f + 1] = f; f += 2 } else f++
+    }
+    return mate
+}
+
+private fun mostlySquares(mate: IntArray) = mate.isNotEmpty() && mate.count { it >= 0 } >= mate.size * 0.8f
+
+/** whether two halves make a square with no dent, so that a grid can be laid over it */
+private fun bulging(mesh: Mesh, f: Int, g: Int, way: V3): Boolean {
+    val c = corners(mesh, f, g).map { V3(mesh.positions[it * 3], mesh.positions[it * 3 + 1], mesh.positions[it * 3 + 2]) }
+    val turns = (0..3).map { k -> (c[(k + 1) % 4] - c[k]).unit().cross((c[(k + 2) % 4] - c[(k + 1) % 4]).unit()).dot(way.unit()) }
+    return turns.all { it > 0.15f } || turns.all { it < -0.15f }
+}
+
+/** the corners of a square in order, starting at one end of its diagonal */
+private fun corners(mesh: Mesh, f: Int, g: Int): IntArray {
+    val t = IntArray(3) { mesh.triangles[f * 3 + it] }
+    fun p(i: Int) = V3(mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2])
+    val k = (0..2).maxByOrNull { (p(t[it]) - p(t[(it + 1) % 3])).length } ?: 0
+    val a = t[k]; val b = t[(k + 1) % 3]; val c = t[(k + 2) % 3]
+    val d = (0..2).map { mesh.triangles[g * 3 + it] }.maxByOrNull { min((p(it) - p(a)).length, (p(it) - p(b)).length) } ?: c
+    return intArrayOf(a, d, b, c)
+}
+
+/** every square becomes [times] x [times] squares, and every loose triangle the same number of rows, so the grid stays even */
+internal fun gridded(mesh: Mesh, times: Int, budget: Int, known: IntArray? = null): Mesh {
+    if (mesh.skin != null) return mesh
+    var n = times.coerceIn(1, 32)
+    while (n > 1 && mesh.triangleCount.toLong() * n * n > budget) n--
+    if (n < 2) return mesh
+    val mate = known ?: squares(mesh)
+    val s = Sculpt(mesh)
+    s.tris.size = 0; s.slots.size = 0; s.parts.size = 0
+    val edges = HashMap<Triple<Int, Int, Int>, Int>()
+    fun mix(ids: IntArray, w: FloatArray): Int {
+        var p = V3(0f, 0f, 0f); var q = V3(0f, 0f, 0f); var u = 0f; var v = 0f
+        for (i in ids.indices) { p += s.point(ids[i]) * w[i]; q += s.normal(ids[i]) * w[i]; u += mesh.uvs[ids[i] * 2] * w[i]; v += mesh.uvs[ids[i] * 2 + 1] * w[i] }
+        return s.vertex(p, q.unit(), u, v, mesh.colors[ids[w.indices.maxByOrNull { w[it] } ?: 0]])
+    }
+    fun along(a: Int, b: Int, step: Int): Int = if (step == 0) a else if (step == n) b else {
+        val lo = min(a, b); val hi = max(a, b); val at = if (a == lo) step else n - step
+        edges.getOrPut(Triple(lo, hi, at)) { mix(intArrayOf(lo, hi), floatArrayOf(1f - at.toFloat() / n, at.toFloat() / n)) }
+    }
+    fun face(f: Int, x: Int, y: Int, z: Int) { s.tris.add(x); s.tris.add(y); s.tris.add(z); s.slots.add(mesh.slots[f]); s.parts.add(mesh.parts[f]) }
+    for (f in 0 until mesh.triangleCount) {
+        val g = mate[f]
+        if (g in 0 until f) continue
+        if (g > f) {
+            val c = corners(mesh, f, g)
+            val grid = Array(n + 1) { j -> IntArray(n + 1) { i ->
+                when {
+                    j == 0 -> along(c[0], c[1], i); j == n -> along(c[3], c[2], i); i == 0 -> along(c[0], c[3], j); i == n -> along(c[1], c[2], j)
+                    else -> { val x = i.toFloat() / n; val y = j.toFloat() / n; mix(c, floatArrayOf((1 - x) * (1 - y), x * (1 - y), x * y, (1 - x) * y)) }
+                }
+            } }
+            for (j in 0 until n) for (i in 0 until n) { face(f, grid[j][i], grid[j][i + 1], grid[j + 1][i + 1]); face(f, grid[j][i], grid[j + 1][i + 1], grid[j + 1][i]) }
+        } else {
+            val a = mesh.triangles[f * 3]; val b = mesh.triangles[f * 3 + 1]; val c = mesh.triangles[f * 3 + 2]
+            val rows = Array(n + 1) { j -> IntArray(n + 1 - j) { i ->
+                when {
+                    j == 0 -> along(a, b, i); i == 0 -> along(a, c, j); i == n - j -> along(b, c, j)
+                    else -> mix(intArrayOf(a, b, c), floatArrayOf((n - i - j).toFloat() / n, i.toFloat() / n, j.toFloat() / n))
+                }
+            } }
+            for (j in 0 until n) for (i in 0 until n - j) { face(f, rows[j][i], rows[j][i + 1], rows[j + 1][i]); if (i < n - j - 1) face(f, rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]) }
+        }
+    }
+    return s.mesh(mesh)
+}
+
+/** the side of a square sheet made of rows of squares, such as the floor and the terrain, or 0 */
+internal fun sheetSide(mesh: Mesh): Int {
+    val side = sqrt(mesh.triangleCount / 2f).roundToInt()
+    return if (side > 0 && mesh.triangleCount == side * side * 2 && mesh.vertexCount == (side + 1) * (side + 1) && mesh.skin == null) side else 0
+}
+
+/** a sheet drawn again with [across] squares on each side */
+internal fun resheeted(mesh: Mesh, across: Int, budget: Int): Mesh {
+    val side = sheetSide(mesh)
+    if (side == 0) return mesh
+    val n = across.coerceIn(1, max(1, sqrt(budget / 2f).toInt()))
+    val s = Sculpt(mesh)
+    val from = s.count
+    fun old(i: Int, j: Int): Int {
+        val cell = (min(j, side - 1) * side + min(i, side - 1)) * 6
+        return mesh.triangles[cell + (if (i < side) (if (j < side) 0 else 5) else if (j < side) 1 else 2)]
+    }
+    for (j in 0..n) for (i in 0..n) {
+        val x = i.toFloat() * side / n; val y = j.toFloat() * side / n
+        val a = min(x.toInt(), side - 1); val b = min(y.toInt(), side - 1); val fx = x - a; val fy = y - b
+        val ids = intArrayOf(old(a, b), old(a + 1, b), old(a + 1, b + 1), old(a, b + 1)); val w = floatArrayOf((1 - fx) * (1 - fy), fx * (1 - fy), fx * fy, (1 - fx) * fy)
+        var p = V3(0f, 0f, 0f); var q = V3(0f, 0f, 0f); var u = 0f; var v = 0f
+        for (k in 0..3) { p += s.point(ids[k]) * w[k]; q += s.normal(ids[k]) * w[k]; u += mesh.uvs[ids[k] * 2] * w[k]; v += mesh.uvs[ids[k] * 2 + 1] * w[k] }
+        s.vertex(p, q.unit(), u, v, mesh.colors[ids[0]])
+    }
+    val fresh = Sculpt(s.mesh(mesh)).also { it.at.size = 0; it.out.size = 0; it.uv.size = 0; it.colors.size = 0; it.tris.size = 0; it.slots.size = 0; it.parts.size = 0 }
+    for (i in from until s.count) fresh.vertex(s.point(i), s.normal(i), s.uv.data[i * 2], s.uv.data[i * 2 + 1], s.colors.data[i])
+    for (j in 0 until n) for (i in 0 until n) {
+        val a = j * (n + 1) + i
+        for (k in intArrayOf(a, a + 1, a + n + 2, a, a + n + 2, a + n + 1)) fresh.tris.add(k)
+        repeat(2) { fresh.slots.add(mesh.slots[0]); fresh.parts.add(mesh.parts[0]) }
+    }
+    return fresh.mesh(mesh)
+}
+
 internal fun dense(mesh: Mesh, edge: Float, budget: Int): Mesh {
     if (mesh.skin != null) return mesh
+    val mate = squares(mesh)
+    if (mostlySquares(mate)) {
+        fun p(i: Int) = V3(mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2])
+        val side = mate.indices.filter { mate[it] > it }.maxOfOrNull { f -> val c = corners(mesh, f, mate[f]); max((p(c[0]) - p(c[1])).length, (p(c[1]) - p(c[2])).length) } ?: 0f
+        return gridded(mesh, ceil(side / edge).toInt(), budget, mate)
+    }
     val s = Sculpt(mesh)
     repeat(7) {
         val weld = welded(s.at.data, s.count)
@@ -166,11 +288,13 @@ internal fun lowered(mesh: Mesh, cells: Int): Mesh {
 internal fun faceted(mesh: Mesh): Mesh {
     if (mesh.skin != null) return mesh
     val s = Sculpt(mesh)
+    val mate = squares(mesh)
     s.at.size = 0; s.out.size = 0; s.uv.size = 0; s.colors.size = 0; s.tris.size = 0
     fun p(i: Int) = V3(mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2])
     fun n(i: Int) = V3(mesh.normals[i * 3], mesh.normals[i * 3 + 1], mesh.normals[i * 3 + 2])
-    mesh.triangles.each { _, a, b, c ->
-        var way = (p(b) - p(a)).cross(p(c) - p(a)).unit()
+    fun own(f: Int) = (p(mesh.triangles[f * 3 + 1]) - p(mesh.triangles[f * 3])).cross(p(mesh.triangles[f * 3 + 2]) - p(mesh.triangles[f * 3]))
+    mesh.triangles.each { f, a, b, c ->
+        var way = (if (mate[f] >= 0) own(f) + own(mate[f]) else own(f)).unit()
         if (way.dot(n(a) + n(b) + n(c)) < 0) way = way * -1f
         for (i in intArrayOf(a, b, c)) s.tris.add(s.vertex(p(i), way, mesh.uvs[i * 2], mesh.uvs[i * 2 + 1], mesh.colors[i]))
     }
@@ -180,6 +304,7 @@ internal fun faceted(mesh: Mesh): Mesh {
 internal fun wired(mesh: Mesh, thick: Float): Mesh {
     if (mesh.skin != null) return mesh
     val weld = welded(mesh.positions, mesh.vertexCount)
+    val mate = squares(mesh)
     fun p(i: Int) = V3(mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2])
     class Wire(val a: Int, val b: Int, val face: Int, val way: V3) { var flat = false }
     val wires = LinkedHashMap<Long, Wire>()
@@ -187,7 +312,7 @@ internal fun wired(mesh: Mesh, thick: Float): Mesh {
         val way = (p(b) - p(a)).cross(p(c) - p(a)).unit()
         for ((x, y) in listOf(a to b, b to c, c to a)) if (weld[x] != weld[y]) {
             val known = wires[pair(weld[x], weld[y])]
-            if (known == null) wires[pair(weld[x], weld[y])] = Wire(x, y, f, way) else if (abs(known.way.dot(way)) > 0.9995f) known.flat = true
+            if (known == null) wires[pair(weld[x], weld[y])] = Wire(x, y, f, way) else if (mate[f] >= 0 || mate[known.face] >= 0) { if (mate[f] == known.face) known.flat = true } else if (abs(known.way.dot(way)) > 0.9995f) known.flat = true
         }
     }
     val shown = wires.values.filter { !it.flat }.ifEmpty { wires.values.toList() }
@@ -217,6 +342,8 @@ internal fun reshaped(mesh: Mesh, kinds: Map<Char, String>, budget: Int): Mesh {
     var now = mesh
     kinds['d']?.let { how ->
         now = when {
+            how.startsWith("g") -> how.drop(1).toIntOrNull()?.let { n -> if (sheetSide(now) > 0) resheeted(now, n, budget) else gridded(now, (n / 24).coerceAtLeast(1), budget) } ?: now
+            how.startsWith("q") -> gridded(now, how.drop(1).toIntOrNull() ?: 1, budget)
             how.startsWith("s") -> smoothed(now, how.drop(1).toIntOrNull() ?: 1, budget)
             else -> dense(now, DenseEdge / (how.toFloatOrNull() ?: 1f).coerceIn(0.25f, 4f), budget)
         }
