@@ -311,6 +311,9 @@ LightSet SceneLights(const std::vector<Layer>& layers, double timeMs) {
         light.softness = std::clamp(layer.value("shadowSoftness", 0, t, 20), 0.0f, 500.0f);
         light.shadow = layer.castsShadows && light.type != 0 && light.strength > 0 && light.intensity > 0;
     }
+    // the shaders read four shadows: lamps that cast them go first
+    std::stable_partition(result.lights.begin(), result.lights.begin() + result.count, [](const Light& l) { return l.shadow; });
+    for (int i = 4; i < result.count; i++) result.lights[(size_t)i].shadow = false;
     return result;
 }
 

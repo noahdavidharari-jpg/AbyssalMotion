@@ -17,6 +17,7 @@ import app.absentmotion.editor.KeyTarget
 import app.absentmotion.effects.EffectParam
 import app.absentmotion.media.MODEL_REAL_LOOK
 import app.absentmotion.model.Layer
+import app.absentmotion.model.MODEL_FILM
 import app.absentmotion.model.PropRef
 import androidx.compose.ui.res.stringResource
 import app.absentmotion.R
@@ -29,13 +30,15 @@ internal val ModelParams = listOf(
     EffectParam("intensity", "", "float", "1", 0f, 4f, 0.01f) to R.string.model_param_light_intensity,
 )
 
+private val FilmParam = EffectParam(MODEL_FILM, "", "float", "0", 0f, 100f, 0.1f) to R.string.model_param_film
+
 @Composable
 internal fun ModelPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
     var active by remember { mutableStateOf(ModelParams[0].first) }
     SideEffect { state.keyTarget = KeyTarget(PropRef.shape(active.id), active.default) }
     Column(modifier.deskVerticalScroll()) {
         if (!deskLayout) MixPiecesRow(state, layer)
-        for ((plain, label) in ModelParams) {
+        for ((plain, label) in if (layer.propText(MODEL_FILM) == null) ModelParams else ModelParams + FilmParam) {
             val param = plain.copy(label = stringResource(label))
             EffectNumbers(state, param, layer.propText(param.id) ?: param.default, true, active.id == param.id, { active = plain }) { text, gesture ->
                 active = plain

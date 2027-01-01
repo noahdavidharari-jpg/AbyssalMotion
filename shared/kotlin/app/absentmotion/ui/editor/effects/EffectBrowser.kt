@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -438,9 +437,12 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     if (!deskLayout) LaunchedEffect(detail != null) { if (detail != null) hideKeyboard() }
     fun close() { hideKeyboard(); state.effectBrowserOpen = false }
     var fromAudio by remember { mutableStateOf(false) }
-    val homeScroll = rememberScrollState()
+    val homeGrid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     val deskHomeScroll = rememberLazyListState()
     val definitions = catalog.definitions
+    val every = remember(definitions) { everyEffect(definitions) }
+    val everyMakers = remember(every) { makersOf(every) }
+    val everyShown = remember(every, everyMakers, maker) { if (everyMakers.none { it.first == maker }) every else every.filter { it.maker == maker } }
     val bundleSlugMap = remember(officialGroups, definitions) { bundleSlugMap(officialGroups, definitions) }
     val creators = remember(definitions, bundleSlugMap) { creatorsOf(definitions, bundleSlugMap) }
     val otherCreators = stringResource(R.string.added_effect_other_creators)
@@ -694,7 +696,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             val results = remember(catalog, creators, category, creatorPage, packCategory, folderCategories, searching, audio, hits) {
                 browserResults(catalog, creators, category, creatorPage, packCategory, folderCategories, searching, audio, hits)
             }
-            val makers = remember(results, categoryPage) { if (categoryPage == null) emptyList() else EffectMakers.filter { (key, _) -> results.any { it.maker == key } }.takeIf { it.size > 1 }.orEmpty() }
+            val makers = remember(results, categoryPage) { if (categoryPage == null) emptyList() else makersOf(results) }
             val fromMaker = remember(results, makers, maker) { if (makers.none { it.first == maker }) results else results.filter { it.maker == maker } }
             val groupFolders = remember(officialGroups, definitions) { officialGroups.associate { group -> group.name to groupFolder(group, definitions) } }
             val actions = if (app.absentmotion.platform.PlatformFeatures.ai && (searching || category == "ai")) AiAction.entries.filter { it.offered && (!audio || it.sound) && matchesSearch(query, stringResource(it.title), *it.aliases.toTypedArray()) } else emptyList()
@@ -738,9 +740,12 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 }
             }
         } else if (deskLayout) {
-            DeskEffectsHome(deskHomeScroll, catalog, recommended, recent, favourites, presetFavourites, favPage, { favPage = it }, listed, creators, ::pick, { effect, preset -> if (effect.usable(blocked, layerKind)) add(effect, preset) else detail = effect }, { detail = it }, { category = it })
+            DeskEffectsHome(deskHomeScroll, catalog, recommended, recent, favourites, presetFavourites, favPage, { favPage = it }, listed, creators, ::pick, { effect, preset -> if (effect.usable(blocked, layerKind)) add(effect, preset) else detail = effect }, { detail = it }, { category = it },
+                if (audio) 0 else every.size, if (audio) emptyList() else everyShown, everyMakers, maker) { maker = it }
         } else {
-            Column(Modifier.fillMaxSize().verticalScroll(homeScroll)) {
+            val line: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
+            LazyVerticalGrid(if (twoPane) GridCells.Adaptive(120.dp) else GridCells.Fixed(3), Modifier.fillMaxSize(), homeGrid, contentPadding = PaddingValues(bottom = 16.dp)) {
+                item(key = "home", span = line) { Column(Modifier.fillMaxWidth()) {
                 val across = if (twoPane) 5 else 3
                 Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listed.chunked(across).forEach { row ->
@@ -787,6 +792,18 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                     }
                     }
                     if (!twoPane) PageDots(favPage, rtl, tick, Modifier.align(Alignment.BottomCenter)) { favPage = it }
+                }
+                } }
+                if (!audio) {
+                    item(key = "every", span = line) {
+                        Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 6.dp)) {
+                            EveryHeading(every.size)
+                            if (everyMakers.isNotEmpty()) MakerChips(everyMakers, maker) { maker = it }
+                        }
+                    }
+                    itemsIndexed(everyShown, key = { _, effect -> "every-${effect.shortcut ?: effect.id}" }) { _, effect ->
+                        Box(Modifier.fillMaxWidth(), Alignment.TopCenter) { EffectTile(catalog, effect, 100f, { pick(effect) }, { detail = effect }, effect.id in favourites) }
+                    }
                 }
             }
         }
@@ -939,11 +956,13 @@ private fun RecommendedEffects(
 private fun DeskEffectsHome(
     listState: androidx.compose.foundation.lazy.LazyListState, catalog: EffectCatalog, recommended: List<EffectDefinition>, recent: List<String>, favourites: Set<String>, presetFavourites: app.absentmotion.effects.PresetFavourites, favPage: Boolean, onFavPage: (Boolean) -> Unit,
     listed: List<Pair<String, String>>, creators: Map<String, List<EffectDefinition>>, pick: (EffectDefinition) -> Unit, addPreset: (EffectDefinition, EffectPreset) -> Unit, detail: (EffectDefinition) -> Unit, open: (String) -> Unit,
+    everyCount: Int, every: List<EffectDefinition>, makers: List<Pair<String, String>>, maker: String?, onMaker: (String?) -> Unit,
 ) {
     val shown: List<Pair<EffectDefinition, EffectPreset?>> = if (favPage) presetFavourites.resolve(catalog.definitions).map { it.first to it.second } + favourites.mapNotNull(catalog::find).map { it to null }
         else recent.mapNotNull(catalog::find).distinct().take(12).map { it to null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = (maxWidth / 220.dp).toInt().coerceIn(2, 6)
+        val tiles = ((maxWidth - 40.dp) / 104.dp).toInt().coerceAtLeast(2)
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().deskScrollbar(listState), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -970,8 +989,26 @@ private fun DeskEffectsHome(
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+            if (everyCount > 0) {
+                item(key = "every") {
+                    Column(Modifier.padding(top = 12.dp)) {
+                        EveryHeading(everyCount)
+                        if (makers.isNotEmpty()) MakerChips(makers, maker, onMaker)
+                    }
+                }
+                lazyItems(every.chunked(tiles), key = { "every-row-${it[0].shortcut ?: it[0].id}" }) { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        row.forEach { effect -> EffectTile(catalog, effect, 96f, { pick(effect) }, { detail(effect) }, effect.id in favourites) }
+                    }
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun EveryHeading(count: Int) {
+    Text(stringResource(R.string.effects_every, count), Modifier.padding(start = 2.dp, top = 6.dp, bottom = 8.dp), color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium)
 }
 
 @Composable
@@ -1066,6 +1103,21 @@ internal fun EffectTile(catalog: EffectCatalog, effect: EffectDefinition, width:
 private const val FolderCategoryMin = 24
 
 private val EffectMakers = listOf("abyssal" to "Abyssal", "toji-motion" to "Toji", "ultra-motion" to "Ultra", "ae" to "AE", "gold-motion-looks" to "Gold")
+
+private fun makersOf(effects: List<EffectDefinition>): List<Pair<String, String>> {
+    val here = effects.mapTo(HashSet()) { it.maker }
+    return EffectMakers.filter { it.first in here }.takeIf { it.size > 1 }.orEmpty()
+}
+
+/** every effect of the app and of its packs, taking turns so that each pack shows from the first rows */
+internal fun everyEffect(definitions: List<EffectDefinition>): List<EffectDefinition> {
+    val queues = definitions.filter { !it.isAdded }.distinctBy { it.shortcut ?: it.id }.groupBy { it.maker }
+        .let { all -> EffectMakers.mapNotNull { (key, _) -> all[key]?.sortedBy { it.name.lowercase() } } }
+    val longest = queues.maxOfOrNull { it.size } ?: 0
+    // longer packs take more turns, so they all end together
+    return queues.flatMapIndexed { order, list -> list.mapIndexed { i, effect -> Triple((i + 0.5) * longest / list.size, order, effect) } }
+        .sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
+}
 
 private val EffectDefinition.maker: String get() = if (!inside) "abyssal" else if (EffectMakers.any { it.first == addedCreator }) addedCreator else "ae"
 

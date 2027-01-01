@@ -404,6 +404,46 @@ bool SetModelParts(Model* model, std::vector<int> parts, std::vector<int> ints, 
     return true;
 }
 
+bool SetModelFilm(Model* model, const std::vector<uint8_t>& data, std::vector<int> origin, const std::vector<float>& frame) {
+    if (data.empty()) return true;
+    const size_t count = model->positions.size() / 3;
+    if (data.size() < 48 || origin.size() != count || frame.size() != 4 || !(frame[3] > 0)) return false;
+    const auto word = [&](size_t at) { uint32_t v; std::memcpy(&v, data.data() + at, 4); return v; };
+    const auto real = [&](size_t at) { float v; std::memcpy(&v, data.data() + at, 4); return v; };
+    if (word(0) != 0x4D464241) return false;
+    auto film = std::make_shared<ModelFilm>();
+    const uint32_t flags = word(16);
+    film->frames = (int)word(4);
+    film->points = (int)word(8);
+    film->fps = real(12);
+    film->smooth = flags & 1;
+    film->facing = flags & 16;
+    film->unit = 1 / frame[3];
+    if (film->frames < 1 || film->points < 1 || film->frames > 100000 || film->points > 10000000 || !(film->fps > 0)) return false;
+    // the film is in the axes of the file; the model is upside down, centred and one unit wide
+    for (int c = 0; c < 3; c++) {
+        const float low = real(20 + (size_t)c * 4), span = real(32 + (size_t)c * 4), turn = c ? -1.0f : 1.0f;
+        if (!std::isfinite(low) || !std::isfinite(span)) return false;
+        film->low[c] = (turn * low - frame[(size_t)c]) / frame[3];
+        film->span[c] = turn * span / frame[3];
+    }
+    const size_t all = (size_t)film->frames * (size_t)film->points;
+    size_t at = 48;
+    const auto take = [&](auto& into, size_t n) {
+        const size_t bytes = n * sizeof(into[0]);
+        if (data.size() < at + bytes) return false;
+        into.resize(n);
+        std::memcpy(into.data(), data.data() + at, bytes);
+        at += (bytes + 3) / 4 * 4;
+        return true;
+    };
+    if (!take(film->places, all * 3) || ((flags & 2) && !take(film->normals, all * 3)) || ((flags & 4) && !take(film->colors, all)) || ((flags & 8) && !take(film->uvs, all * 2))) return false;
+    for (const int v : origin) if ((v >= 0 ? v : -v - 1) >= film->points) return false;
+    film->origin = std::move(origin);
+    model->film = std::move(film);
+    return true;
+}
+
 bool SetModelSurfaces(Model* model, const std::vector<float>& values) {
     constexpr size_t kValues = 16;
     if (values.size() % kValues || values.size() / kValues > 65536 || !std::all_of(values.begin(), values.end(), [](float v) { return std::isfinite(v); })) return false;
@@ -668,7 +708,8 @@ std::vector<SkM44> BoneWorlds(const std::shared_ptr<const ModelSkin>& skin, cons
 }
 
 struct Shape {
-    std::vector<float> posed, turned;
+    std::vector<float> posed, turned, uvs;
+    std::vector<uint32_t> colors;
     const float* positions(const Model& m) const { return posed.empty() ? m.positions.data() : posed.data(); }
     const float* normals(const Model& m) const { return turned.empty() ? m.normals.data() : turned.data(); }
 };
@@ -708,8 +749,58 @@ Shape Skinned(const Model& m, const Layer& l, float t, double timeMs) {
     return shape;
 }
 
-Shape Posed(const Model& m, const Layer& l, float t, double timeMs) {
-    Shape shape = Skinned(m, l, t, timeMs);
+Shape Filmed(const Model& m, const Layer& l, float t, const SkV3& right, const SkV3& up) {
+    const ModelFilm& f = *m.film;
+    Shape shape;
+    const size_t count = m.positions.size() / 3;
+    // the film plays with the clock, or follows its own value when the layer has one
+    const float played = l.value("film", 0, t, -1);
+    const double at = std::clamp(played >= 0 ? played / 100.0 * (f.frames - 1) : (double)t * (l.endTime - l.startTime) / 1000.0 * f.fps, 0.0, (double)(f.frames - 1));
+    const int before = (int)(at + 1e-4), after = std::min(before + 1, f.frames - 1);
+    const float part = f.smooth ? std::clamp((float)(at - before), 0.0f, 1.0f) : 0;
+    const size_t a = (size_t)before * f.points, b = (size_t)after * f.points;
+    shape.posed.resize(count * 3);
+    shape.turned = m.normals;
+    if (!f.colors.empty()) shape.colors.resize(count);
+    if (!f.uvs.empty() && !f.facing) shape.uvs.resize(count * 2);
+    for (size_t v = 0; v < count; v++) {
+        const bool back = f.origin[v] < 0;
+        const size_t from = (size_t)(back ? -f.origin[v] - 1 : f.origin[v]);
+        for (size_t c = 0; c < 3; c++) {
+            const float u = f.places[(a + from) * 3 + c], w = part > 0 ? f.places[(b + from) * 3 + c] : u;
+            shape.posed[v * 3 + c] = f.low[c] + f.span[c] * (u + (w - u) * part) / 65535.0f;
+        }
+        if (!f.normals.empty()) {
+            SkV3 n{0, 0, 0};
+            const int8_t *x = &f.normals[(a + from) * 3], *y = &f.normals[(b + from) * 3];
+            n = {x[0] + (y[0] - x[0]) * part, -(x[1] + (y[1] - x[1]) * part), -(x[2] + (y[2] - x[2]) * part)};
+            const float length = n.length();
+            if (length > 0) for (int c = 0; c < 3; c++) shape.turned[v * 3 + (size_t)c] = n.ptr()[c] / length * (back ? -1.0f : 1.0f);
+        }
+        if (!f.colors.empty()) {
+            const uint32_t x = f.colors[a + from], y = f.colors[b + from];
+            uint32_t mixed = x;
+            if (part > 0 && x != y) {
+                mixed = 0;
+                for (int shift = 0; shift < 32; shift += 8) {
+                    const float u = (float)(x >> shift & 255), w = (float)(y >> shift & 255);
+                    mixed |= (uint32_t)(u + (w - u) * part + 0.5f) << shift;
+                }
+            }
+            shape.colors[v] = mixed;
+        }
+        if (!f.uvs.empty()) {
+            const float *x = &f.uvs[(a + from) * 2], *y = &f.uvs[(b + from) * 2];
+            const float u = x[0] + (y[0] - x[0]) * part, w = x[1] + (y[1] - x[1]) * part;
+            if (f.facing) for (int c = 0; c < 3; c++) shape.posed[v * 3 + (size_t)c] += f.unit * (right.ptr()[c] * u + up.ptr()[c] * w);
+            else { shape.uvs[v * 2] = u; shape.uvs[v * 2 + 1] = w; }
+        }
+    }
+    return shape;
+}
+
+Shape Posed(const Model& m, const Layer& l, float t, double timeMs, const SkV3& right = {1, 0, 0}, const SkV3& up = {0, -1, 0}) {
+    Shape shape = m.film ? Filmed(m, l, t, right, up) : Skinned(m, l, t, timeMs);
     const deform::Warp warp(l, m, t, timeMs);
     if (!warp.active()) return shape;
     if (shape.posed.empty()) { shape.posed = m.positions; shape.turned = m.normals; }
@@ -746,7 +837,14 @@ std::shared_ptr<const Tree> TreeOf(const std::shared_ptr<const Model>& model, co
     }
     slot.posed = shape.posed;
     slot.turned = shape.turned;
-    slot.tree = Build(*model, shape.positions(*model), shape.normals(*model), kCoarse);
+    if (shape.uvs.empty() && shape.colors.empty()) {
+        slot.tree = Build(*model, shape.positions(*model), shape.normals(*model), kCoarse);
+    } else {
+        Model now = *model;
+        if (!shape.uvs.empty()) now.uvs = shape.uvs;
+        if (!shape.colors.empty()) now.colors = shape.colors;
+        slot.tree = Build(now, shape.positions(*model), shape.normals(*model), kCoarse);
+    }
     return slot.tree;
 }
 
@@ -813,10 +911,10 @@ constexpr char kSurfaceShader[] = R"(
     uniform float3 keyFrom;
     uniform float3 key;
     uniform float3 sky;
-    uniform float4 from[4];
-    uniform float4 shine[4];
-    uniform float4 aim[4];
-    uniform float4 core;
+    uniform float4 from[12];
+    uniform float4 shine[12];
+    uniform float4 aim[12];
+    uniform float core[12];
     uniform float catcher;
 
     float3 line(float3 c) { return pow(max(c, 0), float3(2.2)); }
@@ -899,7 +997,7 @@ constexpr char kSurfaceShader[] = R"(
         float2 far2 = placed.eval(p).xy;
         float3 at = (float3(place.eval(p).xy, far2.x) / max(far2.y, 1e-6) * 2 - 1) * reach;
         float dark = 0;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 12; i++) {
             if (float(i) >= count) break;
             float3 l = from[i].xyz;
             float power = 1;
@@ -1029,7 +1127,8 @@ const sk_sp<SkRuntimeEffect>& Surface(bool veiled, bool photo) {
         const auto put = [&](const char* at, const char* with) { code.replace(code.find(at), std::strlen(at), with); };
         if (veiled) {
             put("half4 main(float2 p) {", "uniform shader veil0; uniform shader veil1; uniform shader veil2; uniform shader veil3; half4 main(float2 p) {"
-                " float4 open = 1 - float4(veil0.eval(p).r, veil1.eval(p).r, veil2.eval(p).r, veil3.eval(p).r);");
+                " float open[12]; open[0] = 1 - veil0.eval(p).r; open[1] = 1 - veil1.eval(p).r; open[2] = 1 - veil2.eval(p).r; open[3] = 1 - veil3.eval(p).r;"
+                " for (int k = 4; k < 12; k++) open[k] = 1;");
             put("shine[i].rgb * power", "shine[i].rgb * power * open[i]");
             put("dark += 0;", "dark += (1 - open[i]) * clamp(dot(n, l) * 4, 0, 1) * clamp(power * 4, 0, 1);");
         }
@@ -1291,11 +1390,11 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
     b.uniform("keyFrom") = studio.keyFrom;
     b.uniform("key") = studio.key;
     b.uniform("sky") = studio.sky;
-    std::array<SkV4, 4> from{}, shine{}, aim{};
-    std::array<float, 4> core{};
+    std::array<SkV4, 12> from{}, shine{}, aim{};
+    std::array<float, 12> core{};
     int count = 0;
     for (const Light& l : studio.lights) {
-        if (count == 4) break;
+        if (count == 12) break;
         const SkV3 at = l.type == 2 ? l.position : l.direction;
         aim[(size_t)count] = {l.aim.x, l.aim.y, l.aim.z, l.rim};
         core[(size_t)count] = l.core;
@@ -1306,7 +1405,7 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
     b.uniform("from") = from;
     b.uniform("shine") = shine;
     b.uniform("aim") = aim;
-    b.uniform("core") = SkV4{core[0], core[1], core[2], core[3]};
+    b.uniform("core") = core;
     b.uniform("catcher") = studio.catcher;
     if (studio.around) {
         b.child("around") = studio.around->makeRawShader(SkTileMode::kClamp, SkTileMode::kClamp, SkSamplingOptions(SkFilterMode::kLinear));
@@ -1530,7 +1629,7 @@ static void DrawOutline(SkCanvas* canvas, const Layer& l, const Model& m, const 
     std::vector<Corner> corners(m.positions.size() / 3);
     for (size_t v = 0; v < corners.size(); v++) {
         const float x = at[v * 3], y = at[v * 3 + 1], z = at[v * 3 + 2];
-        corners[v] = {full.map(x, y, z, 1), floor.x * x + floor.y * y + floor.z * z + floor.w, {m.uvs[v * 2], m.uvs[v * 2 + 1]}, (m.colors[v] >> 24) / 255.0f};
+        corners[v] = {full.map(x, y, z, 1), floor.x * x + floor.y * y + floor.z * z + floor.w, {(shape.uvs.empty() ? m.uvs : shape.uvs)[v * 2], (shape.uvs.empty() ? m.uvs : shape.uvs)[v * 2 + 1]}, ((shape.colors.empty() ? m.colors : shape.colors)[v] >> 24) / 255.0f};
     }
     const auto code = [&](const Corner& c) { return ((lamp.orthographic ? -c.clip.z / lamp.focal : lamp.focal / std::max(c.clip.z, kNear)) - lamp.from) * lamp.span; };
     std::map<int, sk_sp<SkImage>> images;
@@ -1802,11 +1901,15 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     const SkV3 light = SkV3{std::cos(angle), -std::sin(angle), -1.2f}.normalize();
     const float ambient = l.value("ambient", 0, t, 0.35f), intensity = l.value("intensity", 0, t, 1);
 
-    const Shape shape = Posed(source, l, t, timeMs);
-    const std::shared_ptr<const Tree> tree = TreeOf(found->second, l, shape);
+    const SkV3 right = SkV3{turn.rc(0, 0), turn.rc(0, 1), turn.rc(0, 2)}.normalize(), up = SkV3{-turn.rc(1, 0), -turn.rc(1, 1), -turn.rc(1, 2)}.normalize();
+    const Shape shape = Posed(source, l, t, timeMs, right, up);
+    const bool sorted = l.sprites || (source.film && depth::Active() && depth::Active()->target == &l);
+    const std::shared_ptr<const Tree> tree = sorted ? nullptr : TreeOf(found->second, l, shape);
     const Model& m = tree ? tree->mesh : source;
     const float* vertexAt = tree ? m.positions.data() : shape.positions(source);
     const float* normalAt = tree ? m.normals.data() : shape.normals(source);
+    const float* const uvAt = tree || shape.uvs.empty() ? m.uvs.data() : shape.uvs.data();
+    const uint32_t* const colorAt = tree || shape.colors.empty() ? m.colors.data() : shape.colors.data();
     const std::map<int, uint32_t> tints = Tints(l, m, t);
     const std::vector<ModelSurface> worn = Worn(l, source, tints, t);
     const int count = (int)(m.positions.size() / 3);
@@ -1818,8 +1921,8 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         cv.clip = clip[v];
         cv.normal = {normalAt[v * 3], normalAt[v * 3 + 1], normalAt[v * 3 + 2]};
         cv.world = {vertexAt[v * 3], vertexAt[v * 3 + 1], vertexAt[v * 3 + 2]};
-        cv.uv = {m.uvs[v * 2], m.uvs[v * 2 + 1]};
-        cv.color = m.colors[v];
+        cv.uv = {uvAt[v * 2], uvAt[v * 2 + 1]};
+        cv.color = colorAt[v];
         return cv;
     };
 
@@ -1940,6 +2043,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     auto imageOf = [&](const Face& f) { return slotImage(f.clipped >= 0 ? clipped[(size_t)f.clipped].slot : m.slots[f.index]); };
     int alone = -1;
     auto shade = [&](const SkV3& norm, const SkV3& pos, uint32_t baseColor, uint32_t tint, bool back) -> SkColor {
+        if (l.sprites) return tint == 0xffffffff ? baseColor : Tinted(baseColor, tint);
         const SkV4 n = turn.map(norm.x, norm.y, norm.z, 0);
         const float length = SkV3{n.x, n.y, n.z}.length();
         const float facing = length > 0 ? SkV3{n.x, n.y, n.z}.dot(light) / length * (back ? -1.0f : 1.0f) : 0.0f;
@@ -1992,19 +2096,23 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
                     for (int i = 0; i < 3; i++, out++) {
                         const int v = m.triangles[f->index * 3 + i];
                         positions[out] = screen(v);
-                        if (uvs) uvs[out] = {m.uvs[v * 2] * image->width(), m.uvs[v * 2 + 1] * image->height()};
+                        if (uvs) uvs[out] = {uvAt[v * 2] * image->width(), uvAt[v * 2 + 1] * image->height()};
                         colors[out] = shade({normalAt[v * 3], normalAt[v * 3 + 1], normalAt[v * 3 + 2]},
-                                            {vertexAt[v * 3], vertexAt[v * 3 + 1], vertexAt[v * 3 + 2]}, m.colors[v], tint, f->back);
+                                            {vertexAt[v * 3], vertexAt[v * 3 + 1], vertexAt[v * 3 + 2]}, colorAt[v], tint, f->back);
                     }
                 }
             }
             SkPaint paint;
             paint.setColor4f({1, 1, 1, std::clamp(alpha, 0.0f, 1.0f)});
             if (alone >= 0) paint.setBlendMode(SkBlendMode::kSrc);
+            if (l.sprites == 2) paint.setBlendMode(SkBlendMode::kPlus);
             if (image) paint.setShader(image->makeShader(SkTileMode::kRepeat, SkTileMode::kRepeat, SkSamplingOptions(SkFilterMode::kLinear)));
             if (pass) {
                 auto [at, fresh] = sources.try_emplace(image);
-                if (fresh) at->second = pass->add(SkMatrix::I(), pass->styled(paint));
+                if (fresh) {
+                    at->second = pass->add(SkMatrix::I(), pass->styled(paint));
+                    pass->sources[(size_t)at->second].sprites = l.sprites;
+                }
                 for (size_t k = 0; k < end - start; k++) {
                     const Face& f = faces[start + k];
                     float depths[3];
@@ -2029,7 +2137,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     PhotoLamp lamp;
     const sk_sp<SkImage> photo = l.sight.layers && PhotoLight(*l.sight.layers, timeMs, &lamp) ? pictures(lamp.uri, lamp.id) : nullptr;
     const bool real = !source.surfaces.empty() || photo, veiled = std::any_of(lights.lights.begin(), lights.lights.end(), [](const Light& o) { return o.shadow; });
-    if ((real || veiled) && !faces.empty()) {
+    if ((real || veiled) && !faces.empty() && !l.sprites) {
         std::vector<Triangle> triangles;
         triangles.reserve(faces.size());
         SkRect bounds = SkRect::MakeEmpty();

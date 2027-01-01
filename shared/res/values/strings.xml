@@ -4434,4 +4434,6 @@
     <string name="mesh3d_squares_times">%1$dx more</string>
     <string name="mesh3d_sheet_hint">Few squares make big, simple hills. Many squares make fine detail. Then use Shape, Rough, to raise the ground.</string>
     <string name="mesh3d_squares_hint">Splits each square into smaller squares, keeping the grid even.</string>
+    <string name="model_param_film" formatted="false">Recorded movement (%)</string>
+    <string name="effects_every">Every effect · %1$d</string>
 </resources>

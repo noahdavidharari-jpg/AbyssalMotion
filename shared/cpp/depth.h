@@ -75,6 +75,7 @@ struct Source {
     Flat flat;
     const Layer* owner = nullptr;
     bool screen = false, reads = false;
+    int sprites = 0;
 };
 
 struct Item {

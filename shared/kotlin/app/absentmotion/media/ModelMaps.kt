@@ -7,7 +7,7 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 internal fun dressed(plain: Mesh, maps: Map<Int, Map<Char, String>>, budget: Int, open: (String) -> ByteArray?, pixels: (ByteArray) -> Pixels?): Mesh {
-    val kinds = maps[0].orEmpty()
+    val kinds = if (plain.film != null) emptyMap() else maps[0].orEmpty()
     return if (kinds.keys.any { it in "dfwb" }) pictured(reshaped(plain, kinds - 'b', budget), maps, budget, open, pixels).let { if ('b' in kinds) reshaped(it, kinds.filterKeys { k -> k == 'b' }, budget) else it }
         else pictured(plain, maps, budget, open, pixels)
 }
@@ -29,11 +29,11 @@ private fun pictured(mesh: Mesh, maps: Map<Int, Map<Char, String>>, budget: Int,
         if (height >= 0) {
             surfaces[at + 10] = height.toFloat(); surfaces[at + 15] = 1f
             val push = (kinds['p']?.toFloatOrNull() ?: 0f).coerceIn(-1f, 1f)
-            if (push != 0f && shaped.skin == null) pixels(textures[height])?.let { shaped = pushed(shaped, part, it, push, budget) }
+            if (push != 0f && shaped.skin == null && shaped.film == null) pixels(textures[height])?.let { shaped = pushed(shaped, part, it, push, budget) }
         }
         slot(kinds['n']).takeIf { it >= 0 }?.let { surfaces[at + 10] = it.toFloat(); surfaces[at + 15] = 0f }
     }
-    return Mesh(shaped.positions, shaped.normals, shaped.uvs, shaped.colors, shaped.triangles, shaped.slots, textures, shaped.twoSided, shaped.parts, mesh.materials, shaped.skin, surfaces)
+    return Mesh(shaped.positions, shaped.normals, shaped.uvs, shaped.colors, shaped.triangles, shaped.slots, textures, shaped.twoSided, shaped.parts, mesh.materials, shaped.skin, surfaces, shaped.film)
 }
 
 private fun pushed(mesh: Mesh, part: Int, map: Pixels, push: Float, budget: Int): Mesh {

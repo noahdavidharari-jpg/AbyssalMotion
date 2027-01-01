@@ -21,6 +21,13 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.10.0] - 2027-01-01
+
+### Added
+- 3D modeller: particles, cloth, animated geometry, shape keys and bones that move or stretch arrive in the editor with their movement. Model options have Recorded movement, which takes keyframes.
+- Up to 12 lights in a scene (four with shadows), textures that move by themselves, and the bloom, vignette, grain, pixel, palette and old TV looks of the modeller as effects on a layer.
+- Effects: the home page lists every effect, with the packs mixed and a filter for each.
+
 ## [6.9.0] - 2027-01-01
 
 ### Added

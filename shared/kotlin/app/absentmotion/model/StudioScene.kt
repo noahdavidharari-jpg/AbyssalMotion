@@ -7,6 +7,9 @@ import kotlin.math.tan
 
 /** where the scene of the 3D modeller that made a layer is kept */
 const val STUDIO_FILE = "studio"
+
+/** how far into its recorded movement a model is, from 0 to 100 */
+const val MODEL_FILM = "film"
 private const val StudioScene = "studioScene"
 private const val StudioPart = "studioPart"
 private const val StudioAt = "studioAt"
@@ -56,8 +59,30 @@ private fun List<XmlNode>.poseMark(): String = Integer.toHexString(map { it["nam
 
 private fun argbOf(css: String): String = "#ff" + css.removePrefix("#").padEnd(6, '0').take(6).lowercase()
 
+private fun XmlNode.looks(): List<XmlNode> = children.filter { it.name == "effect" }
+private fun List<XmlNode>.lookMark(): String = Integer.toHexString(map { e -> e["id"] to e.children.map { it["name"] to (it["value"] to it.keyframes.size) } }.hashCode())
+
+/** the glow, vignette and grain of the modeller: effects on a layer above the scene */
+private fun finish(part: JSONObject, attrs: Map<String, String>, made: JSONObject): XmlNode {
+    val middle = floatArrayOf(made.getInt("w") / 2f, made.getInt("h") / 2f)
+    fun effect(id: String, values: List<XmlNode>) = XmlNode("effect", mapOf("id" to id, "hidden" to "false"), values)
+    val list = part.getJSONArray("effects")
+    val looks = listOf(effect("absent.backdrop", listOf(prop("mix", 0f)))) + (0 until list.length()).map { i ->
+        val entry = list.getJSONObject(i)
+        val values = entry.getJSONObject("values")
+        effect(entry.getString("id"), values.keys().asSequence().map { name ->
+            when (val value = values.get(name)) { is Number -> prop(name, value.toFloat()); else -> XmlNode("property", mapOf("name" to name, "type" to "text", "value" to "$value")) }
+        }.toList())
+    }
+    return XmlNode("shape", attrs + mapOf("fillType" to "color", "s" to ".rect", StudioPose to looks.lookMark()), listOf(
+        XmlNode("transform", children = listOf(XmlNode("location", mapOf("value" to formatFloats(middle + 0f))))),
+        XmlNode("fillColor", mapOf("value" to "#ffffffff")),
+        XmlNode("property", mapOf("name" to "size", "type" to "vec2", "value" to formatFloats(middle))),
+    ) + looks)
+}
+
 /** one part of the modeller's scene as a layer */
-private fun studioNode(part: JSONObject, files: List<String>, attrs: Map<String, String>, source: String, scene: String, start: Int, span: Int): XmlNode {
+private fun studioNode(part: JSONObject, files: List<String>, attrs: Map<String, String>, source: String, scene: String, start: Int, span: Int, made: JSONObject): XmlNode {
     val kind = part.getString("kind")
     fun JSONObject.at(name: String) = optJSONObject(name)
     val transform = XmlNode("transform", children = listOf(
@@ -79,7 +104,10 @@ private fun studioNode(part: JSONObject, files: List<String>, attrs: Map<String,
             if (!part.optBoolean("cast", true)) own["noShadow"] = "true"
             if (part.optBoolean("clear")) own["noFog"] = "true"
             if (part.optBoolean("catcher")) own["shadowOnly"] = "true"
+            part.optString("sprites").takeIf { it.isNotEmpty() }?.let { own["sprites"] = it }
             children += listOf(prop("size", part.getDouble("size").toFloat()), prop("lightAngle", 135f), prop("ambient", 0.35f), prop("intensity", 1f), prop("spin", 0f))
+            if (part.optBoolean("film")) children += prop(MODEL_FILM, 0f).withKeyframes(listOf(Keyframe(0f, "0"), Keyframe(1f, "100")))
+            part.at("looks")?.let { looks -> looks.keys().asSequence().sorted().forEach { children += track(XmlNode("property", mapOf("name" to "mat.$it", "type" to "float")), looks.getJSONObject(it), span) } }
             part.at("bones")?.let { bones ->
                 val pose = bones.keys().asSequence().sorted().map { track(XmlNode("property", mapOf("name" to "bone.$it", "type" to "float")), bones.getJSONObject(it), span) }.toList()
                 own["pose"] = "skin"
@@ -114,17 +142,22 @@ private fun studioNode(part: JSONObject, files: List<String>, attrs: Map<String,
             ))
         }
     }
+    if (kind == "look") return finish(part, own, made)
     val node = XmlNode(kind, own, children)
     return node.with(StudioAt, node.studioPlace())
 }
 
 /** the layer as it is in the editor, with what the modeller changed since it was sent */
 private fun XmlNode.fromStudio(made: XmlNode, synced: Boolean): XmlNode {
+    if (made.name == "shape") {
+        val kept = with(STUDIO_FILE, made[STUDIO_FILE])
+        return if (looks().lookMark() != this[StudioPose]) kept else kept.with(StudioPose, made[StudioPose]).let { it.copy(children = it.children.filter { c -> c.name != "effect" } + made.looks()) }
+    }
     val place = studioPlace()
     val sent = this[StudioAt]
     val follow = place == sent || synced && !place.startsWith("k")
     var attrs: Map<String, String> = LinkedHashMap(this.attrs).also { all ->
-        for (name in listOf("src", "fillImage", STUDIO_FILE, StudioAt, StudioTint, StudioPose, "noShadow", "noFog", "shadowOnly", "pose", "type", "shadows")) {
+        for (name in listOf("src", "fillImage", STUDIO_FILE, StudioAt, StudioTint, StudioPose, "noShadow", "noFog", "shadowOnly", "sprites", "pose", "type", "shadows")) {
             val now = made[name]
             if (now != null) all[name] = now else all.remove(name)
         }
@@ -153,6 +186,9 @@ private fun XmlNode.fromStudio(made: XmlNode, synced: Boolean): XmlNode {
         else -> list += c
     }
     list += swap.values.filterNotNull()
+    val film = made.property(MODEL_FILM)
+    if (film == null) list.removeAll { it.name == "property" && it["name"] == MODEL_FILM } else if (property(MODEL_FILM) == null) list += film
+    for (look in made.children) if (look.name == "property" && look["name"]?.startsWith("mat.") == true && property(look["name"]!!) == null) list += look
     if (posed) list += made.pose()
     return copy(attrs = attrs, children = list)
 }
@@ -187,7 +223,7 @@ fun Scene.withStudioScene(made: JSONObject, files: List<String>, source: String,
         val name = part.getString("id")
         val old = known[name]
         val (at, wide) = if (old != null && !part.has("from")) old.startTime to (old.endTime - old.startTime).coerceAtLeast(1) else from to (known.values.maxOfOrNull { it.endTime }?.minus(from) ?: span).coerceAtLeast(1)
-        fresh[name] = studioNode(part, files, linkedMapOf("id" to "${Layer.newId()}", "label" to part.optString("name").take(60)), source, id, at, if (made.optInt("duration", 0) > 0) span else wide)
+        fresh[name] = studioNode(part, files, linkedMapOf("id" to "${Layer.newId()}", "label" to part.optString("name").take(60)), source, id, at, if (made.optInt("duration", 0) > 0) span else wide, made)
             .let { if (old != null) it.with("endTime", "${old.endTime}") else it }
     }
     var next = Scene(node.mapLayers { n ->

@@ -30,10 +30,14 @@ class Mesh(
     val materials: List<ModelMaterial> = emptyList(),
     val skin: MeshSkin? = null,
     val surfaces: FloatArray = FloatArray(0),
+    val film: MeshFilm? = null,
 ) {
     val vertexCount: Int get() = positions.size / 3
     val triangleCount: Int get() = triangles.size / 3
 }
+
+/** the movement of every point, frame by frame, as the 3D modeller wrote it: [origin] says which point of the film each vertex follows */
+class MeshFilm(val data: ByteArray, val origin: IntArray, val frame: FloatArray)
 
 class ModelMaterial(val index: Int, val name: String, val picture: String?, val embedded: Boolean, val found: Boolean, val texture: Int)
 
@@ -175,6 +179,8 @@ private class MeshBuilder(val skinned: Boolean = false) {
     val joints = Ints()
     val weights = Floats()
     private val missing = Ints()
+    var film: ByteArray? = null
+    val origin = Ints()
     val count get() = colors.size
 
     fun reserve(vertices: Int, corners: Int) {
@@ -183,7 +189,8 @@ private class MeshBuilder(val skinned: Boolean = false) {
         if (skinned) { bind.reserve(vertices * 3); bindNormals.reserve(vertices * 3); joints.reserve(vertices * 4); weights.reserve(vertices * 4) }
     }
 
-    fun vertex(x: Float, y: Float, z: Float, normal: FloatArray?, u: Float, v: Float, color: Int): Int {
+    fun vertex(x: Float, y: Float, z: Float, normal: FloatArray?, u: Float, v: Float, color: Int, from: Int = 0): Int {
+        if (film != null) origin.add(from)
         positions.add(x); positions.add(-y); positions.add(-z)
         if (normal == null) { missing.add(count); repeat(3) { normals.add(0f) } }
         else { normals.add(normal[0]); normals.add(-normal[1]); normals.add(-normal[2]) }
@@ -216,6 +223,7 @@ private class MeshBuilder(val skinned: Boolean = false) {
             for (i in 0..2) normals.add(-normals.data[v * 3 + i])
             uvs.add(uvs.data[v * 2]); uvs.add(uvs.data[v * 2 + 1])
             colors.add(colors.data[v])
+            if (film != null) origin.add(-origin.data[v] - 1)
             if (skinned) copySkin(v, -1f)
         }
         return start
@@ -259,7 +267,8 @@ private class MeshBuilder(val skinned: Boolean = false) {
                 pick(bind, 3), pick(bindNormals, 3), pickedJoints, pick(weights, 4))
         }
         return Mesh(p, pick(normals, 3), pick(uvs, 2), IntArray(used) { colors.data[keep[it]] }, triangles.array(), slots.array(), textures, twoSided,
-            parts.array(), materials, skin, surfaces)
+            parts.array(), materials, skin, surfaces,
+            film?.let { data -> MeshFilm(data, IntArray(used) { origin.data[keep[it]] }, floatArrayOf(centre[0], centre[1], centre[2], radius)) })
     }
 
     private fun faceNormal(p: FloatArray, corner: IntArray): FloatArray? {
@@ -285,6 +294,7 @@ private class MeshBuilder(val skinned: Boolean = false) {
                 for (j in 0..2) { positions.add(positions.data[v * 3 + j]); normals.add(f[j]) }
                 uvs.add(uvs.data[v * 2]); uvs.add(uvs.data[v * 2 + 1])
                 colors.add(colors.data[v])
+                if (film != null) origin.add(origin.data[v])
                 if (skinned) {
                     for (j in 0..2) { bind.add(bind.data[v * 3 + j]); bindNormals.add(fb[j]) }
                     for (j in 0..3) { joints.add(joints.data[v * 4 + j]); weights.add(weights.data[v * 4 + j]) }
@@ -539,9 +549,11 @@ object GltfReader {
     private const val GLB = 0x46546C67
     private const val JSON = 0x4E4F534A
     private const val BIN = 0x004E4942
+    private const val FILM = 0x4D464241
 
     fun read(bytes: ByteArray, open: (String) -> ByteArray?, limit: Long = MODEL_WORK_LIMIT, skin: Boolean = false, looks: Map<Int, String> = emptyMap(), real: Boolean = false): Mesh {
         var bin: ByteBuffer? = null
+        var film: ByteArray? = null
         val json = if (bytes.size >= 12 && le(bytes, 0) == GLB) {
             var at = 12
             var text: String? = null
@@ -552,6 +564,7 @@ object GltfReader {
                 require(length >= 0 && start + length <= bytes.size) { AppText.get(R.string.model_err_truncated) }
                 if (type == JSON && text == null) text = String(bytes, start, length, Charsets.UTF_8)
                 else if (type == BIN && bin == null) bin = ByteBuffer.wrap(bytes, start, length).slice()
+                else if (type == FILM && film == null) film = bytes.copyOfRange(start, start + length)
                 at = start + ((length + 3) and 3.inv())
             }
             JSONObject(requireNotNull(text) { "The model has no description" })
@@ -579,6 +592,9 @@ object GltfReader {
         val twoSided = primitives.isNotEmpty() && primitives.all(::doubleSided)
         val skins = json.optJSONArray("skins").objects()
         val builder = MeshBuilder(skin && nodes.any { it.has("mesh") && it.optInt("skin", -1) in skins.indices })
+        builder.film = film
+        var filmed = 0
+        val filmStart = HashMap<Int, Int>()
 
         fun slice(viewIndex: Int): Triple<ByteBuffer, Int, Int>? {
             val view = views.getOrNull(viewIndex) ?: return null
@@ -695,6 +711,7 @@ object GltfReader {
                 val (positions, pc) = read(attributes.optInt("POSITION", -1), flaggedOnly = true) ?: continue
                 if (pc != 3) continue
                 val count = positions.size / 3
+                val filmFrom = filmStart.getOrPut(attributes.optInt("POSITION", -1)) { filmed.also { filmed += count } }
                 val normals = read(attributes.optInt("NORMAL", -1), expect = count)?.first?.takeIf { it.size == count * 3 }
                 val uvs = read(attributes.optInt("TEXCOORD_0", -1), expect = count)?.first?.takeIf { it.size == count * 2 }
                 val colours = read(attributes.optInt("COLOR_0", -1), expect = count)?.takeIf { it.first.size == count * it.second && it.second >= 3 }
@@ -764,7 +781,7 @@ object GltfReader {
                     if (real && colours != null) for (i in 0..2) c[i] = c[i].coerceIn(0f, 1f).pow(1 / 2.2f)
                     val uv = uvs?.let { placed(it[v * 2], it[v * 2 + 1], moved) }
                     val made = builder.vertex(p[0], p[1], p[2], n, uv?.get(0) ?: 0f, uv?.get(1) ?: 0f,
-                        argb(factor[0] * c[0], factor[1] * c[1], factor[2] * c[2], factor[3] * c[3]))
+                        argb(factor[0] * c[0], factor[1] * c[1], factor[2] * c[2], factor[3] * c[3]), filmFrom + v)
                     if (base >= 0 && matrix === blend) {
                         var total = 0f
                         for (k in 0..3) total += max(weights!![v * 4 + k], 0f)
@@ -938,7 +955,7 @@ object GltfReader {
 }
 
 fun decimated(mesh: Mesh, budget: Int): Mesh {
-    if (mesh.triangleCount <= budget) return mesh
+    if (mesh.triangleCount <= budget || mesh.film != null) return mesh
     var best: Mesh? = null
     var low = 0
     var high = 4097

@@ -626,6 +626,7 @@ constexpr char kMergeShader[] = R"(
     uniform shader held;
     uniform float over;
     uniform float keep;
+    uniform float added;
     uniform float2 about;
     uniform float3 lens;
     uniform float4 haze;
@@ -642,9 +643,9 @@ constexpr char kMergeShader[] = R"(
             float far = lens.z > 0 ? -q * lens.x : lens.x / max(q, 1e-9);
             float part = haze.a * (reach.y > reach.x ? clamp((far - reach.x) / (reach.y - reach.x), 0, 1) : step(reach.x, far));
             float3 seen = pow(max(float3(c.rgb) / c.a, 0), float3(2.2)), fog = pow(haze.rgb, float3(2.2));
-            c.rgb = half3(pow(mix(seen, fog, part), float3(1 / 2.2))) * c.a;
+            c.rgb = added > 0 ? c.rgb * half(1 - part) : half3(pow(mix(seen, fog, part), float3(1 / 2.2))) * c.a;
         }
-        return c;
+        return added > 0 ? half4(c.rgb, 0) : c;
     }
 )";
 
@@ -654,7 +655,7 @@ bool Pass::buffered(SkCanvas* canvas) const {
     const Layer* first = nullptr;
     bool models = false, several = false, full = false, hazy = false;
     for (const Source& s : sources) {
-        if (s.reads || !s.xforms.empty() || !s.paint.isSrcOver() || !s.flat.valid) return false;
+        if (s.reads || !s.xforms.empty() || !(s.paint.isSrcOver() || s.sprites) || !s.flat.valid) return false;
         models = models || !s.positions.empty();
         full = full || s.whole || s.picture;
         several = several || (first && s.owner != first) || s.whole;
@@ -720,8 +721,29 @@ bool Pass::buffered(SkCanvas* canvas) const {
 
     std::vector<std::vector<int>> faces(sources.size());
     for (const Item& item : items) faces[(size_t)item.source].push_back(item.index);
+    // things that hide others come first; sprites follow, far ones before near ones, in slices of their own depth
+    struct Step { size_t source; std::vector<int> faces; float far; };
+    std::vector<Step> steps;
     for (size_t k = 0; k < sources.size(); k++) {
+        if (!sources[k].sprites) { steps.push_back({k, std::move(faces[k]), 0}); continue; }
         const Source& s = sources[k];
+        std::vector<int>& list = faces[k];
+        const auto depthOf = [&](int f) { return s.depths[(size_t)f * 3] + s.depths[(size_t)f * 3 + 1] + s.depths[(size_t)f * 3 + 2]; };
+        std::stable_sort(list.begin(), list.end(), [&](int a, int b) { return depthOf(a) > depthOf(b); });
+        const size_t slices = std::clamp<size_t>(list.size() / 16, 1, 8), each = (list.size() + slices - 1) / slices;
+        for (size_t start = 0; start < list.size(); start += each) {
+            const size_t end = std::min(start + each, list.size());
+            steps.push_back({k, std::vector<int>(list.begin() + (long)start, list.begin() + (long)end), depthOf(list[(start + end) / 2])});
+        }
+    }
+    std::stable_sort(steps.begin(), steps.end(), [&](const Step& a, const Step& b) {
+        const bool x = sources[a.source].sprites, y = sources[b.source].sprites;
+        return x != y ? y : x && a.far > b.far;
+    });
+    for (const Step& step : steps) {
+        const size_t k = step.source;
+        const Source& s = sources[k];
+        if (s.sprites && step.faces.empty()) continue;
         SkIRect box = spread[k].roundOut();
         if (!box.intersect(area)) continue;
         const sk_sp<SkSurface> own = make(box, false);
@@ -756,7 +778,7 @@ bool Pass::buffered(SkCanvas* canvas) const {
             mark.setShader(code.makeShader());
             own->getCanvas()->drawVertices(SkVertices::MakeCopy(SkVertices::kTriangles_VertexMode, 6, positions, places, nullptr), SkBlendMode::kModulate, mark);
         } else {
-            const std::vector<int>& list = faces[k];
+            const std::vector<int>& list = step.faces;
             SkVertices::Builder builder(SkVertices::kTriangles_VertexMode, (int)list.size() * 3, 0, SkVertices::kHasTexCoords_BuilderFlag);
             if (!builder.isValid()) return false;
             int out = 0;
@@ -803,13 +825,16 @@ bool Pass::buffered(SkCanvas* canvas) const {
         b.uniform("haze") = SkV4{haze.color.fR, haze.color.fG, haze.color.fB, haze.color.fA};
         b.uniform("reach") = SkV2{haze.near, haze.far};
         SkPaint paint;
+        b.uniform("added") = s.sprites == 2 ? 1.0f : 0.0f;
         for (const bool over : {true, false}) {
+            if (!over && s.sprites) continue;
             b.uniform("over") = over ? 1.0f : 0.0f;
             b.uniform("keep") = 0.0f;
             paint.setShader(b.makeShader());
-            paint.setBlendMode(over ? SkBlendMode::kSrcOver : SkBlendMode::kDstOver);
+            paint.setBlendMode(s.sprites == 2 ? SkBlendMode::kPlus : over ? SkBlendMode::kSrcOver : SkBlendMode::kDstOver);
             colors->getCanvas()->drawRect(SkRect::Make(box), paint);
         }
+        if (s.sprites) continue;
         b.uniform("over") = 1.0f;
         b.uniform("keep") = 0.5f;
         paint.setShader(b.makeShader());

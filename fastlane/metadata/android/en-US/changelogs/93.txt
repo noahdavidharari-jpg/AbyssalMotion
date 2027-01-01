@@ -1,0 +1,3 @@
+3D scenes now arrive with everything moving: particles, cloth, waves, shape keys and stretching bones.
+Up to 12 lights, moving textures and the finish of the scene as effects.
+Every effect of every pack on the effects home page.

@@ -270,6 +270,7 @@ struct Layer {
     Camera camera;
     std::string lightType;
     bool castsShadows = false, throwsShadow = true, shadowOnly = false, foggy = true;
+    int sprites = 0;
     std::vector<std::pair<int, uint32_t>> tints;
     Anim steps;
     bool stepMiddle = false;
@@ -333,7 +334,7 @@ struct Light {
 float Beam(const Light& light, const SkV3& toLight);
 
 struct LightSet {
-    std::array<Light, 4> lights;
+    std::array<Light, 12> lights;
     int count = 0;
 };
 
@@ -584,15 +585,31 @@ struct ModelSurface {
     float tileX = 1, tileY = 1, moveX = 0, moveY = 0;
 };
 
+/** a model whose points were filmed: where each one is in every frame */
+struct ModelFilm {
+    int frames = 0, points = 0;
+    float fps = 30;
+    bool smooth = true, facing = false;
+    float unit = 1;
+    float low[3] = {0, 0, 0}, span[3] = {1, 1, 1};
+    std::vector<uint16_t> places;
+    std::vector<int8_t> normals;
+    std::vector<uint32_t> colors;
+    std::vector<float> uvs;
+    std::vector<int> origin;
+};
+
 struct Model {
     std::vector<float> positions, normals, uvs;
     std::vector<uint32_t> colors;
     std::vector<int> triangles, slots, parts;
     bool twoSided = false;
     std::shared_ptr<const ModelSkin> skin;
+    std::shared_ptr<const ModelFilm> film;
     std::vector<ModelSurface> surfaces;
 };
 bool SetModelParts(Model* model, std::vector<int> parts, std::vector<int> skinInts, std::vector<float> skinFloats);
+bool SetModelFilm(Model* model, const std::vector<uint8_t>& data, std::vector<int> origin, const std::vector<float>& frame);
 bool SetModelSurfaces(Model* model, const std::vector<float>& values);
 void SetModel(const std::string& uri, std::shared_ptr<const Model> model);
 void DrawModel(SkCanvas* canvas, const Layer& layer, double timeMs, float alpha, const MediaPictures& pictures);

@@ -585,6 +585,7 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
         l.castsShadows = StrAttr(*n, "shadows") == "true";
     }
     l.foggy = StrAttr(*n, "noFog") != "true";
+    if (l.kind == "model") l.sprites = StrAttr(*n, "sprites") == "add" ? 2 : n->attr("sprites") ? 1 : 0;
     l.throwsShadow = StrAttr(*n, "noShadow") != "true";
     l.shadowOnly = l.kind == "model" && StrAttr(*n, "shadowOnly") == "true";
     if (l.kind == "text") l.text = ParseText(*n);

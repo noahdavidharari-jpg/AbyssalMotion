@@ -4446,4 +4446,6 @@
     <string name="mesh3d_squares_times">%1$dx mais</string>
     <string name="mesh3d_sheet_hint">Poucos quadrados fazem morros grandes e simples. Muitos fazem detalhe fino. Depois use Deformar, Irregular, para levantar o chão.</string>
     <string name="mesh3d_squares_hint">Divide cada quadrado em quadrados menores, mantendo a grade certinha.</string>
+    <string name="model_param_film" formatted="false">Movimento gravado (%)</string>
+    <string name="effects_every">Todos os efeitos · %1$d</string>
 </resources>
