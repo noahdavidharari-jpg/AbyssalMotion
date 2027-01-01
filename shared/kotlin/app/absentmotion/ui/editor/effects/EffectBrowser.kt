@@ -996,7 +996,7 @@ private fun EffectsCategoryTile(
             slug != null -> Thumbnail(catalog, creators[slug]?.let { creatorPicture(it, packCovers()) }, Modifier.fillMaxSize(), ContentScale.Crop)
             key == "ai" -> AiBackdrop(Modifier.fillMaxSize())
             key == "audio" -> AudioBackdrop(Modifier.fillMaxSize())
-            else -> Thumbnail(catalog, catalog.listed(key).firstOrNull { (!it.isAdded || key == AddedEffectCategory) && key !in it.alsoIn }?.thumbnail, Modifier.fillMaxSize(), ContentScale.Crop)
+            else -> Thumbnail(catalog, catalog.listed(key).firstOrNull { (!it.isAdded || key == AddedEffectCategory) && key !in it.alsoIn }?.thumbnail ?: catalog.definitions.lastOrNull { it.inside && key == AddedEffectCategory }?.thumbnail, Modifier.fillMaxSize(), ContentScale.Crop)
         }
         if (deskLayout) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
         else Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x1A03141F), Color(0xD903141F)))))
