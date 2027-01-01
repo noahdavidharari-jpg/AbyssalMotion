@@ -77,16 +77,17 @@ private fun Scene.taking(made: JSONObject, files: List<String>, source: String, 
     else withStudioScene(made, files, source, start, (totalTime - start).takeIf { it >= 500 } ?: maxOf(usual, StillSceneMs))
 
 /** puts a handed scene in a project that no editor holds, and answers the project to open */
-suspend fun Studio.Made.store(store: ProjectStore): String? = withContext(Dispatchers.IO) {
+suspend fun keepStudioScene(made: Studio.Made, store: ProjectStore): String? = withContext(Dispatchers.IO) {
+    val scene = made.scene
     try {
-        val asked = project.ifEmpty { scene.optString("home") }.ifEmpty { store.newId() }
+        val asked = made.project.ifEmpty { scene.optString("home") }.ifEmpty { store.newId() }
         val old = if (store.exists(asked)) store.load(asked) ?: return@withContext null else null
         val base = old ?: Scene.create(
             scene.optString("name").ifBlank { "3D" }.take(80), scene.optInt("w", 1080).coerceIn(16, 7680), scene.optInt("h", 1920).coerceIn(16, 7680),
             scene.optInt("fps", 30).coerceIn(1, 120), (parseColor("#ff" + scene.optString("bg").removePrefix("#")) ?: 0xFF000000.toInt()),
         )
         if (old != null) runCatching { store.snapshot(asked) }
-        val (files, source) = store.keepStudio(asked, this@store)
+        val (files, source) = store.keepStudio(asked, made)
         store.save(asked, base.taking(scene, files, source, 0, StillSceneMs))
         asked
     } catch (e: Exception) {

@@ -1,3 +1,4 @@
+#include <utility>
 #include <atomic>
 #include "platform_log.h"
 
@@ -3836,8 +3837,13 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
             } else {
                 depth::Flat flat;
                 SeenFlat(l, timeMs, &flat);
-                pass.whole([&drawStack, i, end](SkCanvas*) { drawStack(i, end); }, l.sight.depth, flat);
+                pass.whole([&drawStack, &canvas, i, end](SkCanvas* to) {
+                    SkCanvas* const kept = std::exchange(canvas, to);
+                    drawStack(i, end);
+                    canvas = kept;
+                }, l.sight.depth, flat);
                 pass.sources.back().owner = &l;
+                pass.sources.back().reads = !IsNormal(l.blending) || ReadsBelow(l) || SeesPrevious(layers, l);
             }
         }
         pass.draw(canvas);

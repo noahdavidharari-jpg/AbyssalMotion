@@ -300,7 +300,7 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.snapshotFlow { app.absentmotion.editor.Studio.waiting to (startupChecked && editor == null && !opening && !openingProject) }.collect { (count, free) ->
                 if (count == 0 || !free) return@collect
                 val made = app.absentmotion.editor.Studio.scene(null) ?: return@collect
-                val project = made.store(store)
+                val project = app.absentmotion.editor.keepStudioScene(made, store)
                 projectsChanged++
                 if (project != null) open(project) else Toast.makeText(this@MainActivity, getString(R.string.studio_failed), Toast.LENGTH_LONG).show()
             }

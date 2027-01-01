@@ -654,7 +654,7 @@ bool Pass::buffered(SkCanvas* canvas) const {
     const Layer* first = nullptr;
     bool models = false, several = false, full = false, hazy = false;
     for (const Source& s : sources) {
-        if (!s.xforms.empty() || !s.paint.isSrcOver() || !s.flat.valid) return false;
+        if (s.reads || !s.xforms.empty() || !s.paint.isSrcOver() || !s.flat.valid) return false;
         models = models || !s.positions.empty();
         full = full || s.whole || s.picture;
         several = several || (first && s.owner != first) || s.whole;
@@ -788,7 +788,10 @@ bool Pass::buffered(SkCanvas* canvas) const {
                 look = shown(drawn.get(), box);
             }
         }
-        const sk_sp<SkShader> mine = shown(own.get(), box), held = shown(nears.get(), area);
+        // a copy, since the near image is written again below
+        const sk_sp<SkImage> before = nears->makeImageSnapshot(SkIRect::MakeXYWH((box.left() - area.left()) * (int)fine, (box.top() - area.top()) * (int)fine, box.width() * (int)fine, box.height() * (int)fine));
+        const sk_sp<SkShader> mine = shown(own.get(), box);
+        const sk_sp<SkShader> held = before ? before->makeRawShader(SkTileMode::kDecal, SkTileMode::kDecal, SkSamplingOptions(), SkMatrix::Translate(box.left(), box.top()).preScale(1 / fine, 1 / fine)) : nullptr;
         if (!look || !mine || !held) return false;
         SkRuntimeEffectBuilder b(merge);
         b.child("color") = look;

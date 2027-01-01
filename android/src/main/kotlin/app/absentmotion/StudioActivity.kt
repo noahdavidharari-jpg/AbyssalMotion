@@ -166,7 +166,7 @@ class StudioActivity : ComponentActivity() {
     }
 
     /** called by the page from its own thread */
-    private inner class Host {
+    inner class Host internal constructor() {
         private val open = ConcurrentHashMap<String, FileOutputStream>()
         private var count = 0
 

@@ -74,7 +74,7 @@ struct Source {
     std::function<void(SkCanvas*)> whole;
     Flat flat;
     const Layer* owner = nullptr;
-    bool screen = false;
+    bool screen = false, reads = false;
 };
 
 struct Item {
