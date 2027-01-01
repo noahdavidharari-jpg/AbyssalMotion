@@ -88,6 +88,7 @@ private:
         bool palette = false;
         bool matrix = false;
         bool glyphs = false;
+        bool curves = false;
         std::map<std::string, Anim> defaults;
         std::map<std::string, std::string> texts;
     };

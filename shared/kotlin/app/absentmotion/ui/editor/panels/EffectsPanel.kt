@@ -106,6 +106,8 @@ internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
     val instance = layer.effects.getOrNull(index)
     val definition = instance?.let { catalog.find(it["id"] ?: "") }
     LaunchedEffect(instance == null) { if (instance == null && index >= 0) state.effectIndex = -1 }
+    // a grade has a desk of its own
+    LaunchedEffect(definition?.id) { if (definition?.id == GRADE_ID) state.panel = EditorPanel.Grade }
     var active by remember(layer.id, index, definition?.id) { mutableStateOf(if (definition != null) definition.firstEditable(instance, layer.t) else null) }
     LaunchedEffect(definition) { active = definition?.params?.firstOrNull { it.id == active?.id } }
     var menu by remember { mutableStateOf(false) }

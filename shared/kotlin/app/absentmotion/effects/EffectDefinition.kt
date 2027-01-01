@@ -140,6 +140,8 @@ data class EffectDefinition(
     val pictureFiles: List<String> get() = images.values.filter { it.endsWith(".png") }
     val fromPack: Boolean get() = id.startsWith(AddedEffectPrefix)
     val isAdded: Boolean get() = fromPack && !inside
+    /** a .cube file brought into the app */
+    internal val fromLut: Boolean get() = isAdded && addedAuthor == "LUT"
     internal val folderPicture: String? get() = if (inside) thumbnail else addedPicture
     val thumbnail: String get() = if (inside) "pack/$key.webp" else if (isAdded) addedPicture ?: "added/$key.webp" else "thumb/${shortcut ?: key}.webp"
     val hero: String get() = if (inside) thumbnail else if (isAdded) addedHero ?: thumbnail else "thumb/${shortcut ?: key}.hero.avif"

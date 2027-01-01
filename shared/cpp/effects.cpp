@@ -111,8 +111,8 @@ bool OpaqueFullCover(const Layer& layer, float t, const SkMatrix& placed, const 
 }
 
 bool PreservesAlphaId(const std::string& id) {
-    static const std::array<std::string_view, 20> kSafe = {
-        "absent.exposure", "absent.colorize", "absent.highlightshadow", "absent.brightnesscontrast",
+    static const std::array<std::string_view, 21> kSafe = {
+        "absent.exposure", "absent.grade", "absent.colorize", "absent.highlightshadow", "absent.brightnesscontrast",
         "absent.huesaturation", "absent.saturationvibrance", "absent.temperature", "absent.coloradjust",
         "absent.colorbalance", "absent.colorwheels", "absent.channelmixer", "absent.splittone",
         "absent.duotone", "absent.fourcolor", "absent.levels", "absent.sharpen",
@@ -262,7 +262,7 @@ bool EffectReach(const LayerEffect& e, const std::map<std::string, Anim>* defaul
     if (e.id == "absent.exposure" || e.id == "absent.colorize" || e.id == "absent.highlightshadow" || e.id == "absent.brightnesscontrast" ||
         e.id == "absent.huesaturation" || e.id == "absent.saturationvibrance" || e.id == "absent.temperature" || e.id == "absent.coloradjust" ||
         e.id == "absent.colorbalance" || e.id == "absent.colorwheels" || e.id == "absent.channelmixer" || e.id == "absent.splittone" ||
-        e.id == "absent.duotone" || e.id == "absent.fourcolor" || e.id == "absent.threshold" || e.id == "absent.flicker" || e.id == "absent.wipe") {
+        e.id == "absent.duotone" || e.id == "absent.fourcolor" || e.id == "absent.threshold" || e.id == "absent.flicker" || e.id == "absent.wipe" || e.id == "absent.grade") {
         *reachOut = 0;
         return true;
     }
@@ -377,7 +377,7 @@ bool EffectReach(const LayerEffect& e, const std::map<std::string, Anim>* defaul
 
 template <class Find> bool WholeGlow(const Layer& layer, size_t from, size_t end, float t, const Find& find) {
     static constexpr std::string_view kMeasured[] = {
-        "absent.exposure", "absent.colorize", "absent.highlightshadow", "absent.brightnesscontrast", "absent.huesaturation", "absent.saturationvibrance", "absent.temperature",
+        "absent.exposure", "absent.grade", "absent.colorize", "absent.highlightshadow", "absent.brightnesscontrast", "absent.huesaturation", "absent.saturationvibrance", "absent.temperature",
         "absent.coloradjust", "absent.colorbalance", "absent.colorwheels", "absent.channelmixer", "absent.splittone", "absent.duotone", "absent.fourcolor", "absent.threshold",
         "absent.flicker", "absent.wipe", "absent.longshadow", "absent.softglow", "absent.edgeglow", "absent.fractalwarp", "absent.sharpen", "absent.directionalblur",
         "absent.pixelate", "absent.unsharpmask", "absent.gaussianblur", "absent.volumetricclouds", "absent.pixelsort", "absent.vaporize"};
@@ -412,7 +412,7 @@ const std::unordered_map<std::string_view, std::vector<std::string_view>>& ZoomS
         {"absent.fractalridges", {"offset", "parallax"}}, {"absent.fractalwarp", {"offset", "parallax"}}, {"absent.gaussianblur", {"scale"}}, {"absent.glow", {"radius"}},
         {"absent.gradientmap", {}}, {"absent.gradientoverlay", {"offset"}}, {"absent.grid", {"offset"}}, {"absent.gridrepeat", {}}, {"absent.hexagontilerotate", {"offset"}},
         {"absent.hexagontileshift", {"offset"}}, {"absent.hexagontiling", {"offset"}}, {"absent.highlightshadow", {}}, {"absent.hollowbox", {"position"}}, {"absent.hsl", {}},
-        {"absent.huesaturation", {}}, {"absent.hueshift", {}}, {"absent.innerblur", {"blur"}}, {"absent.innerbulge", {}},
+        {"absent.grade", {}}, {"absent.huesaturation", {}}, {"absent.hueshift", {}}, {"absent.innerblur", {"blur"}}, {"absent.innerbulge", {}},
         {"absent.innerglow", {"blur"}}, {"absent.invert", {}}, {"absent.iridescence", {}}, {"absent.kaleidoscope", {}}, {"absent.lensblur", {}},
         {"absent.lensflare", {}}, {"absent.levels", {}}, {"absent.lightglow", {"blur"}}, {"absent.lightshadow", {}}, {"absent.linearrepeat", {}},
         {"absent.linearstreaks", {"reach"}}, {"absent.longshadow", {"reach"}}, {"absent.lumakey", {}}, {"absent.lumastamp", {}},
@@ -842,7 +842,7 @@ bool Pointwise(const std::string& sksl) {
         size_t name = i;
         while (name > 0 && word(name - 1)) name--;
         const std::string child = sksl.substr(name, i - name);
-        if (child == "palette" || child == "thresholds" || child == "glyphs") continue;
+        if (child == "palette" || child == "thresholds" || child == "glyphs" || child == "curves") continue;
         int depth = 0;
         size_t close = std::string::npos;
         for (size_t k = i + 5; k < sksl.size(); k++) {
@@ -1773,6 +1773,105 @@ sk_sp<SkImage> Owned(std::vector<uint8_t>&& pixels, int w, int h) {
     return SkImages::RasterFromData(info, std::move(data), (size_t)w * 4);
 }
 
+// the curves of a grade, 256 steps wide: red, green and blue with the main curve in them; hue against hue,
+// saturation and light; light against saturation, and saturation against saturation and light
+constexpr int kCurveSteps = 256, kCurveRows = 3;
+
+std::array<float, kCurveSteps> CurveSteps(std::vector<std::pair<float, float>> points, bool round, bool flat) {
+    std::array<float, kCurveSteps> out;
+    std::stable_sort(points.begin(), points.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    points.erase(std::unique(points.begin(), points.end(), [](const auto& a, const auto& b) { return b.first - a.first < 1e-4f; }), points.end());
+    if (points.empty() || (!flat && points.size() < 2)) {
+        for (int i = 0; i < kCurveSteps; i++) out[(size_t)i] = flat ? 0.5f : (float)i / (kCurveSteps - 1);
+        return out;
+    }
+    if (round) {
+        const size_t n = points.size();
+        std::vector<std::pair<float, float>> ring;
+        for (int turn = -1; turn <= 1; turn++) for (size_t i = 0; i < n; i++) ring.push_back({points[i].first + (float)turn, points[i].second});
+        points = std::move(ring);
+    }
+    // a cubic through the points that never passes above or below them
+    const size_t n = points.size();
+    std::vector<float> slope(n, 0), rise(n, 0);
+    for (size_t i = 0; i + 1 < n; i++) rise[i] = (points[i + 1].second - points[i].second) / std::max(points[i + 1].first - points[i].first, 1e-4f);
+    if (n > 1) slope[0] = rise[0], slope[n - 1] = rise[n - 2];
+    for (size_t i = 1; i + 1 < n; i++) {
+        const float a = rise[i - 1], b = rise[i], wa = points[i + 1].first - points[i].first, wb = points[i].first - points[i - 1].first;
+        slope[i] = a * b <= 0 ? 0 : 3 * (wa + wb) / ((2 * wa + wb) / a + (wa + 2 * wb) / b);
+    }
+    size_t k = 0;
+    for (int i = 0; i < kCurveSteps; i++) {
+        const float x = (float)i / (kCurveSteps - 1);
+        while (k + 2 < n && x > points[k + 1].first) k++;
+        float y;
+        if (n == 1 || x <= points[0].first) y = points[0].second;
+        else if (x >= points[n - 1].first) y = points[n - 1].second;
+        else {
+            const float w = points[k + 1].first - points[k].first, u = (x - points[k].first) / w, v = 1 - u;
+            y = (1 + 2 * u) * v * v * points[k].second + u * v * v * w * slope[k] + u * u * (3 - 2 * u) * points[k + 1].second - u * u * v * w * slope[k + 1];
+        }
+        out[(size_t)i] = std::clamp(y, 0.0f, 1.0f);
+    }
+    return out;
+}
+
+uint16_t HalfOf(float v) {
+    uint32_t bits;
+    std::memcpy(&bits, &v, 4);
+    // the curves stay between 0 and 1: below the smallest normal half they are 0
+    return v < 6.2e-5f ? 0 : (uint16_t)((bits + 0x1000 - 0x38000000) >> 13);
+}
+
+sk_sp<SkImage> CurvesFor(const std::string& text) {
+    static std::mutex lock;
+    static std::vector<std::pair<std::string, sk_sp<SkImage>>> made;
+    const std::lock_guard<std::mutex> guard(lock);
+    for (auto at = made.begin(); at != made.end(); ++at) if (at->first == text) {
+        std::rotate(made.begin(), at, at + 1);
+        return made.front().second;
+    }
+    std::map<std::string, std::vector<std::pair<float, float>>> all;
+    for (size_t at = 0; at < text.size();) {
+        const size_t end = std::min(text.find('|', at), text.size()), colon = text.find(':', at);
+        if (colon != std::string::npos && colon < end) {
+            auto& points = all[text.substr(at, colon - at)];
+            const char* p = text.c_str() + colon + 1;
+            const char* const stop = text.c_str() + end;
+            while (p < stop && points.size() < 64) {
+                char* next = nullptr;
+                const float x = std::strtof(p, &next);
+                if (next == p || *next != ',') break;
+                p = next + 1;
+                const float y = std::strtof(p, &next);
+                if (next == p) break;
+                if (std::isfinite(x) && std::isfinite(y)) points.push_back({std::clamp(x, 0.0f, 1.0f), std::clamp(y, 0.0f, 1.0f)});
+                p = *next == ';' ? next + 1 : stop;
+            }
+        }
+        at = end + 1;
+    }
+    const auto line = [&](const char* name, bool round, bool flat) { return CurveSteps(all[name], round, flat); };
+    const auto whole = line("y", false, false), red = line("r", false, false), green = line("g", false, false), blue = line("b", false, false);
+    const auto hh = line("hh", true, true), hs = line("hs", true, true), hl = line("hl", true, true);
+    const auto ls = line("ls", false, true), ss = line("ss", false, true), sl = line("sl", false, true);
+    const auto read = [](const std::array<float, kCurveSteps>& c, float x) {
+        const float at = std::clamp(x, 0.0f, 1.0f) * (kCurveSteps - 1);
+        const int i = std::min((int)at, kCurveSteps - 2);
+        return c[(size_t)i] + (c[(size_t)i + 1] - c[(size_t)i]) * (at - (float)i);
+    };
+    std::vector<uint16_t> half((size_t)kCurveSteps * kCurveRows * 4);
+    for (int i = 0; i < kCurveSteps; i++) {
+        const size_t k = (size_t)i;
+        const float rows[kCurveRows][4] = {{read(red, whole[k]), read(green, whole[k]), read(blue, whole[k]), 1}, {hh[k], hs[k], hl[k], 1}, {ls[k], ss[k], sl[k], 1}};
+        for (size_t row = 0; row < kCurveRows; row++) for (size_t c = 0; c < 4; c++) half[(row * kCurveSteps + k) * 4 + c] = HalfOf(rows[row][c]);
+    }
+    const SkImageInfo info = SkImageInfo::Make(kCurveSteps, kCurveRows, kRGBA_F16_SkColorType, kPremul_SkAlphaType);
+    made.insert(made.begin(), {text, SkImages::RasterFromData(info, SkData::MakeWithCopy(half.data(), half.size() * 2), (size_t)kCurveSteps * 8)});
+    if (made.size() > 32) made.pop_back();
+    return made.front().second;
+}
+
 int Gap(uint32_t c, int r, int g, int b) {
     const int dr = (int)(c >> 16 & 255) - r, dg = (int)(c >> 8 & 255) - g, db = (int)(c & 255) - b;
     return dr * dr + dg * dg + db * db;
@@ -2465,13 +2564,14 @@ std::string EffectRuntime::load(const std::string& xml) {
         d.palette = shader->findChild("palette") != nullptr;
         d.matrix = shader->findChild("thresholds") != nullptr;
         d.glyphs = shader->findChild("glyphs") != nullptr;
+        d.curves = shader->findChild("curves") != nullptr;
         d.shader = std::move(shader);
         if (const char* sides = added ? nullptr : root->attr("sides")) {
             const std::string wrong = compile(sides, &d.sides);
             if (!d.sides) return wrong;
         }
         if (d.pointwise && d.passes.empty() && d.repeat.empty() && d.images.empty() && d.when.empty() &&
-            !d.backdrop && !d.below && !d.extent && !d.blurred && !d.palette && !d.matrix && !d.glyphs) {
+            !d.backdrop && !d.below && !d.extent && !d.blurred && !d.palette && !d.matrix && !d.glyphs && !d.curves) {
             std::string cfSksl = ColorFilterSksl(sksl);
             if (cfSksl.empty()) {
                 cfSksl = ColorFilterSksl(WithoutImported(sksl));
@@ -3237,6 +3337,11 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             }
             if (sk_sp<SkImage> tile = d->matrix ? OnGpu(MatrixFor(method(e, d, t))) : nullptr) {
                 b.child("thresholds") = tile->makeShader(SkTileMode::kRepeat, SkTileMode::kRepeat, SkSamplingOptions());
+            }
+            if (d->curves) {
+                const Property* p = e.prop("curves");
+                const auto plain = d->texts.find("curves");
+                if (sk_sp<SkImage> sheet = OnGpu(CurvesFor(p ? p->text : plain == d->texts.end() ? std::string() : plain->second))) b.child("curves") = sheet->makeRawShader(SkSamplingOptions(SkFilterMode::kLinear));
             }
             float zoom = 1;
             if (d->glyphs) {

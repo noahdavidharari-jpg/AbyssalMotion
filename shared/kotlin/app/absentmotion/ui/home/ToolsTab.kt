@@ -284,7 +284,7 @@ internal fun ToolsTab(modifier: Modifier, store: ProjectStore, settings: AppSett
         } else {
             Spacer(Modifier.height(24.dp))
         }
-        ToolCard(app.absentmotion.ui.editor.ChromeIcons.Modeller, stringResource(R.string.studio_title), stringResource(R.string.studio_about), engine = null, modifier = Modifier) { app.absentmotion.StudioActivity.open(context) }
+        ToolCard(app.absentmotion.ui.editor.ChromeIcons.Modeller, stringResource(R.string.studio_title), stringResource(R.string.studio_about), engine = null, modifier = Modifier, lead = true) { app.absentmotion.StudioActivity.open(context) }
         Spacer(Modifier.height(12.dp))
         if (PlatformFeatures.desktop || LocalWide.current || app.absentmotion.ui.editor.LocalTablet.current) ToolGrid(order, cardFor)
         else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -389,17 +389,19 @@ private fun ToolCard(
     about: String,
     engine: Engine? = null,
     modifier: Modifier = Modifier,
+    lead: Boolean = false,
     onClick: () -> Unit,
 ) {
     val missing = engine == Engine.Missing || engine is Engine.Getting || engine is Engine.Failed
     Row(
-        modifier.fillMaxWidth().heightIn(min = 104.dp).clip(RoundedCornerShape(12.dp)).background(Am.Card)
+        modifier.fillMaxWidth().heightIn(min = if (lead) 124.dp else 104.dp).clip(RoundedCornerShape(12.dp)).background(Am.Card)
+            .then(if (lead) Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Am.Accent.copy(alpha = 0.34f), Am.Accent.copy(alpha = 0.06f)))).border(1.5.dp, Am.Accent, RoundedCornerShape(12.dp)) else Modifier)
             .deskPress(12.dp).clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(56.dp).alpha(if (missing) 0.45f else 1f).background(Am.Navy, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(28.dp), tint = Am.OnNavy)
+        Box(Modifier.size(if (lead) 64.dp else 56.dp).alpha(if (missing) 0.45f else 1f).background(if (lead) Am.Accent else Am.Navy, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(if (lead) 34.dp else 28.dp), tint = if (lead) Am.OnAccent else Am.OnNavy)
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

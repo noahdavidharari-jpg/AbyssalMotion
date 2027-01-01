@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "shared/assets/effects"
 SKIP = {"index.json", "releases.json", "foreign.json", "packs.json"}
 CATEGORIES = {"color", "drawing", "blur", "distort", "procedural", "3d", "move", "repeat", "key", "opacity", "text", "other"}
-KINDS = {"float", "angle", "point", "color", "switch", "choice", "text"}
+KINDS = {"float", "angle", "point", "wheel", "color", "switch", "choice", "text"}
 UNIFORM = re.compile(r"^\s*(?:layout\([^)]*\)\s*)?uniform\s+(\w+)\s+(\w+)\s*;", re.M)
-UNIFORM_TYPES = {"float": {"float"}, "angle": {"float"}, "choice": {"float"}, "switch": {"float"}, "point": {"float2"}, "color": {"float4", "half4"}, "text": set()}
+UNIFORM_TYPES = {"float": {"float"}, "angle": {"float"}, "choice": {"float"}, "switch": {"float"}, "point": {"float2"}, "wheel": {"float3"}, "color": {"float4", "half4"}, "text": set()}
 RESERVED = {"image", "anchor", "size", "time", "screen", "layer", "fromLayer", "toLayer", "imported", "enlarged", "content", "duration", "cycles", "orient", "paletteSize", "paletteSpread", "swatches",
             "beat", "beatTime", "beatIndex", "glyphCount", "glyphColumns", "glyphCell", "visible", "pixel", "sourceInset", "cropped"}
 

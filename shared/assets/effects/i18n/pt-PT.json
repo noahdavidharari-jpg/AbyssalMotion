@@ -4164,6 +4164,165 @@
     }
    }
   },
+  "grade": {
+   "description": "Mesa de color grading completa: log da câmera, exposição e balanço de branco, rodas de cor, curvas, escolha de uma cor só e máscara.",
+   "name": "Color grading",
+   "params": {
+    "amount": {
+     "label": "Força"
+    },
+    "blacks": {
+     "label": "Pretos"
+    },
+    "camera": {
+     "label": "Log da câmera",
+     "options": [
+      "Desligado (Rec.709)",
+      "S-Log3",
+      "S-Log2",
+      "C-Log",
+      "C-Log3",
+      "V-Log",
+      "LogC3",
+      "D-Log",
+      "F-Log",
+      "F-Log2",
+      "N-Log",
+      "Apple Log",
+      "HLG"
+     ]
+    },
+    "contrast": {
+     "label": "Contraste"
+    },
+    "curved": {
+     "label": "Usar curvas"
+    },
+    "curves": {
+     "label": "Curvas"
+    },
+    "exposure": {
+     "label": "Exposição"
+    },
+    "fade": {
+     "label": "Filme desbotado"
+    },
+    "gain": {
+     "label": "Luzes (gain)"
+    },
+    "gamma": {
+     "label": "Meios-tons (gamma)"
+    },
+    "high": {
+     "label": "Só o claro"
+    },
+    "highRange": {
+     "label": "Claro começa em"
+    },
+    "highlights": {
+     "label": "Luzes"
+    },
+    "key": {
+     "label": "Mudar só uma cor"
+    },
+    "keyEdge": {
+     "label": "Borda da escolha"
+    },
+    "keyHue": {
+     "label": "Tom escolhido"
+    },
+    "keyInvert": {
+     "label": "Inverter escolha"
+    },
+    "keyLumHigh": {
+     "label": "Mais claro"
+    },
+    "keyLumLow": {
+     "label": "Mais escuro"
+    },
+    "keySatHigh": {
+     "label": "Cor mais forte"
+    },
+    "keySatLow": {
+     "label": "Cor mais fraca"
+    },
+    "keySoft": {
+     "label": "Suavidade do tom"
+    },
+    "keyWidth": {
+     "label": "Largura do tom"
+    },
+    "lift": {
+     "label": "Sombras (lift)"
+    },
+    "low": {
+     "label": "Só o escuro"
+    },
+    "lowRange": {
+     "label": "Escuro vai até"
+    },
+    "mid": {
+     "label": "Só o meio"
+    },
+    "offset": {
+     "label": "Tudo (offset)"
+    },
+    "pivot": {
+     "label": "Meio do contraste"
+    },
+    "rolloff": {
+     "label": "Luz suave"
+    },
+    "saturation": {
+     "label": "Saturação"
+    },
+    "shadows": {
+     "label": "Sombras"
+    },
+    "showMask": {
+     "label": "Mostrar o que muda"
+    },
+    "temp": {
+     "label": "Temperatura"
+    },
+    "tint": {
+     "label": "Verde / rosa"
+    },
+    "vibrance": {
+     "label": "Vibração"
+    },
+    "whites": {
+     "label": "Brancos"
+    },
+    "winAngle": {
+     "label": "Ângulo da máscara"
+    },
+    "winCenter": {
+     "label": "Posição da máscara"
+    },
+    "winHeight": {
+     "label": "Altura da máscara"
+    },
+    "winInvert": {
+     "label": "Inverter máscara"
+    },
+    "winSoft": {
+     "label": "Suavidade da máscara"
+    },
+    "winWidth": {
+     "label": "Largura da máscara"
+    },
+    "window": {
+     "label": "Máscara",
+     "options": [
+      "Nenhuma",
+      "Círculo",
+      "Retângulo",
+      "Degradê"
+     ]
+    }
+   }
+  },
   "gradientmap": {
    "description": "Volta a colorir a imagem segundo a luminosidade, através de três cores, com repetições e uma fase. Escalar luminosidade multiplica o resultado pela luminosidade da própria imagem.",
    "name": "Mapa de gradiente",

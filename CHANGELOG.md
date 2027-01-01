@@ -21,6 +21,14 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.11.0] - 2027-01-01
+
+### Added
+- Color grading: a desk with lift, gamma, gain, offset and log wheels, ten curves, live scopes, automatic balance, matching to another clip or a photo, a color range, a mask, 28 looks, saved looks, LUTs as steps and input for 12 camera log formats. It opens from the layer tools, or from Add > Object on a layer over the whole video.
+
+### Changed
+- The 3D modeller and color grading are wide, lit tools; Move & Transform and Effects stand out a little.
+
 ## [6.10.1] - 2027-01-01
 
 ### Changed

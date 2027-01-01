@@ -78,6 +78,7 @@ import app.absentmotion.editor.addCamera
 import app.absentmotion.editor.addLight
 import app.absentmotion.editor.addEmptyGroup
 import app.absentmotion.editor.addAdjustmentBlock
+import app.absentmotion.editor.gradeEverything
 import app.absentmotion.editor.addModel
 import app.absentmotion.editor.addNull
 import app.absentmotion.editor.addStage
@@ -217,6 +218,10 @@ private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, 
     val floor = stringResource(R.string.solid_floor)
     val tile = Modifier.size(minOf(70.dp, (maxWidth - 44.dp) / 4), 80.dp)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().height(62.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeadTool(ChromeIcons.Modeller, stringResource(R.string.studio_title), stringResource(R.string.studio_short), Modifier.weight(1f).fillMaxHeight()) { state.openStudio(context, null) }
+            LeadTool(PanelIcons.Grade, stringResource(R.string.grade_title), stringResource(R.string.grade_whole_video), Modifier.weight(1f).fillMaxHeight()) { state.gradeEverything() }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ObjectTile(stringResource(R.string.camera), PanelIcons.Camera, tile, enabled = !state.inGroup) { state.addCamera() }
             ObjectTile(stringResource(R.string.light_layer), PanelIcons.Brightness, tile) { state.addLight() }
@@ -236,7 +241,6 @@ private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, 
                 scope.launch { try { state.addStage(context, floor) } finally { staging = false } }
             }
             ObjectTile(stringResource(R.string.adjustment_block), PanelIcons.Effects, tile) { state.addAdjustmentBlock() }
-            ObjectTile(stringResource(R.string.studio_title), ChromeIcons.Modeller, tile) { state.openStudio(context, null) }
         }
     }
 }
