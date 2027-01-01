@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import app.absentmotion.editor.collageLayers
 import app.absentmotion.editor.selectedCuts
 import app.absentmotion.editor.chosenLayers
 import app.absentmotion.editor.deleteChosen

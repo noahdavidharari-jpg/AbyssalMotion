@@ -497,9 +497,9 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
             }
         }
     }
-    val hintContext = LocalContext.current
+    val hintContext = androidx.compose.ui.platform.LocalContext.current
     val studioHintText = stringResource(R.string.studio_hint)
-    LaunchedEffect(state.studioHint) { if (state.studioHint > 0) android.widget.Toast.makeText(hintContext, studioHintText, android.widget.Toast.LENGTH_LONG).show() }
+    LaunchedEffect(state.studioHint) { if (state.studioHint > 0) app.absentmotion.platform.Toast.makeText(hintContext, studioHintText, app.absentmotion.platform.Toast.LENGTH_LONG).show() }
     var touching by remember { mutableStateOf(false) }
     val touchWatch = Modifier.pointerInput(Unit) {
         awaitPointerEventScope { while (true) touching = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed } }
