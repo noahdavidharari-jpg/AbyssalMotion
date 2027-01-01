@@ -1,0 +1,1 @@
+Import Gold Motion custom effects (.xml) and shaders (.glsl, .frag, .fs, Shadertoy, ISF, GL Transitions), also many at once in a .zip. 50 ready-made presets for pictures, movement and text.

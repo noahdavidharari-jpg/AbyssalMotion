@@ -64,6 +64,10 @@
     <string name="save_a_layer_s_settings_and">Salve as configurações e os quadros-chave de uma camada como predefinição e reutilize-os em qualquer outra camada.</string>
     <string name="no_presets_saved_yet">Nenhuma predefinição salva ainda</string>
     <string name="apply">Aplicar</string>
+    <string name="preset_ready_language">pt</string>
+    <string name="preset_ready_look">Visuais prontos</string>
+    <string name="preset_ready_move">Movimentos prontos</string>
+    <string name="preset_ready_text">Estilos de texto prontos</string>
     <string name="try_a_preset">Experimente uma predefinição</string>
     <string name="drag_to_adjust">Arraste para ajustar</string>
     <string name="show_all_fonts">Mostrar todas as fontes</string>
@@ -3494,10 +3498,19 @@
     </plurals>
     <string name="media_drive_add_folder">Unidade ou pasta</string>
     <string name="media_drive_cannot_open">Não foi possível abrir o seletor de pastas</string>
+    <string name="shader_trouble_unreadable">Não consegui ler o shader deste arquivo.</string>
+    <string name="shader_trouble_none">Não tem shader neste arquivo.</string>
+    <string name="shader_trouble_passes">Precisa de várias passadas, e isso ainda não funciona aqui.</string>
+    <string name="shader_trouble_vertex">Precisa de um vertex shader, e isso ainda não funciona aqui.</string>
+    <string name="shader_trouble_script">Precisa de um script, e isso não funciona aqui.</string>
+    <string name="shader_trouble_picture">Precisa de uma imagem que não veio no arquivo.</string>
+    <string name="shader_trouble_sound">Reage ao som, e isso não funciona aqui.</string>
+    <string name="shader_trouble_built_in">Este já vem no Alight Motion, e o Abyssal Motion tem a versão dele em Efeitos.</string>
+    <string name="shader_trouble_setting">Um dos ajustes dele não funciona aqui.</string>
     <string name="added_effect_category">Mais efeitos</string>
     <string name="added_effect_card">+ Adicionar efeito</string>
     <string name="added_effect_empty_title">Adicione efeitos feitos por outras pessoas</string>
-    <string name="added_effect_empty_body">Abra um arquivo de efeito (.abmfx ou .json) que alguém compartilhou, ou um LUT de cor (.cube). Ele aparece aqui e funciona como qualquer outro efeito.</string>
+    <string name="added_effect_empty_body">Abra um arquivo de efeito que alguém compartilhou: efeito Custom do Gold Motion (.xml), shader (.glsl, .frag, .fs), um .zip com vários, .abmfx, .json ou LUT de cor (.cube). Ele aparece aqui e funciona como qualquer outro efeito.</string>
     <string name="added_effect_safety">Efeitos adicionados são só imagens e ajustes. Eles não podem ler seus arquivos nem acessar a internet.</string>
     <string name="added_effect_guide">Como criar efeitos</string>
     <string name="added_effect_question">Adicionar este efeito?</string>

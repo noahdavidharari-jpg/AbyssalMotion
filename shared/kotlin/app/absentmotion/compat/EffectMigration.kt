@@ -4,6 +4,8 @@ import android.graphics.BitmapFactory
 import app.absentmotion.model.finiteFloat
 import app.absentmotion.effects.EffectCatalog
 import app.absentmotion.effects.EffectDefinition
+import app.absentmotion.effects.ShaderTranslator
+import app.absentmotion.effects.goldEffectId
 import app.absentmotion.model.Keyframe
 import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
@@ -97,6 +99,10 @@ class EffectMigration(
             m["uri"]?.let { it to if (m["orientation"] in setOf("90", "270")) floatArrayOf(h, w) else floatArrayOf(w, h) }
         }.toMap(mutableMapOf<String, FloatArray?>())
         fun visit(node: XmlNode, dims: FloatArray, clipped: Boolean = false): XmlNode {
+            if (node.name == "effect") node["id"]?.let(::goldEffectId)?.let { id ->
+                renamed = true
+                return visit(node.with("id", id).let { n -> n.copy(children = n.children.map { c -> if (c.name == "property") c.with("name", ShaderTranslator.safeName(c["name"].orEmpty())) else c }) }, dims, clipped)
+            }
             val baseRule = if (node.name == "effect") rules[node["id"]] else null
             val chosen = baseRule?.let { r ->
                 (r.prefer + r).firstNotNullOfOrNull { candidate ->

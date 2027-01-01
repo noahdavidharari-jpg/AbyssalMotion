@@ -47,6 +47,9 @@ import app.absentmotion.effects.effectGalleryActiveProfile
 import app.absentmotion.effects.EffectCatalog
 import app.absentmotion.effects.EffectDefinition
 import app.absentmotion.effects.readAddedEffectUri
+import app.absentmotion.effects.readEffectFile
+import app.absentmotion.effects.ShaderProblem
+import app.absentmotion.effects.ShaderTrouble
 import app.absentmotion.effects.withMissingPictures
 import app.absentmotion.engine.EngineThread
 import app.absentmotion.export.formatBytes
@@ -142,7 +145,10 @@ internal class AddedEffectImport(private val context: Context, private val getEn
 
     suspend fun pick(uris: List<Uri>) {
         if (uris.isEmpty()) return
-        present(withContext(Dispatchers.IO) { uris.mapNotNull { readAddedEffectUri(context, it, fromPicker = true) } })
+        val read = withContext(Dispatchers.IO) { uris.map { uri -> uri to readEffectFile(context, uri) } }
+        val shaders = read.mapNotNull { it.second }.flatten()
+        val others = withContext(Dispatchers.IO) { read.filter { it.second == null }.mapNotNull { readAddedEffectUri(context, it.first, fromPicker = true) } }
+        present(others + shaders.map { (_, effect) -> effect.map(::listOf) }, if (others.any { it.isFailure }) null else troubled(shaders.filter { it.second.isFailure }))
     }
 
     suspend fun pickCommunity(file: File, item: CommunityItem, only: Set<String>? = null) {
@@ -222,7 +228,7 @@ internal class AddedEffectImport(private val context: Context, private val getEn
                     item.copy(pictureRef = item.pictureRef ?: refs[item.effect.definition.key])
                 }
             }
-            if (files.any { it.isFailure }) error = problem ?: txt(R.string.added_effect_bad_file)
+            if (files.any { it.isFailure }) error = problem ?: files.firstNotNullOfOrNull { it.exceptionOrNull() as? ShaderProblem }?.let { txt(it.trouble.reason) } ?: txt(R.string.added_effect_bad_file)
         } finally {
             busy = false
         }
@@ -580,6 +586,25 @@ private fun CommunityItem.matches(use: AddedEffectUse) =
     contents.any { it.id == use.id.removePrefix(AddedEffectPrefix) && it.version >= use.version }
 
 private fun packMessage(label: String, reason: Int) = txt(R.string.added_effect_community_message, label, txt(reason))
+
+private val ShaderTrouble.reason: Int get() = when (this) {
+    ShaderTrouble.Unreadable -> R.string.shader_trouble_unreadable
+    ShaderTrouble.NoShader -> R.string.shader_trouble_none
+    ShaderTrouble.Passes -> R.string.shader_trouble_passes
+    ShaderTrouble.Vertex -> R.string.shader_trouble_vertex
+    ShaderTrouble.Script -> R.string.shader_trouble_script
+    ShaderTrouble.Picture -> R.string.shader_trouble_picture
+    ShaderTrouble.Sound -> R.string.shader_trouble_sound
+    ShaderTrouble.BuiltIn -> R.string.shader_trouble_built_in
+    ShaderTrouble.Setting -> R.string.shader_trouble_setting
+}
+
+private fun troubled(rejected: List<Pair<String, Result<*>>>): UiText? {
+    if (rejected.isEmpty()) return null
+    val trouble = rejected.groupingBy { (it.second.exceptionOrNull() as? ShaderProblem)?.trouble ?: ShaderTrouble.Unreadable }.eachCount().maxBy { it.value }.key
+    val names = rejected.take(5).joinToString(", ") { it.first } + if (rejected.size > 5) " +${rejected.size - 5}" else ""
+    return txt(R.string.added_effect_community_message, names, txt(trouble.reason))
+}
 
 private fun skipped(names: List<String>) = names.takeIf { it.isNotEmpty() }?.let {
     txt(R.string.added_effect_skipped, it.joinToString(", "))

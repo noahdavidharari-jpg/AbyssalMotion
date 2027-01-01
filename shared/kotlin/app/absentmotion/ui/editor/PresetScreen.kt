@@ -155,6 +155,10 @@ fun PresetScreen(state: EditorState) {
         value = loadPresetList(store, context)
     }
     val presets = loaded.orEmpty()
+    val language = stringResource(R.string.preset_ready_language)
+    val ready by produceState(emptyList<app.absentmotion.library.ReadyPreset>(), language) {
+        value = withContext(Dispatchers.IO) { app.absentmotion.library.readyPresets(context, language) }
+    }
     var chosen by remember { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf<SavedPreset?>(null) }
     var deleting by remember { mutableStateOf<SavedPreset?>(null) }
@@ -170,7 +174,7 @@ fun PresetScreen(state: EditorState) {
         SideEffect { state.presetsOpen = false }
         return
     }
-    val current = presets.firstOrNull { it.id == chosen }
+    val current = presets.firstOrNull { it.id == chosen } ?: ready.firstOrNull { it.preset.id == chosen }?.preset
     val shown = remember(current) { presetShown(base, current) }
     val scene = remember(shown) { presetScene(state, shown) }
     val length = (shown.endTime - shown.startTime).coerceAtLeast(1)
@@ -308,6 +312,21 @@ fun PresetScreen(state: EditorState) {
                             }
                         }
                     }
+                }
+            }
+            val groups = listOf("look" to R.string.preset_ready_look, "move" to R.string.preset_ready_move, "text" to R.string.preset_ready_text)
+            for ((group, title) in if (base.kind == "text") groups.reversed() else groups) {
+                val own = ready.filter { it.group == group }
+                if (own.isEmpty()) continue
+                item(key = "ready-title-$group") {
+                    Text(stringResource(title), Modifier.padding(top = 8.dp, bottom = 10.dp), color = Am.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                items(own, key = { it.preset.id }) { one ->
+                    Box(
+                        Modifier.padding(bottom = 8.dp).fillMaxWidth().height(44.dp).clip(RowShape).background(if (one.preset.id == chosen) Am.Field else Am.Button)
+                            .clickable { chosen = one.preset.id; pos = 0; playing = true }.padding(horizontal = 12.dp),
+                        Alignment.CenterStart,
+                    ) { Text(one.preset.title, color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }

@@ -136,6 +136,8 @@
                 <data android:pathPattern=".*\\..*\\.xml" />
                 <data android:pathPattern=".*\\.abmfx" />
                 <data android:pathPattern=".*\\.cube" />
+                <data android:pathPattern=".*\\.frag" />
+                <data android:pathPattern=".*\\.glsl" />
                 <data android:pathPattern=".*\\..*\\.abmfx" />
                 <data android:pathPattern=".*\\..*\\.cube" />
                 <data android:pathPattern=".*\\.json" />
@@ -150,6 +152,8 @@
                 <data android:host="*" />
                 <data android:pathPattern=".*\\.abmfx" />
                 <data android:pathPattern=".*\\.cube" />
+                <data android:pathPattern=".*\\.frag" />
+                <data android:pathPattern=".*\\.glsl" />
                 <data android:pathPattern=".*\\..*\\.abmfx" />
                 <data android:pathPattern=".*\\..*\\.cube" />
                 <data android:pathPattern=".*\\.json" />

@@ -64,6 +64,10 @@
     <string name="save_a_layer_s_settings_and">Save a layer\'s settings and keyframes as a preset, then reuse them on any other layer.</string>
     <string name="no_presets_saved_yet">No presets saved yet</string>
     <string name="apply">Apply</string>
+    <string name="preset_ready_language">en</string>
+    <string name="preset_ready_look">Ready looks</string>
+    <string name="preset_ready_move">Ready movement</string>
+    <string name="preset_ready_text">Ready text styles</string>
     <string name="try_a_preset">Try a Preset</string>
     <string name="drag_to_adjust">Drag to Adjust</string>
     <string name="show_all_fonts">Show All Fonts</string>
@@ -3488,10 +3492,19 @@
     </plurals>
     <string name="media_drive_add_folder">Drive or folder</string>
     <string name="media_drive_cannot_open">Could not open folder picker</string>
+    <string name="shader_trouble_unreadable">The shader in this file could not be read.</string>
+    <string name="shader_trouble_none">There is no shader in this file.</string>
+    <string name="shader_trouble_passes">It needs several passes, which is not supported yet.</string>
+    <string name="shader_trouble_vertex">It needs a vertex shader, which is not supported yet.</string>
+    <string name="shader_trouble_script">It needs a script, which is not supported.</string>
+    <string name="shader_trouble_picture">It needs a picture that is not in the file.</string>
+    <string name="shader_trouble_sound">It reacts to sound, which is not supported.</string>
+    <string name="shader_trouble_built_in">This one already comes with Alight Motion, and Abyssal Motion has its own version in Effects.</string>
+    <string name="shader_trouble_setting">One of its settings is not supported.</string>
     <string name="added_effect_category">More Effects</string>
     <string name="added_effect_card">+ Add effect</string>
     <string name="added_effect_empty_title">Add effects made by others</string>
-    <string name="added_effect_empty_body">Open an effect file (.abmfx or .json) that someone shared, or a color LUT (.cube). It shows up here and works like any other effect.</string>
+    <string name="added_effect_empty_body">Open an effect file someone shared: a Gold Motion custom effect (.xml), a shader (.glsl, .frag, .fs), a .zip with many of them, an .abmfx or .json file, or a color LUT (.cube). It appears here and works like any other effect.</string>
     <string name="added_effect_safety">Added effects are only pictures and settings. They can\'t read your files or go online.</string>
     <string name="added_effect_guide">How to make effects</string>
     <string name="added_effect_question">Add this effect?</string>

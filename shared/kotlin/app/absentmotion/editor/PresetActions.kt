@@ -70,7 +70,7 @@ fun applyPreset(target: Layer, preset: Layer, presetId: String? = null): Layer {
     val retimed = target.withPresetSpeed(preset)
     val p = preset.node
     var n = retimed.node
-    if (retimed.kind in STYLED) {
+    if (retimed.kind in STYLED && p["keepStyle"] != "true") {
         n = n.replaced(setOf("border", "shadow") + if (retimed.kind in STROKED && preset.kind in STROKED) setOf("path-stroke") else emptySet(), p)
             .with("blending", p["blending"]).withTransformPart("opacity", p.child("transform")?.child("opacity"))
     }

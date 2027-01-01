@@ -21,6 +21,13 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.5.0] - Abyssal Motion
+
+### Added
+- Added effects: Gold Motion custom effects (.xml with a GLSL shader) and GLSL shaders (.glsl, .frag, .fs) in the Shadertoy, ISF and GL Transitions forms are translated on the phone. A .zip adds many at once. A file that cannot be added says why.
+- Projects that use a Gold Motion custom effect find the added effect.
+- Presets: 50 ready-made presets, 28 looks, 6 movements and 16 text styles. They keep the border, shadow, blending and opacity of the layer.
+
 ## [6.4.0] - Abyssal Motion
 
 ### Added

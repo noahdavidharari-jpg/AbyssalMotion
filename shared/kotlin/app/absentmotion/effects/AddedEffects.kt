@@ -37,6 +37,7 @@ private const val OfficialPackEffects = 500
 private val effectKey = Regex("[a-z0-9-]{1,40}")
 internal val addedEffectKey = Regex("[a-z0-9](?:[a-z0-9]|-(?!-)){0,31}\\.[a-z0-9-]{1,40}")
 internal const val AddedEffectBundleLimit = 32 * 1024 * 1024
+private const val EffectZipMaxBytes = 16 * 1024 * 1024
 
 private val OldCategories = mapOf("stylize" to "drawing", "noise" to "procedural", "beat" to "move")
 
@@ -192,6 +193,8 @@ internal fun readAddedEffectEntries(name: String, input: InputStream, cacheDir: 
 
 private fun readAddedEffectEntries(name: String, bytes: ByteArray, cacheDir: File, official: Boolean = false): List<Pair<String, Result<AddedEffect>>> {
     if (isCubeFile(name)) return listOf(name to runCatching { parseAddedEffect(cubeEffect(name, bytes)) })
+    if (isForeignEffectFile(name)) return listOf(foreignEntry(name, bytes))
+    if (isEffectZip(name)) return foreignZip(bytes)
     val most = if (official) OfficialPackEffects else MaxPackEffects
     require(isAddedEffectFile(name) && bytes.size in 1..(if (official) app.absentmotion.library.OfficialPackMaxBytes.toInt() else AddedEffectMaxBytes))
     if (name.endsWith(".json", ignoreCase = true)) return listOf(effectEntry(name, bytes))
@@ -211,6 +214,49 @@ private fun readAddedEffectEntries(name: String, bytes: ByteArray, cacheDir: Fil
     } finally {
         temp.delete()
     }
+}
+
+private fun isEffectZip(name: String) = name.endsWith(".zip", ignoreCase = true)
+
+private fun foreignEntry(name: String, bytes: ByteArray): Pair<String, Result<AddedEffect>> {
+    val read = runCatching {
+        require(bytes.size in 1..AddedEffectMaxBytes)
+        parseAddedEffect(foreignEffect(name, bytes.toString(Charsets.UTF_8)).toString().toByteArray(Charsets.UTF_8))
+    }.recoverCatching { throw if (it is ShaderProblem) it else if (it is Exception || it is StackOverflowError) ShaderProblem(it.toString()) else it }
+    return (read.getOrNull()?.definition?.name ?: name.substringAfterLast('/')).take(80) to read
+}
+
+private fun foreignZip(bytes: ByteArray): List<Pair<String, Result<AddedEffect>>> {
+    val read = ArrayList<Pair<String, Result<AddedEffect>>>()
+    java.util.zip.ZipInputStream(bytes.inputStream()).use { zip ->
+        while (read.size < MaxPackEffects) {
+            val entry = zip.nextEntry ?: break
+            val name = entry.name.substringAfterLast('/')
+            if (entry.isDirectory || name.startsWith(".") || "__MACOSX" in entry.name || !isForeignEffectFile(name) && !isCubeFile(name)) continue
+            val inside = runCatching { zip.effectBytes(if (isCubeFile(name)) CubeFileMaxBytes else AddedEffectMaxBytes) }.getOrNull() ?: continue
+            if (isCubeFile(name)) read += name to runCatching { parseAddedEffect(cubeEffect(name, inside)) }
+            else if (looksForeignEffect(inside.toString(Charsets.UTF_8))) read += foreignEntry(name, inside)
+        }
+    }
+    require(read.isNotEmpty())
+    val seen = HashSet<String>()
+    return read.filter { (_, effect) -> effect.getOrNull()?.definition?.key?.let(seen::add) ?: true }
+}
+
+internal fun readEffectFile(context: Context, uri: Uri): List<Pair<String, Result<AddedEffect>>>? {
+    val resolver = context.contentResolver
+    val shown = runCatching {
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }.getOrNull().orEmpty().ifEmpty { uri.lastPathSegment.orEmpty().substringAfterLast('/') }
+    if (isAddedEffectFile(shown)) return null
+    if (isEffectZip(shown)) {
+        val bytes = runCatching { resolver.openInputStream(uri)?.use { it.effectBytes(EffectZipMaxBytes) } }.getOrNull() ?: return null
+        return runCatching { foreignZip(bytes) }.getOrNull()
+    }
+    if (!isForeignEffectFile(shown) && '.' in shown) return null
+    val bytes = runCatching { resolver.openInputStream(uri)?.use { it.effectBytes() } }.getOrNull() ?: return null
+    if (!looksForeignEffect(bytes.toString(Charsets.UTF_8))) return null
+    return listOf(foreignEntry(shown.ifEmpty { "effect" }, bytes))
 }
 
 private fun effectEntry(name: String, bytes: ByteArray, key: String? = null): Pair<String, Result<AddedEffect>> {
@@ -233,6 +279,10 @@ internal fun readBundledAddedEffect(entry: String, bytes: ByteArray): Pair<Strin
 }
 
 internal fun readAddedEffectUri(context: Context, uri: Uri, fromPicker: Boolean = false): Result<List<AddedEffect>>? {
+    readEffectFile(context, uri)?.let { read ->
+        val good = read.mapNotNull { it.second.getOrNull() }
+        return if (good.isEmpty()) Result.failure(read.firstNotNullOf { it.second.exceptionOrNull() }) else Result.success(good)
+    }
     val resolver = context.contentResolver
     val name = runCatching {
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
