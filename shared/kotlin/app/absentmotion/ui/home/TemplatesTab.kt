@@ -112,7 +112,7 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
         Spacer(Modifier.height(13.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (sub == 0) {
-                if (savedTemplates.isEmpty()) EmptyText(stringResource(R.string.template_none))
+                if (savedTemplates.isEmpty()) EmptyText(stringResource(R.string.template_none), stringResource(R.string.template_none_about), HomeIcons.TemplatesTab)
                 else if (shownTemplates.isEmpty()) NoMatches(query, R.string.search_no_templates, Modifier.fillMaxWidth().padding(top = 120.dp), Am.Navy, 17.sp)
                 val templateCard: @Composable (SavedTemplate, Modifier) -> Unit = { t, itemModifier ->
                     TemplateCard(
@@ -131,7 +131,7 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
                     items(shownTemplates, key = { it.id }) { templateCard(it, Modifier.animateItem(fadeInSpec = Motion.fast(), placementSpec = Motion.enter(), fadeOutSpec = Motion.exit())) }
                 }
             } else {
-                if (savedPresets.isEmpty()) EmptyText(stringResource(R.string.template_no_presets))
+                if (savedPresets.isEmpty()) EmptyText(stringResource(R.string.template_no_presets), stringResource(R.string.template_no_presets_about), HomeIcons.Squares)
                 else if (shownPresets.isEmpty()) NoMatches(query, R.string.search_no_presets, Modifier.fillMaxWidth().padding(top = 120.dp), Am.Navy, 17.sp)
                 Column(Modifier.fillMaxSize()) {
                     if (savedPresets.isNotEmpty()) Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -191,9 +191,15 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
 }
 
 @Composable
-private fun EmptyText(text: String) {
-    Box(Modifier.fillMaxSize().enterFade()) {
-        Text(text, Modifier.align(Alignment.TopCenter).padding(top = 180.dp), color = Am.Navy, fontSize = 24.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
+private fun EmptyText(text: String, about: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Column(Modifier.fillMaxSize().enterFade().padding(start = 40.dp, end = 40.dp, top = 84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(132.dp).background(Am.Accent.copy(alpha = 0.07f), androidx.compose.foundation.shape.CircleShape), Alignment.Center) {
+            Box(Modifier.size(92.dp).background(Am.Accent.copy(alpha = 0.12f), androidx.compose.foundation.shape.CircleShape), Alignment.Center) {
+                androidx.compose.material3.Icon(icon, null, Modifier.size(42.dp), tint = Am.Accent)
+            }
+        }
+        Text(text, Modifier.padding(top = 20.dp), color = Am.Navy, fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(about, Modifier.padding(top = 6.dp), color = Am.HomeMid, fontSize = 16.sp, lineHeight = 22.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

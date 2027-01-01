@@ -1289,7 +1289,7 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
         val press = remember { MutableInteractionSource() }
         Box(
             Modifier.size(66.dp).pressScale(press).shadow(14.dp, PlusShape, ambientColor = Am.Accent, spotColor = Am.Accent)
-                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Am.Accent, Am.AccentDeep)), PlusShape).clickable(interactionSource = press, indication = null, onClick = onNew),
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Am.AccentLit, Am.Accent)), PlusShape).clickable(interactionSource = press, indication = null, onClick = onNew),
             contentAlignment = Alignment.Center,
         ) {
             Icon(HomeIcons.Plus, stringResource(R.string.home_new_project), Modifier.size(28.dp), tint = Am.OnAccent)

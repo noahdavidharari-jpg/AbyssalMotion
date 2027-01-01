@@ -250,8 +250,8 @@ fun WhatsNewCard(notes: WhatsNew, button: String, links: (String) -> String?, on
             }
         } }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Am.HomeLine))
-        Box(Modifier.padding(16.dp).fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(Am.Navy).clickable(role = Role.Button, onClick = onClose).padding(10.dp), Alignment.Center) {
-            Text(button, color = Am.OnNavy, fontSize = 16.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        Box(Modifier.padding(16.dp).fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(Am.Accent).clickable(role = Role.Button, onClick = onClose).padding(10.dp), Alignment.Center) {
+            Text(button, color = Am.OnAccent, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
     }
 }

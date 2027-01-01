@@ -4689,4 +4689,6 @@
     <string name="speed_tone_stays">Tom não muda</string>
     <string name="studio_back">Voltar ao lugar</string>
     <string name="studio_hint">Este objeto faz parte de uma cena 3D. Para mover, abra Transformação.</string>
+    <string name="template_none_about">Ao exportar, ligue a cópia como modelo. Ela aparece aqui.</string>
+    <string name="template_no_presets_about">Abra uma camada, vá a Predefinições e guarde o visual dela. Ele aparece aqui.</string>
 </resources>

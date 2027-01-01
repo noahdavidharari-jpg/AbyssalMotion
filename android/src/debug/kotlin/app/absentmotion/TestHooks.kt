@@ -84,7 +84,7 @@ internal object TestHooks {
             "play" -> state.playing = true
             "studio" -> app.absentmotion.StudioActivity.open(activity)
             "silence", "duck" -> state.soundTool = page
-            "many" -> { state.selectedId = null; app.absentmotion.editor.MultiSelect.ids = state.scene.layers.filter { it.kind == "shape" }.map { it.id }.toSet() }
+            "many" -> { state.selectedId = null; app.absentmotion.editor.MultiSelect.active = true; app.absentmotion.editor.MultiSelect.ids = state.scene.layers.filter { it.kind == "shape" }.map { it.id }.toSet() }
         }
     }
 

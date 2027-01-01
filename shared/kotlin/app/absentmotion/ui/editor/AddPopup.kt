@@ -124,7 +124,7 @@ internal fun AddPill(state: EditorState, modifier: Modifier = Modifier) {
     val press = remember { MutableInteractionSource() }
     Box(modifier.padding(bottom = 10.dp).tutorialGuard().clickable(interactionSource = press, indication = null) { state.addOpen = true }.padding(4.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.height(46.dp).pressScale(press).shadow(8.dp, RoundedCornerShape(23.dp)).background(Brush.horizontalGradient(listOf(Am.Accent, Am.AccentDeep)), RoundedCornerShape(23.dp)).padding(start = 16.dp, end = 22.dp),
+            Modifier.height(46.dp).pressScale(press).shadow(8.dp, RoundedCornerShape(23.dp)).background(Brush.verticalGradient(listOf(Am.AccentLit, Am.Accent)), RoundedCornerShape(23.dp)).padding(start = 16.dp, end = 22.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(ChromeIcons.Plus, stringResource(R.string.add_layer), Modifier.size(22.dp), tint = Am.OnAccent)

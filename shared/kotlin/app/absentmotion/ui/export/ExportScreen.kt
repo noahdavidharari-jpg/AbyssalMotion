@@ -579,11 +579,11 @@ internal fun ExportBar(enabled: Boolean, blocked: UiText?, pill: Boolean, group:
             contentAlignment = Alignment.Center,
         ) { Text(blocked?.text() ?: stringResource(if (group) R.string.export_group else R.string.export), Modifier.padding(horizontal = 12.dp), color = if (blocked == null) Am.OnAccent else Navy, fontWeight = FontWeight.Medium, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(10.sp, 16.sp, 0.5.sp)) }
         else Box(
-            Modifier.fillMaxWidth().height(50.dp).shadow(4.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp))
-                .background(animatedColor(if (blocked == null) Navy else lerp(Navy, Am.Card, 0.8f)))
+            Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(16.dp))
+                .background(animatedColor(if (blocked == null) Am.Accent else lerp(Navy, Am.Card, 0.8f)))
                 .clickable(enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
-        ) { Text(blocked?.text() ?: stringResource(if (group) R.string.export_group else R.string.export), Modifier.padding(horizontal = 10.dp), color = if (blocked == null) Am.OnNavyAccent else Navy, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.sp, if (blocked == null) 21.sp else 18.sp, 0.5.sp)) }
+        ) { Text(blocked?.text() ?: stringResource(if (group) R.string.export_group else R.string.export), Modifier.padding(horizontal = 10.dp), color = if (blocked == null) Am.OnAccent else Navy, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp)) }
     }
 }
 
@@ -637,8 +637,8 @@ private fun Radio(selected: Boolean) {
     Canvas(Modifier.size(28.dp)) {
         val r = size.minDimension / 2
         drawCircle(Navy, r - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
-        drawCircle(Navy, r, alpha = on)
-        drawCircle(Am.OnNavyAccent, r - 4.dp.toPx(), alpha = on)
+        drawCircle(Am.Accent, r, alpha = on)
+        drawCircle(Am.OnAccent, r * 0.38f, alpha = on)
     }
 }
 

@@ -4677,4 +4677,6 @@
     <string name="speed_tone_stays">Tone stays</string>
     <string name="studio_back">Back in place</string>
     <string name="studio_hint">This object belongs to a 3D scene. To move it, open Transform.</string>
+    <string name="template_none_about">When you export, turn on the copy as a template. It will show up here.</string>
+    <string name="template_no_presets_about">Open a layer, go to Presets and save its look. It will show up here.</string>
 </resources>
