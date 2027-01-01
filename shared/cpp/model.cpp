@@ -1735,7 +1735,7 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
                 near = std::min(near, at.z - ball.radius);
                 far = std::max(far, at.z);
                 const bool close = point && at.z < 1.2f * ball.radius;
-                const float size = close ? 0 : room + ball.radius * (point ? lamp.focal / (at.z - ball.radius) : 1 / at.w);
+                const float size = close ? 0 : room + ball.radius * (point ? lamp.focal / (at.z - ball.radius) : lamp.focal / at.w);
                 cast.join(close ? SkRect::MakeLTRB(-widest, -widest, widest, widest) : SkRect::MakeLTRB(at.x / at.w - size, at.y / at.w - size, at.x / at.w + size, at.y / at.w + size));
             }
             if (point && !cast.intersect(SkRect::MakeLTRB(-widest, -widest, widest, widest))) continue;

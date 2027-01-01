@@ -33,6 +33,7 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ### Fixed
 - Point lights were placed wrongly on large floors seen in perspective.
+- Shadows from a directional light were cut off on floors much larger than the object.
 
 ## [6.8.1] - Abyssal Motion
 
