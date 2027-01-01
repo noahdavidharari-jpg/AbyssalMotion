@@ -28,6 +28,7 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ### Changed
 - The 3D modeller and color grading are wide, lit tools; Move & Transform and Effects stand out a little.
+- Large 3D scenes: the graphics memory of a frame has a limit, the triangles of a scene are shared among its models, models are simplified with their outlines and drawings kept, and Settings > Advanced has a light mode for 3D that turns itself on after such a scene closes the app.
 
 ## [6.10.1] - 2027-01-01
 
