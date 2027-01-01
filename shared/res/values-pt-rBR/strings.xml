@@ -2611,6 +2611,9 @@
     <string name="motion_rotate">Rotação</string>
     <string name="model_choose_file">Escolha um arquivo .obj, .glb, .gltf ou .stl, com seus .mtl, .bin e imagens, se houver</string>
     <string name="model_simplified">Este modelo tem %1$s triângulos, então é mostrado simplificado com no máximo %2$s</string>
+    <string name="settings_light_solids">Modo leve do 3D</string>
+    <string name="settings_light_solids_note">Para cenas 3D grandes: modelos mais simples, texturas menores e sombras mais suaves, na edição e no vídeo final. Liga sozinho se uma cena 3D pesada fechar o app.</string>
+    <string name="crash_lighter">Para não acontecer de novo, liguei o modo leve do 3D. Você pode desligar nas Configurações, em Avançado.</string>
     <string name="settings_model_detail">Modelos 3D com mais detalhes</string>
     <string name="settings_model_detail_note">Mostrar modelos 3D com até %1$s triângulos em vez de %2$s. A edição pode ficar mais lenta.</string>
     <string name="model_detail_ask_title">Mostrar este modelo com mais detalhes?</string>

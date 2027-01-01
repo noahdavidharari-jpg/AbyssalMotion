@@ -697,7 +697,7 @@ bool Pass::buffered(SkCanvas* canvas) const {
     SkCanvas* const target = Shifted::Target(canvas);
     const bool gpu = target->recordingContext() || target->recorder();
     const float pixels = (float)area.width() * (float)area.height();
-    const float fine = pixels <= (gpu ? (SmallDevice() || FastShutterBlur() ? 5e5f : 2.3e6f) : 3e6f) ? 2 : 1;
+    const float fine = pixels <= (gpu ? (SmallDevice() || FastShutterBlur() || Solids().light ? 5e5f : 2.3e6f) : 3e6f) ? 2 : 1;
     const auto make = [&](const SkIRect& box, bool color) {
         sk_sp<SkSurface> surface;
         for (const SkColorType type : {kR16G16_float_SkColorType, kRGBA_F16_SkColorType}) {
@@ -748,7 +748,16 @@ bool Pass::buffered(SkCanvas* canvas) const {
         const Source& s = sources[k];
         if (s.sprites && step.faces.empty()) continue;
         SkIRect box = spread[k].roundOut();
+        if (s.sprites) {
+            SkRect slice = SkRect::MakeEmpty();
+            for (size_t i = 0; i < step.faces.size(); i++) {
+                const SkRect one = s.matrix.mapRect(SkRect::BoundsOrEmpty({&s.positions[(size_t)step.faces[i] * 3], 3}));
+                slice = i == 0 ? one : SkRect::MakeLTRB(std::min(slice.fLeft, one.fLeft), std::min(slice.fTop, one.fTop), std::max(slice.fRight, one.fRight), std::max(slice.fBottom, one.fBottom));
+            }
+            box = slice.roundOut();
+        }
         if (!box.intersect(area)) continue;
+        SolidLoad((uint64_t)box.width() * (uint64_t)box.height() * (uint64_t)(fine * fine) * (s.screen ? 8 : 12) + step.faces.size() * 3 * (s.screen ? 32 : 80));
         const sk_sp<SkSurface> own = make(box, false);
         if (!own) return false;
         SkPaint mark;

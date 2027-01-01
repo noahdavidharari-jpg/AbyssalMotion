@@ -124,6 +124,7 @@ public:
 
     virtual void setAccurateBlur(bool on) = 0;
     virtual void setMoving(bool on) = 0;
+    virtual void setLightSolids(bool on) = 0;
 
     virtual int renderFrame(Target* target, double timeMs, uint32_t background, int64_t presentTimeNs) = 0;
 

@@ -95,6 +95,7 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
 
     fun setAccurateBlur(on: Boolean) = nativeSetAccurateBlur(handle, on)
     fun setMoving(on: Boolean) = nativeSetMoving(handle, on)
+    fun setLightSolids(on: Boolean) = nativeSetLightSolids(handle, on)
 
     fun renderFrame(target: Long, timeMs: Double, background: Int, presentTimeNs: Long): Int =
         nativeRenderFrame(handle, target, timeMs, background, presentTimeNs)
@@ -225,6 +226,7 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
         )
         @JvmStatic private external fun nativeSetAccurateBlur(engine: Long, on: Boolean)
         @JvmStatic private external fun nativeSetMoving(engine: Long, on: Boolean)
+        @JvmStatic private external fun nativeSetLightSolids(engine: Long, on: Boolean)
         @JvmStatic external fun nativeStopPreview()
         @JvmStatic external fun nativeMemoryState(): Int
         @JvmStatic external fun nativeGraphicsMegabytes(): Int

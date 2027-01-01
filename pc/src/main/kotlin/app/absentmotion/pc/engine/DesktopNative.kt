@@ -103,6 +103,7 @@ object DesktopNative {
     external fun setAccurateBlur(handle: Long, on: Boolean)
     external fun setPlaying(handle: Long, on: Boolean)
     external fun setMoving(handle: Long, on: Boolean)
+    external fun setLightSolids(handle: Long, on: Boolean)
     external fun stopPreview()
     external fun propertyNumbers(handle: Long, layerId: Long, effect: Int, name: String, timeMs: Double): FloatArray?
     external fun layerMatrix(handle: Long, id: Long, timeMs: Double): FloatArray?

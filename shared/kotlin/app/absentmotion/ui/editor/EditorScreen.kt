@@ -151,6 +151,7 @@ internal fun EditorSession(state: EditorState, scope: CoroutineScope) {
 @Composable
 internal fun EditorUpkeep(state: EditorState) {
     LaunchedEffect(state) { app.absentmotion.media.ModelDetail.budget.drop(1).collect { state.engine.refreshMedia() } }
+    LaunchedEffect(state) { app.absentmotion.media.ModelDetail.light.drop(1).collect { state.engine.refreshMedia() } }
     LaunchedEffect(state.selectedId) {
         state.beatMarkersOpen = false
         state.beatLinkOpen = false

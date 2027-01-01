@@ -371,7 +371,7 @@ bool ThrownBall(const Sight& sight, const Layer& thrower, double timeMs, SkV3* m
 bool AimLamp(const Light& light, SkV3 middle, float room, Lamp* lamp);
 SkM44 LampMatrix(const Lamp& lamp, int width, int height);
 Layer LitLayer(const Sight& sight, const Layer& layer, const Lamp& lamp);
-void DrawThrowers(SkCanvas* canvas, const Layer& model, const Lamp& lamp, double timeMs, const MediaPictures& pictures);
+void DrawThrowers(SkCanvas* canvas, const Layer& model, const Lamp& lamp, double timeMs, const MediaPictures& pictures, const std::function<bool(const Layer&)>& near = {});
 bool CastOnto(const Layer& receiver, const Layer& thrower, const Light& light, double timeMs, Cast* cast);
 
 struct Echo {
@@ -666,6 +666,21 @@ void SetLayerBreak(const std::function<void()>* each);
 void SetBreakEvery(bool every);
 const std::function<void()>* LayerBreak();
 void KeepLayer(SkCanvas* canvas);
+// 3D models share one frame: what they ask of the card is counted, and past the room the work so far is finished and its memory comes back
+struct SolidCare {
+    int models = 0;
+    bool light = false;
+    uint64_t room = 0, pictures = 0;
+    const std::function<void()>* relief = nullptr;
+    sk_sp<SkImage> around;
+    uint32_t aroundOf = 0;
+    int aroundWide = 0;
+};
+void SetSolidCare(const SolidCare& care);
+SolidCare& Solids();
+void SolidLoad(uint64_t bytes);
+int SolidFine(double pixels, int wanted);
+int CountSolids(const std::vector<Layer>& layers, double timeMs);
 constexpr uint64_t kSmallMemoryBytes = 5ull << 30;
 void SetMemoryTight(bool tight);
 bool MemoryTight();

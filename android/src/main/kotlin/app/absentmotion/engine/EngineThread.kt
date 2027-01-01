@@ -515,7 +515,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         if (drawing != null && next.node !== mediaScene?.node) NativeEngine.nativeStopPreview()
         if (next.node !== mediaScene?.node) still = null
         pendingScene.set(next)
-        val budget = app.absentmotion.media.ModelDetail.budget.value
+        val budget = app.absentmotion.media.ModelDetail.chosen
         val fresh = next.node !== walkNode || budget != walkBudget
         if (fresh) {
             effectAudio.update(next)
@@ -724,12 +724,15 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         }
     }
 
-    suspend fun setModel(uri: String, mesh: Mesh?, textures: List<Bitmap?>): Boolean = withContext(dispatcher) {
+    suspend fun setModel(uri: String, mesh: Mesh?, textures: List<Bitmap?>, last: Boolean = true): Boolean = withContext(dispatcher) {
         if (closed) return@withContext false
         val engine = engine()
         textures.forEachIndexed { k, bitmap -> engine.setPicture("$uri#$k", bitmap) }
-        engine.setModel(uri, mesh).also { if (mesh != null) { engine.forgetHeld(); pictureRevision.update { it + 1 } }; renderNow() }
+        engine.setModel(uri, mesh).also { if (mesh != null) { engine.forgetHeld(); pictureRevision.update { it + 1 } }; if (last) renderNow() }
     }
+
+    /** gives the card's memory back while another heavy page is in front */
+    fun rest() { handler.post { if (!closed && !capturing) runCatching { engine?.trim() } } }
 
     suspend fun setPicture(uri: String, buffer: HardwareBuffer, layerId: Long = 0, opaque: Boolean = true): Boolean = withContext(dispatcher) {
         if (closed) return@withContext false
@@ -777,6 +780,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                 engine().setSpaceView(null)
                 engine().setAccurateBlur(it.accurateBlur)
                 engine().setMoving(playing || it.moving)
+                engine().setLightSolids(app.absentmotion.media.ModelDetail.light.value)
             }
             pendingScene.take(scene)?.let { setEngineScene(it) }
             effectAudio.install(engine())

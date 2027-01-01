@@ -373,7 +373,7 @@ private fun versionMoment(time: Long, now: Long, today: Int, yesterday: Int, oth
 
 @Composable
 internal fun ClosedDialog(
-    crash: CrashEntry?, recoveryTitle: String?, outdated: Outdated?, onRestore: () -> Unit, onDiscard: () -> Unit, onClose: () -> Unit,
+    crash: CrashEntry?, recoveryTitle: String?, outdated: Outdated?, onRestore: () -> Unit, onDiscard: () -> Unit, onClose: () -> Unit, lighter: Boolean = false,
 ) {
     val recovering = recoveryTitle != null
     var reporting by remember { mutableStateOf(false) }
@@ -381,6 +381,7 @@ internal fun ClosedDialog(
     if (adaptiveWindowIsWide()) {
         SafetyNotice(stringResource(R.string.absentmotion_closed_unexpectedly), { if (!recovering) onClose() }, body = {
             if (crash != null) Text(closedText(crash.time, locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).text() + " " + stringResource(crash.reason.sentence), color = Am.Navy)
+            if (lighter) Text(stringResource(R.string.crash_lighter), Modifier.padding(top = 8.dp), color = Am.Navy)
             OutdatedHint(outdated, Modifier.padding(top = 8.dp))
             if (recoveryTitle != null) Text(
                 stringResource(R.string.safety_recovery_body, recoveryTitle.ifBlank { stringResource(R.string.recovery_your_project) }),
@@ -400,6 +401,7 @@ internal fun ClosedDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (crash != null) Text(closedText(crash.time, locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).text() + " " + stringResource(crash.reason.sentence), color = Am.Navy)
+                if (lighter) Text(stringResource(R.string.crash_lighter), Modifier.padding(top = 8.dp), color = Am.Navy)
                 OutdatedHint(outdated, Modifier.padding(top = 8.dp))
                 if (recoveryTitle != null) Text(
                     stringResource(R.string.safety_recovery_body, recoveryTitle.ifBlank { stringResource(R.string.recovery_your_project) }),

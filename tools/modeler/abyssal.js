@@ -550,12 +550,14 @@ async function abSend() {
       abCover('Guardando a cena…');
     }
     const ids = [];
-    for (const [i, f] of pack.files.entries()) { abCover(`Guardando ${i + 1} de ${pack.files.length + 1}…`); ids.push(await abPut(exportName(f.name) + '.' + (f.ext || 'glb'), f.data)); }
+    for (const [i, f] of pack.files.entries()) { abCover(`Guardando ${i + 1} de ${pack.files.length + 1}…`); ids.push(await abPut(exportName(f.name) + '.' + (f.ext || 'glb'), f.data)); f.data = null; }
     if (!abInEditor()) pack.manifest.home = S.link.home ||= AB.info.fresh;
     S.link.sent = pack.manifest.parts.map((p) => p.id);
     const z = await serializeProject(); await abKeep(z);
     pack.manifest.files = ids; pack.manifest.source = await abPut('cena.cena3d', z);
     AB.host.finish(JSON.stringify(pack.manifest));
+    // the card's memory goes to the editor now, not when the page is collected
+    try { G.renderer.forceContextLoss(); } catch (e) { void e; }
   } catch (e) { console.error(e); toast('Não consegui levar a cena: ' + (e && e.message || e), 5000); } finally { AB.busy = false; abCover(null); }
 }
 

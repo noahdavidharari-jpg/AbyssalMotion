@@ -67,6 +67,7 @@ class NativeEngine(backend: Backend = Backend.GANESH, processor: Boolean = false
     fun setAccurateBlur(on: Boolean) = DesktopNative.setAccurateBlur(handle, on)
     fun setPlaying(on: Boolean) = DesktopNative.setPlaying(handle, on)
     fun setMoving(on: Boolean) = DesktopNative.setMoving(handle, on)
+    fun setLightSolids(on: Boolean) = DesktopNative.setLightSolids(handle, on)
     fun trim() { if (handle != 0L) DesktopNative.trim(handle) }
     fun release() { if (handle != 0L) DesktopNative.release(handle) }
     fun releaseBuffers() = trim()

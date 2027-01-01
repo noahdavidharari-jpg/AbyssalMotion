@@ -520,6 +520,9 @@ internal fun PreviewCopyRows(settings: AppSettings) {
 
 @Composable
 internal fun PlaybackAdvancedRows(settings: AppSettings) {
+    SwitchRow(stringResource(R.string.settings_light_solids), settings.lightSolids, enabled = true) { settings.lightSolids = it }
+    Text(stringResource(R.string.settings_light_solids_note), Modifier.padding(horizontal = 10.dp), color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp)
+    Divider(10.dp)
     SwitchRow(stringResource(R.string.settings_model_detail), settings.highDetailModels, enabled = true) { settings.highDetailModels = it }
     Text(stringResource(R.string.settings_model_detail_note, triangles(MODEL_HIGH_DETAIL_BUDGET), triangles(MODEL_TRIANGLE_BUDGET)), Modifier.padding(horizontal = 10.dp),
         color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp)

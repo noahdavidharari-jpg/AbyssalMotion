@@ -90,7 +90,35 @@ fun triangles(count: Int): String = java.text.NumberFormat.getIntegerInstance().
 object ModelDetail {
     val budget = MutableStateFlow(MODEL_TRIANGLE_BUDGET)
     val high: Boolean get() = budget.value > MODEL_TRIANGLE_BUDGET
+
+    /** fewer triangles, smaller pictures and softer shadows, for scenes that would close the app */
+    val light = MutableStateFlow(false)
+    val chosen: Pair<Int, Boolean> get() = budget.value to light.value
+
+    /** the most one model may have, and all the models of a scene together, in a device with [memory] bytes */
+    fun limits(memory: Long): Pair<Int, Int> {
+        val gigabytes = memory / 1e9
+        val room = if (gigabytes < 4.6) 90_000 else if (gigabytes < 6.6) 150_000 else 220_000
+        return if (light.value) 25_000 to room / 2 else if (high) budget.value to room * 2 else budget.value to room
+    }
 }
+
+/** triangles of a GLB, read from its first part alone; null when it is another kind of file */
+fun glbFaces(head: ByteArray): Int? = runCatching {
+    fun word(at: Int) = (0..3).sumOf { (head[at + it].toInt() and 255).toLong() shl (8 * it) }
+    if (word(0) != 0x46546C67L) return null
+    val json = JSONObject(String(head, 20, minOf(word(12).toInt(), head.size - 20)))
+    val meshes = json.getJSONArray("meshes"); val accessors = json.getJSONArray("accessors")
+    val used = IntArray(meshes.length())
+    json.optJSONArray("nodes")?.let { nodes -> for (i in 0 until nodes.length()) nodes.getJSONObject(i).optInt("mesh", -1).takeIf { it in used.indices }?.let { used[it]++ } }
+    (0 until meshes.length()).sumOf { m ->
+        val parts = meshes.getJSONObject(m).getJSONArray("primitives")
+        maxOf(1, used[m]) * (0 until parts.length()).sumOf { p ->
+            val part = parts.getJSONObject(p)
+            accessors.getJSONObject(if (part.has("indices")) part.getInt("indices") else part.getJSONObject("attributes").getInt("POSITION")).getInt("count") / 3
+        }
+    }
+}.getOrNull()
 
 internal const val MODEL_WORK_LIMIT = 16_000_000L
 private const val MODEL_BYTES_PER_WORK = 96L
@@ -954,8 +982,23 @@ object GltfReader {
     }
 }
 
+private const val MOST_TO_SIMPLIFY = 1_200_000
+
 fun decimated(mesh: Mesh, budget: Int): Mesh {
     if (mesh.triangleCount <= budget || mesh.film != null) return mesh
+    val start = if (mesh.triangleCount > MOST_TO_SIMPLIFY) gathered(mesh, MOST_TO_SIMPLIFY * 2 / 3) else mesh
+    val made = try { simplified(start, budget) } catch (_: OutOfMemoryError) { null }
+    return if (made == null) gathered(start, budget) else if (made.triangleCount > budget) gathered(made, budget) else made
+}
+
+/** how many triangles each model of a scene may have, so that all of them together fit in [room]: the small ones stay whole, only the large ones give */
+fun sceneShare(counts: Collection<Int>, each: Int, room: Int): Int =
+    SHARES.firstOrNull { it <= each && counts.sumOf { n -> min(n, it).toLong() } <= room } ?: min(each, SHARES.last())
+
+private val SHARES = intArrayOf(MODEL_HIGH_DETAIL_BUDGET, 75_000, MODEL_TRIANGLE_BUDGET, 35_000, 25_000, 18_000, 12_000, 8_000, 5_000, 3_000)
+
+internal fun gathered(mesh: Mesh, budget: Int): Mesh {
+    if (mesh.triangleCount <= budget) return mesh
     var best: Mesh? = null
     var low = 0
     var high = 4097

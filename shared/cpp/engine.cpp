@@ -329,6 +329,7 @@ public:
     }
     void setAccurateBlur(bool on) override { fAccurateBlur = on; }
     void setMoving(bool on) override { fMoving = on; }
+    void setLightSolids(bool on) override { fLightSolids = on; }
     int renderFrame(Target*, double timeMs, uint32_t background, int64_t presentTimeNs) override;
     int renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t background) override;
     void releaseBuffers() override;
@@ -374,7 +375,14 @@ private:
     bool initGl(std::string* error);
     bool gl() const { return fBackend == Backend::kGaneshGL; }
     GpuContext gpuContext() const { return {fGraphite.get(), fRecorder.get(), fGanesh.get()}; }
-    int glFrame(Target*, int64_t presentTimeNs, bool sync, const std::function<void(SkCanvas*)>& paint);
+    int glFrame(Target*, int64_t presentTimeNs, bool sync, const std::function<void(SkCanvas*)>& paint, double timeMs);
+    struct SolidFrame {
+        SolidFrame(EngineImpl* engine, double timeMs, bool breaks);
+        ~SolidFrame();
+        SolidFrame(const SolidFrame&) = delete;
+        SolidFrame& operator=(const SolidFrame&) = delete;
+        std::function<void()> relief;
+    };
     sk_sp<SkSurface> wrapSwapchainImage(VkImage, VkFormat, VkImageUsageFlags, int w, int h);
     using MediaKey = std::pair<std::string, int64_t>;
     struct ImportedTexture;
@@ -414,7 +422,7 @@ private:
     bool fNoGrab = false;
     bool fCameraView = true;
     SpaceView fSpaceView;
-    bool fAccurateBlur = false, fMoving = false;
+    bool fAccurateBlur = false, fMoving = false, fLightSolids = false;
     ShownPreview fShown;
     SweepPace fSweep;
     std::vector<VkSemaphore> fFailedSemaphores;
@@ -1643,6 +1651,24 @@ bool EngineImpl::moshFrame(const std::string& uri, int64_t layerId, int step, AH
     return true;
 }
 
+// how much of the card's memory the 3D of one frame may hold before what is done so far is finished and given back
+EngineImpl::SolidFrame::SolidFrame(EngineImpl* engine, double timeMs, bool breaks) {
+    SolidCare care;
+    care.models = CountSolids(engine->fScene.layers, timeMs);
+    if (care.models == 0) return;
+    constexpr uint64_t kMega = 1ull << 20;
+    const uint64_t total = engine->fTotalMemory ? engine->fTotalMemory : 4096 * kMega;
+    const bool tight = MemoryTight(), moving = !engine->fExporting && engine->fMoving;
+    care.light = engine->fLightSolids;
+    care.room = std::clamp<uint64_t>(total / (engine->fExporting ? 16 : 24), 96 * kMega, 512 * kMega) / (care.light || tight ? 2 : 1);
+    care.pictures = (engine->fExporting ? 600 : moving ? 48 : 256) * kMega / (tight || SmallDevice() ? 3 : 1);
+    relief = [engine] { engine->flushPartial(true); };
+    care.relief = breaks ? &relief : nullptr;
+    SetSolidCare(care);
+}
+
+EngineImpl::SolidFrame::~SolidFrame() { SetSolidCare({}); }
+
 int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx, float dy,
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
     const LayerEffects fx = this->layerEffects(timeMs);
@@ -1761,7 +1787,10 @@ int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t ba
         const LayerEffects fx = this->layerEffects(timeMs);
         const std::function<void()> flush = [this] { this->flushPartial(); };
         SetLayerBreak(&flush);
-        DrawScene(canvas, fScene, timeMs, this->pictures(), &fx);
+        {
+            const SolidFrame solids(this, timeMs, true);
+            DrawScene(canvas, fScene, timeMs, this->pictures(), &fx);
+        }
         SetLayerBreak(nullptr);
     }
     if (fGpuFailed) return -1000;
@@ -2111,6 +2140,7 @@ bool EngineImpl::still(double timeMs, int width, int height, std::vector<uint8_t
     return this->offscreen(width, height, false, [&](SkCanvas* canvas) {
         canvas->scale((float)width / fScene.width, (float)height / fScene.height);
         const LayerEffects fx = this->layerEffects(timeMs);
+        const SolidFrame solids(this, timeMs, true);
         DrawScene(canvas, fScene, timeMs, this->pictures(), &fx);
     }, rgba);
 }
@@ -2123,6 +2153,7 @@ bool EngineImpl::previewStill(double timeMs, int width, int height, bool accurat
         canvas->scale((float)width / fScene.width, (float)height / fScene.height);
         const LayerEffects fx = this->layerEffects(timeMs);
         SetFastShutterBlur(!accurateBlur);
+        const SolidFrame solids(this, timeMs, true);
         DrawScene(canvas, fScene, timeMs, this->pictures(), &fx);
         SetFastShutterBlur(false);
     }, rgba);
@@ -2278,7 +2309,7 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
     }
     fExporting = presentTimeNs > 0;
     this->watchMemory();
-    if (this->gl()) return this->glFrame(target, presentTimeNs, sync, paint);
+    if (this->gl()) return this->glFrame(target, presentTimeNs, sync, paint, timeMs);
     if (fGraphite) this->deleteDeadTextures();
 
     VkSemaphore acquired = VK_NULL_HANDLE;
@@ -2312,19 +2343,24 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
             const bool needsBreak = target->encoder && std::any_of(fScene.layers.begin(), fScene.layers.end(), [&](const Layer& l) {
                 return l.activeAt(timeMs) && (l.kind == "embedScene" || fEffects.active(l));
             });
-            sk_sp<SkSurface> layer = needsBreak || grabbing || fAccurateBlur || split ? SkSurfaces::RenderTarget(fRecorder.get(), surface->imageInfo()) : nullptr;
+            const bool solid = CountSolids(fScene.layers, timeMs) > 0, breaks = needsBreak || grabbing || fAccurateBlur || split;
+            sk_sp<SkSurface> layer = breaks || solid ? SkSurfaces::RenderTarget(fRecorder.get(), surface->imageInfo()) : nullptr;
             if (layer) {
                 layer->getCanvas()->clear(SK_ColorTRANSPARENT);
                 int pulses = 0;
                 const std::function<void()> flush = [this, split, &pulses] { if (!split || ++pulses % split == 0) this->flushPartial(); };
-                SetLayerBreak(&flush);
-                paint(layer->getCanvas());
+                if (breaks) SetLayerBreak(&flush);
+                {
+                    const SolidFrame solids(this, timeMs, true);
+                    paint(layer->getCanvas());
+                }
                 SetLayerBreak(nullptr);
                 SkPaint copy;
                 copy.setBlendMode(SkBlendMode::kSrc);
                 surface->getCanvas()->drawImage(SkSurfaces::AsImage(layer), 0, 0, SkSamplingOptions(), &copy);
             } else {
                 fNoGrab = grabbing;
+                const SolidFrame solids(this, timeMs, false);
                 paint(surface->getCanvas());
                 fNoGrab = false;
             }
@@ -2371,6 +2407,7 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
         surface->wait(1, &waitSem);
         {
             SkAutoCanvasRestore restore(surface->getCanvas(), true);
+            const SolidFrame solids(this, timeMs, true);
             paint(surface->getCanvas());
         }
         GrBackendSemaphore signalSem = GrBackendSemaphores::MakeVk(renderDone);
@@ -2403,7 +2440,7 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
     return 0;
 }
 
-int EngineImpl::glFrame(Target* target, int64_t presentTimeNs, bool sync, const std::function<void(SkCanvas*)>& paint) {
+int EngineImpl::glFrame(Target* target, int64_t presentTimeNs, bool sync, const std::function<void(SkCanvas*)>& paint, double timeMs) {
     if (!eglMakeCurrent(fDisplay, target->eglSurface, target->eglSurface, fContext)) {
         LOGE("eglMakeCurrent on the window failed (0x%x)", eglGetError());
         eglMakeCurrent(fDisplay, fPbuffer, fPbuffer, fContext);
@@ -2428,6 +2465,7 @@ int EngineImpl::glFrame(Target* target, int64_t presentTimeNs, bool sync, const 
         SkAutoCanvasRestore restore(surface->getCanvas(), true);
         const std::function<void()> flush = [this] { this->flushPartial(); };
         if (target->encoder) SetLayerBreak(&flush);
+        const SolidFrame solids(this, timeMs, true);
         paint(surface->getCanvas());
         SetLayerBreak(nullptr);
     }

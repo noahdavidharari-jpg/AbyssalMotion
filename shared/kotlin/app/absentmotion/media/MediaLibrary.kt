@@ -37,6 +37,7 @@ class MediaLibrary(context: Context, private val engine: EngineThread) {
     private val models = mutableMapOf<String, Triple<String?, Pair<Pair<Int, Int>, Int>, Int>>()
     private val versions = VersionCache()
     private val sizes = HashMap<String, Pair<String?, Pair<Int, Int>>>()
+    private val faces = HashMap<String, Pair<String?, Int>>()
     private var held = 0L
     @Volatile private var roomGeneration = -1
     @Volatile private var planned: PictureRoom? = null
@@ -138,20 +139,41 @@ class MediaLibrary(context: Context, private val engine: EngineThread) {
         planned = plan
         if (quick) return
         for (uri in images) engine.publishSource(uri, pictureIdentity(loaded[uri]?.second, loaded[uri]?.third?.first, engine.instance))
-        val budget = ModelDetail.budget.value
-        for (uri in scene.node.modelUris()) {
+        val solids = scene.node.modelUris()
+        val budget = if (solids.isEmpty()) 0 else share(solids, scene.node)
+        val sharp = if (solids.size > 8) minOf(full, if (ModelDetail.light.value) 512 else 1024) else if (ModelDetail.light.value) minOf(full, 1024) else if (solids.size > 3) minOf(full, 2048) else full
+        for ((place, uri) in solids.withIndex()) {
             val version = versionOf(modelSource(uri))
-            if (models[uri]?.let { it.first == version && it.second == generation to full to budget } == true) continue
-            val (mesh, textures) = withContext(Dispatchers.IO) { loadModel(resolver, uri, full, budget) } ?: continue
+            if (models[uri]?.let { it.first == version && it.second == generation to sharp to budget } == true) continue
+            val (mesh, textures) = withContext(Dispatchers.IO) { loadModel(resolver, uri, sharp, budget) } ?: continue
             withContext(NonCancellable) {
                 try {
-                    if (engine.setModel(uri, mesh, textures)) models[uri] = Triple(version, generation to full to budget, textures.size)
+                    if (engine.setModel(uri, mesh, textures, last = place == solids.size - 1 || place % 6 == 5)) models[uri] = Triple(version, generation to sharp to budget, textures.size)
                 } finally { textures.forEach { it?.recycle() } }
             }
         }
     }
 
+    /** how many triangles each model gets, so that the whole scene fits in this device */
+    private suspend fun share(uris: Collection<String>, scene: XmlNode): Int {
+        val times = HashMap<String, Int>()
+        fun walk(node: XmlNode) { if (node.name == "model") node["src"]?.let { times[it] = (times[it] ?: 0) + 1 }; node.children.forEach(::walk) }
+        walk(scene)
+        val memory = runCatching { android.app.ActivityManager.MemoryInfo().also { appContext.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(it) }.totalMem }.getOrDefault(0L)
+        val (each, whole) = ModelDetail.limits(memory)
+        val counts = uris.mapTo(LinkedHashSet()) { modelSource(it) }.flatMap { source ->
+            val version = versionOf(source)
+            val count = faces[source]?.takeIf { it.first == version }?.second ?: withContext(Dispatchers.IO) { facesOf(resolver, source) }.also { faces[source] = version to it }
+            List((times[source] ?: 1).coerceIn(1, 64)) { count }
+        }
+        val total = counts.sumOf { it.toLong() }
+        app.absentmotion.library.AppSettings.solidsOpen(appContext, total > HEAVY_FACES)
+        return sceneShare(counts, each, whole).also { if (it < each) Log.i("AMMedia", "${counts.size} models with $total triangles: at most $it each") }
+    }
+
     internal companion object {
+        private const val HEAVY_FACES = 60_000L
+
         suspend fun <K, P : Any> loadPictures(uris: Iterable<String>, loaded: MutableMap<String, K>, key: suspend (String) -> K,
                                               decode: suspend (String) -> P?, forget: suspend (String) -> Unit = {},
                                               keeps: (old: K, new: K) -> Boolean = { _, _ -> false }, install: suspend (String, P) -> Boolean) {
@@ -236,6 +258,21 @@ internal fun modelFiles(resolver: ContentResolver, uri: String): Pair<ByteArray,
             ?.takeIf { it.parentFile == folder && it.isFile && it.length() <= MAX_MODEL_BYTES }?.readBytes()
     }
 }
+
+private fun facesOf(resolver: ContentResolver, source: String): Int = runCatching {
+    val uri = Uri.parse(source)
+    resolver.openInputStream(uri)?.buffered()?.use { input ->
+        val start = ByteArray(20)
+        var n = 0
+        while (n < 20) { val k = input.read(start, n, 20 - n); if (k < 0) break; n += k }
+        val text = (0..3).sumOf { (start[12 + it].toInt() and 255).toLong() shl (8 * it) }
+        if (n == 20 && start[0] == 'g'.code.toByte() && start[1] == 'l'.code.toByte() && text in 1..(32L shl 20)) {
+            val head = start.copyOf(20 + text.toInt())
+            while (n < head.size) { val k = input.read(head, n, head.size - n); if (k < 0) break; n += k }
+            glbFaces(head)
+        } else null
+    } ?: resolver.openFileDescriptor(uri, "r")?.use { (it.statSize / 70).coerceIn(0, 2_000_000).toInt() }
+}.getOrNull() ?: 8_000
 
 class ModelFacts(val materials: List<ModelMaterial>, val bones: List<ModelBone>, val pictures: List<Bitmap?>)
 

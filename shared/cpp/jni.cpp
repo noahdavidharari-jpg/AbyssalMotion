@@ -332,6 +332,10 @@ JNIEXPORT void JNICALL JNI_FN(nativeSetMoving)(JNIEnv*, jclass, jlong engine, jb
     engineOf(engine)->setMoving(on);
 }
 
+JNIEXPORT void JNICALL JNI_FN(nativeSetLightSolids)(JNIEnv*, jclass, jlong engine, jboolean on) {
+    engineOf(engine)->setLightSolids(on);
+}
+
 JNIEXPORT jint JNICALL JNI_FN(nativeCaptionCpuLevel)(JNIEnv*, jclass) {
 #if defined(__aarch64__)
     const unsigned long need = HWCAP_ASIMDDP | HWCAP_ASIMDHP | HWCAP_FPHP | HWCAP_ATOMICS | HWCAP_ASIMDRDM | HWCAP_CRC32;

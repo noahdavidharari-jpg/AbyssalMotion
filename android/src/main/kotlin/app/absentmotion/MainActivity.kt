@@ -182,6 +182,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var recovery: Recovery
     private var recovered by mutableStateOf<RecoveryOffer?>(null)
     private var crashed by mutableStateOf<CrashEntry?>(null)
+    private var lightened = false
     private var importFailed by mutableStateOf<String?>(null)
     private var engineProblem by mutableStateOf<String?>(null)
     private var problemShown by mutableStateOf(false)
@@ -249,6 +250,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 val (offer, crash) = withContext(DiskThread.dispatcher) { runCatching { recovery.pending(store) }.getOrNull() to runCatching { CrashLogs.collect(applicationContext) }.getOrNull() }
+                lightened = settings.lightenAfter(crash?.reason)
                 crashed = crash
                 recovered = offer
                 if (reopen != null && offer?.id != reopen && editor == null && !opening && !openingProject) {
@@ -477,7 +479,7 @@ class MainActivity : ComponentActivity() {
                     crashed, offer?.title, outdated,
                     onRestore = { seenCrash(outdated != null); offer?.let { answerRecovery(it, true) } },
                     onDiscard = { seenCrash(outdated != null); offer?.let { answerRecovery(it, false) } },
-                    onClose = { seenCrash(outdated != null) },
+                    onClose = { seenCrash(outdated != null) }, lighter = lightened,
                 ) else if (open == null && first == null && !opening && editingTemplate == null && exportingFromList == null && app.absentmotion.ui.export.PresetSharing.preset == null) {
                     val notes = whatsNew
                     val whatsNewReady = startupChecked && !openingProject && !recovering && imported.isEmpty() && chooseLinkApp == null && projectLinkInput == null && openFailed == null && importFailed == null && historyFor == null && deskSheet == null && addedEffects.idle && !app.absentmotion.ui.tutorial.Tutorial.running

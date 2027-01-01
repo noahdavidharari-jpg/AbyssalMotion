@@ -548,6 +548,21 @@ class AppSettings(internal val context: Context) {
         get() = highDetailModelsState
         set(value) { highDetailModelsState = value; useModelDetail(value); prefs.edit().putBoolean("highDetailModels", value).apply() }
 
+    private var lightSolidsState by mutableStateOf(prefs.getBoolean("lightSolids", false).also { app.absentmotion.media.ModelDetail.light.value = it })
+
+    var lightSolids: Boolean
+        get() = lightSolidsState
+        set(value) { lightSolidsState = value; app.absentmotion.media.ModelDetail.light.value = value; prefs.edit().putBoolean("lightSolids", value).apply() }
+
+    /** the app closed by itself with a heavy 3D scene open: the next time it opens lighter */
+    fun lightenAfter(reason: CrashReason?): Boolean {
+        val heavy = prefs.getBoolean(SOLIDS_OPEN, false)
+        if (heavy) prefs.edit().putBoolean(SOLIDS_OPEN, false).apply()
+        if (!heavy || lightSolids || reason !in setOf(CrashReason.LowMemory, CrashReason.Memory, CrashReason.MemoryExport, CrashReason.Engine, CrashReason.NotResponding)) return false
+        lightSolids = true
+        return true
+    }
+
     private fun useModelDetail(high: Boolean) {
         app.absentmotion.media.ModelDetail.budget.value = if (high) app.absentmotion.media.MODEL_HIGH_DETAIL_BUDGET else app.absentmotion.media.MODEL_TRIANGLE_BUDGET
     }
@@ -840,6 +855,10 @@ class AppSettings(internal val context: Context) {
             .putInt("np.fps", v.fps).putInt("np.background", v.background).putBoolean("np.tracks", v.tracks).apply()
 
     companion object {
+        private const val SOLIDS_OPEN = "solidsOpen"
+        fun solidsOpen(context: Context, heavy: Boolean) = context.getSharedPreferences("settings", Context.MODE_PRIVATE).let { prefs ->
+            if (prefs.getBoolean(SOLIDS_OPEN, false) != heavy) prefs.edit().putBoolean(SOLIDS_OPEN, heavy).apply()
+        }
         const val LIGHTER_PREVIEW = "lighterPreview"
         fun lighterPreview(context: Context): Boolean = context.getSharedPreferences("settings", Context.MODE_PRIVATE).let { prefs ->
             if (prefs.contains(LIGHTER_PREVIEW)) prefs.getBoolean(LIGHTER_PREVIEW, false) else app.absentmotion.platform.weakComputer()

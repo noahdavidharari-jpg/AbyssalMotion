@@ -1,2 +1,3 @@
 A full color grading desk: wheels, log tones, curves, live scopes, automatic balance, matching between clips, one-color changes, masks, 28 looks, LUTs and camera log.
 The 3D modeller and color grading stand out among the tools.
+Large 3D scenes use far less memory, with better simplified models and a light mode for 3D.

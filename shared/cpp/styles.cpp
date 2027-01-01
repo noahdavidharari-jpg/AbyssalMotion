@@ -3051,6 +3051,35 @@ void SetLayerBreak(const std::function<void()>* each) { gBreak = each; }
 void SetBreakEvery(bool every) { gBreakEvery = every; }
 const std::function<void()>* LayerBreak() { return gBreak; }
 void KeepLayer(SkCanvas* canvas) { if ((gBreak || gSettle) && gEffects && gEffects->keep) gEffects->keep(canvas); }
+static thread_local SolidCare tSolids;
+static thread_local uint64_t tSolidBytes = 0;
+void SetSolidCare(const SolidCare& care) {
+    tSolids = care;
+    tSolidBytes = 0;
+}
+SolidCare& Solids() { return tSolids; }
+void SolidLoad(uint64_t bytes) {
+    if (!tSolids.relief || tSolids.room == 0) return;
+    if (tSolidBytes > 0 && tSolidBytes + bytes > tSolids.room) {
+        (*tSolids.relief)();
+        tSolidBytes = 0;
+    }
+    tSolidBytes += bytes;
+}
+int SolidFine(double pixels, int wanted) {
+    if (wanted < 2 || tSolids.pictures == 0) return wanted;
+    if (tSolids.light) return 1;
+    return pixels * 16 <= (double)tSolids.pictures / std::max(1.0, tSolids.models / 3.0) ? wanted : 1;
+}
+int CountSolids(const std::vector<Layer>& layers, double timeMs) {
+    int found = 0;
+    for (const Layer& l : layers) {
+        if (!l.activeAt(timeMs)) continue;
+        found += l.kind == "model";
+        if (!l.inner().empty()) found += CountSolids(l.inner(), NestedTime(l, timeMs));
+    }
+    return found;
+}
 static std::atomic<bool> gTight{false};
 void SetMemoryTight(bool tight) { gTight.store(tight, std::memory_order_relaxed); }
 bool MemoryTight() { return gTight.load(std::memory_order_relaxed); }
@@ -3853,7 +3882,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
 
 }
 
-void DrawThrowers(SkCanvas* canvas, const Layer& model, const Lamp& lamp, double timeMs, const MediaPictures& pictures) {
+void DrawThrowers(SkCanvas* canvas, const Layer& model, const Lamp& lamp, double timeMs, const MediaPictures& pictures, const std::function<bool(const Layer&)>& near) {
     static const sk_sp<SkRuntimeEffect> effect = SkRuntimeEffect::MakeForShader(SkString("uniform float3 plane; half4 main(float2 p) { return half4(half3(saturate(dot(plane, float3(p, 1)))), 1); }")).effect;
     const Sight& s = model.sight;
     if (!effect || !s.layers) return;
@@ -3864,7 +3893,7 @@ void DrawThrowers(SkCanvas* canvas, const Layer& model, const Lamp& lamp, double
     };
     std::vector<Thrown> list;
     for (const Layer& l : *s.layers) {
-        if (CutsBelow(l) || !ThrowsShadow(s, l, timeMs)) continue;
+        if (CutsBelow(l) || !ThrowsShadow(s, l, timeMs) || (near && !near(l))) continue;
         Thrown one{LitLayer(s, l, lamp), {}};
         if (!SeenFlat(one.layer, timeMs, &one.flat)) continue;
         if (SeesPrevious(siblings, one.layer)) one.layer.effects.clear();

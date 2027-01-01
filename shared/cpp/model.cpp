@@ -1157,7 +1157,7 @@ float Coded(float linear) { return std::pow(std::max(linear, 0.0f), 1 / 2.2f); }
 
 SkV3 Linear(const SkV3& c) { return {std::pow(c.x, 2.2f), std::pow(c.y, 2.2f), std::pow(c.z, 2.2f)}; }
 
-sk_sp<SkImage> Surroundings(SkCanvas* canvas, const sk_sp<SkImage>& photo, int wide) {
+sk_sp<SkImage> MadeSurroundings(SkCanvas* canvas, const sk_sp<SkImage>& photo, int wide) {
     static const sk_sp<SkRuntimeEffect> first = Shader(kPhotoShader), soft = Shader((std::string(kWayShader) + kSoftShader).c_str()), gather = Shader((std::string(kWayShader) + kGatherShader).c_str());
     if (!first || !soft || !gather) return nullptr;
     const auto make = [&](int width, int height) {
@@ -1207,6 +1207,19 @@ sk_sp<SkImage> Surroundings(SkCanvas* canvas, const sk_sp<SkImage>& photo, int w
         all->getCanvas()->drawImage(dull, 0, wide * 0.75f);
     }
     return level ? Snapshot(canvas, all.get()) : nullptr;
+}
+
+// every model of a frame looks at the same room, so it is made once
+sk_sp<SkImage> Surroundings(SkCanvas* canvas, const sk_sp<SkImage>& photo, int wide) {
+    SolidCare& frame = Solids();
+    if (frame.models == 0) return MadeSurroundings(canvas, photo, wide);
+    if (!frame.around || frame.aroundOf != photo->uniqueID() || frame.aroundWide != wide) {
+        SolidLoad((uint64_t)wide * (uint64_t)wide * 12);
+        frame.around = MadeSurroundings(canvas, photo, wide);
+        frame.aroundOf = photo->uniqueID();
+        frame.aroundWide = wide;
+    }
+    return frame.around;
 }
 
 struct Corner {
@@ -1376,6 +1389,12 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
     const bool bumped = any([&](const ModelSurface& s) { return s.bumpMap >= 0 && studio.map(s.bumpMap); });
     const bool glowing = any([](const ModelSurface& s) { return s.plain || s.glow[0] + s.glow[1] + s.glow[2] > 0; });
     const bool near = std::any_of(studio.lights.begin(), studio.lights.end(), [](const Light& l) { return l.type == 2; });
+    {
+        // everything this model is about to ask for, in one go, so that the frame can let go of the ones before it
+        const uint64_t maps = 4 + 8 + 4 + (bumped ? 8 : 0) + (glowing ? 4 : 0) + (near ? 16 : 0) + 4;
+        const uint64_t passes = 3 + (bumped ? 2 : 0) + (glowing ? 1 : 0) + (near ? 2 : 0), sides = layered ? 2 : 1;
+        SolidLoad(sides * (maps * (uint64_t)area.width() * (uint64_t)area.height() * (uint64_t)(fine * fine) + passes * triangles.size() * 3 * 40));
+    }
     SkRuntimeEffectBuilder b(lighting);
     const sk_sp<SkShader> clear = SkShaders::Color(SK_ColorTRANSPARENT);
     const auto feed = [&](const char* name, Kind kind, bool on, bool front) {
@@ -1654,13 +1673,30 @@ static void DrawOutline(SkCanvas* canvas, const Layer& l, const Model& m, const 
         ring.swap(kept);
     };
     const std::map<int, uint32_t> tints = Tints(l, m, l.localTime(timeMs));
+    const SkRect window = SkRect::Make(canvas->getDeviceClipBounds()).makeOutset(1, 1);
+    const float least = lamp.share > 0 ? 1.0f / 4096 / lamp.share : 0;
     for (size_t k = 0; k + 2 < m.triangles.size(); k += 3) {
+        const Corner *const a = &corners[(size_t)m.triangles[k]], *const b = &corners[(size_t)m.triangles[k + 1]], *const c = &corners[(size_t)m.triangles[k + 2]];
+        if (a->high < 0.5f && b->high < 0.5f && c->high < 0.5f) continue;
+        const bool ahead = a->clip.w > least && b->clip.w > least && c->clip.w > least;
+        if (ahead) {
+            // off this patch of light, or farther than anything in it
+            const float ax = a->clip.x / a->clip.w, bx = b->clip.x / b->clip.w, cx = c->clip.x / c->clip.w, ay = a->clip.y / a->clip.w, by = b->clip.y / b->clip.w, cy = c->clip.y / c->clip.w;
+            if (std::max({ax, bx, cx}) < window.fLeft || std::min({ax, bx, cx}) > window.fRight || std::max({ay, by, cy}) < window.fTop || std::min({ay, by, cy}) > window.fBottom) continue;
+            if (coded && code(*a) < 0 && code(*b) < 0 && code(*c) < 0) continue;
+        }
         const int part = m.parts.empty() ? -1 : m.parts[k / 3];
         const auto tint = part >= 0 ? tints.find(part) : tints.end();
         const float solid = tint == tints.end() ? 1 : (tint->second >> 24) / 255.0f;
         if (solid <= 0) continue;
         const bool sheer = part < 0 || (size_t)part >= m.surfaces.size() || m.surfaces[(size_t)part].see > 0;
-        ring = {corners[(size_t)m.triangles[k]], corners[(size_t)m.triangles[k + 1]], corners[(size_t)m.triangles[k + 2]]};
+        if (ahead && a->high >= 0.5f && b->high >= 0.5f && c->high >= 0.5f && lamp.most - 0.5f >= std::max({a->high, b->high, c->high})) {
+            Piece& one = pieces.emplace_back(Piece{{*a, *b, *c}, sheer && holes(m.slots[k / 3]) ? m.slots[k / 3] : -1, 0});
+            for (Corner& corner : one.corners) corner.solid = sheer ? corner.solid * solid : solid;
+            one.key = coded ? code(*a) + code(*b) + code(*c) : (float)one.slot;
+            continue;
+        }
+        ring = {*a, *b, *c};
         keep([](const Corner& c) { return c.high - 0.5f; });
         if (std::isfinite(lamp.most)) keep([&](const Corner& c) { return lamp.most - 0.5f - c.high; });
         keep([&](const Corner& c) { return c.clip.w * lamp.share - 1.0f / 4096; });
@@ -1675,6 +1711,7 @@ static void DrawOutline(SkCanvas* canvas, const Layer& l, const Model& m, const 
     for (size_t start = 0, end; start < pieces.size(); start = end) {
         for (end = start + 1; end < pieces.size() && pieces[end].slot == pieces[start].slot;) end++;
         SkImage* const image = pieces[start].slot >= 0 ? images[pieces[start].slot].get() : nullptr;
+        SolidLoad((uint64_t)(end - start) * 3 * 40);
         SkVertices::Builder builder(SkVertices::kTriangles_VertexMode, (int)(end - start) * 3, 0,
                                     SkVertices::kHasColors_BuilderFlag | (image || coded ? SkVertices::kHasTexCoords_BuilderFlag : 0));
         if (!builder.isValid()) continue;
@@ -1764,10 +1801,11 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
     float softest = 0;
     for (int i = 0; i < lights.count; i++) if (lights.lights[(size_t)i].shadow) softest = std::max(softest, lights.lights[(size_t)i].softness);
     const bool quick = FastShutterBlur() || !(canvas->recordingContext() || canvas->recorder());
-    const int side = SmallDevice() || quick ? 512 : 1024;
+    const int side = SmallDevice() || quick || Solids().light ? 512 : 1024;
     const float lift = 4 * reach / side + 0.35f * std::min(softest, reach);
     const float within = reach;
     reach += lift;
+    SolidLoad((16 + 4 * (uint64_t)lights.count) * (uint64_t)area.width() * (uint64_t)area.height() * (uint64_t)(fine * fine) + spots.size() * 2 * 32);
     sk_sp<SkImage> prints[2];
     for (int k = 0; k < 2; k++) {
         const sk_sp<SkSurface> surface = make(area.width() * fine, area.height() * fine, kRGBA_F16_SkColorType);
@@ -1853,7 +1891,21 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
         SkCanvas* const to = map->getCanvas();
         to->scale(fit, fit);
         to->translate(-seen.left(), -seen.top());
-        DrawThrowers(to, l, lamp, timeMs, pictures);
+        SolidLoad((uint64_t)side * (uint64_t)side * 8);
+        // what falls outside this patch of light, or behind everything in it, cannot darken it
+        const auto falls = [&](const Layer& other) {
+            SkV3 about;
+            float wide = 0;
+            if (other.kind != "model" || !ThrownBall(l.sight, other, timeMs, &about, &wide)) return true;
+            wide *= 1.4f;
+            const SkV4 at = lens.map(about.x, about.y, about.z, 1);
+            if (point && at.z < -wide) return false;
+            if (at.z - wide > far) return false;
+            if (point && at.z < 1.3f * wide) return true;
+            const float size = wide * (point ? lamp.focal / (at.z - wide) : lamp.focal / at.w);
+            return SkRect::Intersects(seen, SkRect::MakeLTRB(at.x / at.w - size, at.y / at.w - size, at.x / at.w + size, at.y / at.w + size));
+        };
+        DrawThrowers(to, l, lamp, timeMs, pictures, falls);
         const SkM44 aim = lens * SkM44::Translate(middle.x, middle.y, middle.z) * SkM44::Scale(reach, reach, reach);
         const float c = lamp.orthographic ? 1 / lamp.focal : 1;
         const SkV4 deep = (lamp.orthographic ? aim.row(2) * (-c) : SkV4{0, 0, 0, lamp.focal}) - aim.row(3) * (lamp.from * c);
@@ -1990,6 +2042,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         }
         for (size_t n = under + 1; lined && n < faces.size(); n++) faces[under].depth = std::max(faces[under].depth, std::nextafter(faces[n].depth, HUGE_VALF));
     };
+    const SkRect window = SkRect::Make(canvas->getDeviceClipBounds()).makeOutset(2, 2);
     for (int i = 0; i < total; i++) {
         const int k = (tree ? order[(size_t)i] : i) * 3;
         if (const auto tint = tints.empty() ? tints.end() : tints.find(m.parts[(size_t)k / 3]); tint != tints.end() && tint->second >> 24 == 0) continue;
@@ -1999,6 +2052,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         if (ia && ib && ic) {
             const SkPoint pa = screen(a), pb = screen(b), pc = screen(c);
             if (!(pa.isFinite() && pb.isFinite() && pc.isFinite())) continue;
+            if (std::max({pa.fX, pb.fX, pc.fX}) < window.fLeft || std::min({pa.fX, pb.fX, pc.fX}) > window.fRight || std::max({pa.fY, pb.fY, pc.fY}) < window.fTop || std::min({pa.fY, pb.fY, pc.fY}) > window.fBottom) continue;
             const bool back = ((pb - pa).cross(pc - pa)) * mirror >= 0;
             if (back && !m.twoSided) continue;
             if (m.slots[k / 3] >= 0) {
@@ -2214,7 +2268,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         studio.map = slotImage;
         const float pixels = (float)area.width() * (float)area.height();
         SkCanvas* const target = Shifted::Target(canvas);
-        const int fine = pixels <= (target->recordingContext() || target->recorder() ? SmallDevice() ? 5e5f : 2.1e6f : 3e5f) ? 2 : 1;
+        const int fine = SolidFine(pixels, pixels <= (target->recordingContext() || target->recorder() ? SmallDevice() ? 5e5f : 2.1e6f : 3e5f) ? 2 : 1);
         if (photo) {
             const SkM44 back = lamp.turn.transpose() * eyeTurn.transpose();
             studio.around = Surroundings(target, photo, SmallDevice() || FastShutterBlur() || !(target->recordingContext() || target->recorder()) ? 512 : 1024);

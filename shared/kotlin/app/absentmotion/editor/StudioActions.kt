@@ -158,4 +158,5 @@ internal fun EditorState.openStudio(context: Context, layer: Layer?) {
     playing = false
     addOpen = false
     app.absentmotion.StudioActivity.open(context, studioRequest(layer))
+    engine.rest()
 }
