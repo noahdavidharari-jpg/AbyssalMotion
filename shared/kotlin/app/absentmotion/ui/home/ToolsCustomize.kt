@@ -632,7 +632,7 @@ private fun Inert(label: String, content: @Composable () -> Unit) {
 private fun CheckMark(on: Boolean) {
     Box(
         Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(animatedColor(if (on) Am.Accent else Color.Transparent))
-            .border(2.dp, animatedColor(if (on) Am.Accent else Am.HomeMid), RoundedCornerShape(6.dp)),
+            .border(2.dp, animatedColor(if (on) Am.Accent else Am.HomeMid), RoundedCornerShape(10.dp)),
         contentAlignment = Alignment.Center,
     ) {
         if (on) Icon(PanelIcons.Check, null, Modifier.size(16.dp), tint = Am.OnAccent)

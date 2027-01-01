@@ -426,7 +426,7 @@ internal fun CommunityBrowseControls(state: CommunityBrowseState, items: List<Co
                         Icon(HomeIcons.Close, null, Modifier.size(12.dp), tint = colour)
                     }
                 }
-                Text(stringResource(R.string.community_clear), Modifier.clip(RoundedCornerShape(6.dp))
+                Text(stringResource(R.string.community_clear), Modifier.clip(RoundedCornerShape(10.dp))
                     .clickable { state.include = emptySet(); state.exclude = emptySet() }.padding(10.dp), color = Am.Navy, fontSize = 13.sp)
             }
         }
@@ -795,7 +795,7 @@ private fun CommunityCategoryBar(
     modifier: Modifier = Modifier
 ) {
     val barShape = RoundedCornerShape(8.dp)
-    val segShape = RoundedCornerShape(6.dp)
+    val segShape = RoundedCornerShape(10.dp)
     val gap = 3.dp
     val highlightColor = Am.Navy
     val onHighlightColor = Am.OnNavy
@@ -1089,7 +1089,7 @@ internal fun CommunityItemSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 10.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
+                                    .clip(RoundedCornerShape(9.dp)),
                                 color = Am.Accent,
                                 trackColor = Am.Navy.copy(alpha = 0.12f)
                             )
@@ -1206,7 +1206,7 @@ private fun CommunityItemDetails(item: CommunityItem, count: Long?, client: Comm
                         if (expanded) R.string.community_show_less else R.string.community_read_more
                     ),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .deskPress(6.dp)
                         .clickable(role = Role.Button) { expanded = !expanded }
                         .padding(vertical = 4.dp, horizontal = 2.dp),
@@ -1364,7 +1364,7 @@ internal fun CommunityPackBundleSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 10.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
+                                    .clip(RoundedCornerShape(9.dp)),
                                 color = Am.Accent,
                                 trackColor = Am.Navy.copy(alpha = 0.12f)
                             )
@@ -1503,7 +1503,7 @@ private fun CommunityDownloadBadge(count: Long, modifier: Modifier) {
         val available = with(LocalDensity.current) { (maxWidth - 12.dp).toPx() }
         if (measure.measure(label, style, maxLines = 1).size.width <= available) {
             Text(
-                label, Modifier.background(Am.Card, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+                label, Modifier.background(Am.Card, RoundedCornerShape(10.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
                 color = Am.HomeMid, style = style, maxLines = 1,
             )
         }

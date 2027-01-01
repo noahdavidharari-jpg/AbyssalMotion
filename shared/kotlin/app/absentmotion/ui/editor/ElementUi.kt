@@ -188,7 +188,7 @@ internal fun ElementProperties(state: EditorState, onBack: () -> Unit, modifier:
 @Composable
 private fun PropertyButton(label: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
-        modifier.height(40.dp).alpha(if (enabled) 1f else DimAlpha).clip(RoundedCornerShape(5.dp)).background(Am.Button)
+        modifier.height(40.dp).alpha(if (enabled) 1f else DimAlpha).clip(RoundedCornerShape(8.dp)).background(Am.Button)
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier).padding(5.dp),
         Alignment.Center,
     ) { Text(label, color = Am.OnDark, fontSize = 12.sp, maxLines = 2, lineHeight = 14.sp, textAlign = TextAlign.Center) }

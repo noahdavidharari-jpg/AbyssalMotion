@@ -103,7 +103,7 @@ internal fun PhoneFit(modifier: Modifier = Modifier, content: @Composable () -> 
 internal val PanelDark get() = Am.PreviewBg
 internal val PanelCaption get() = Am.Caption
 internal val PanelGreen get() = Am.AccentGlow
-internal val PanelShape = RoundedCornerShape(4.dp)
+internal val PanelShape = RoundedCornerShape(9.dp)
 
 internal fun Modifier.dimmed(): Modifier = alpha(0.35f)
 

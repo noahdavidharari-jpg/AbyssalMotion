@@ -132,7 +132,7 @@ internal fun ToolBadges() {
     if (badges.isEmpty()) return
     Row(Modifier.padding(horizontal = 4.dp)) {
         badges.forEach { text ->
-            Text(text, Modifier.padding(horizontal = 2.dp).clip(RoundedCornerShape(6.dp)).background(Am.Field).padding(horizontal = 6.dp, vertical = 3.dp),
+            Text(text, Modifier.padding(horizontal = 2.dp).clip(RoundedCornerShape(10.dp)).background(Am.Field).padding(horizontal = 6.dp, vertical = 3.dp),
                 color = Am.OnDark, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }

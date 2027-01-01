@@ -493,7 +493,7 @@ private fun ProjectLine(title: String, facts: String, thumb: File?, dark: Boolea
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val picture = rememberFileBitmap(thumb, thumb?.lastModified())
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(if (dark) Am.FieldHi else Am.HomeLine), Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(if (dark) Am.FieldHi else Am.HomeLine), Alignment.Center) {
             if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             else Icon(HomeIcons.ProjectsTabOff, null, Modifier.size(20.dp), tint = if (dark) Am.OnDarkDim else Am.HomeMid)
         }
@@ -834,7 +834,7 @@ private fun SendRow(info: ProjectInfo, selected: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val picture = rememberFileBitmap(info.thumbnail, info.modified)
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(Am.HomeLine), Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Am.HomeLine), Alignment.Center) {
             if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
         }
         Spacer(Modifier.width(12.dp))

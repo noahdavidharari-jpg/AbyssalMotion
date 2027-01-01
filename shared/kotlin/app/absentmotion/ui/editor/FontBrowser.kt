@@ -508,7 +508,7 @@ private fun DaFontPanel(initial: String?, pages: suspend (String?, Int) -> DaFon
                 }
                 val font = added[item.slug]
                 Column(Modifier.fillMaxWidth().border(.5.dp, BrowserLine).padding(12.dp)) {
-                    Box(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(6.dp)).background(Color.White).padding(horizontal = 6.dp)) {
+                    Box(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(10.dp)).background(Color.White).padding(horizontal = 6.dp)) {
                         preview?.let { androidx.compose.foundation.Image(it, item.name, Modifier.fillMaxSize(), alignment = Alignment.CenterStart, contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

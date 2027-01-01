@@ -579,7 +579,7 @@ internal fun ExportBar(enabled: Boolean, blocked: UiText?, pill: Boolean, group:
             contentAlignment = Alignment.Center,
         ) { Text(blocked?.text() ?: stringResource(if (group) R.string.export_group else R.string.export), Modifier.padding(horizontal = 12.dp), color = if (blocked == null) Am.OnAccent else Navy, fontWeight = FontWeight.Medium, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(10.sp, 16.sp, 0.5.sp)) }
         else Box(
-            Modifier.fillMaxWidth().height(50.dp).shadow(4.dp, RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp))
+            Modifier.fillMaxWidth().height(50.dp).shadow(4.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp))
                 .background(animatedColor(if (blocked == null) Navy else lerp(Navy, Am.Card, 0.8f)))
                 .clickable(enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
@@ -720,7 +720,7 @@ private fun VideoFields(
     val rates = VideoFrameRates + scene.fps + s.fps
     val (w, h) = exportSize(scene, s.shortSide, even = true)
     Field(stringResource(R.string.export_resolution_heading)) {
-        Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Am.Card)) { ResolutionDropdown(s.shortSide, resolutionChoices(s, check), onReason) { onChange(s.copy(shortSide = it)) } }
+        Box(Modifier.clip(RoundedCornerShape(9.dp)).background(Am.Card)) { ResolutionDropdown(s.shortSide, resolutionChoices(s, check), onReason) { onChange(s.copy(shortSide = it)) } }
     }
     Field(stringResource(R.string.export_format)) { Segments(containerChoices(s, check), s.container, { it.label }, onReason) { onChange(withContainer(s, it, check)) } }
     Field(stringResource(R.string.export_codec)) { Segments(codecChoices(s, check), s.codec, { it.shortName }, onReason) { onChange(s.copy(codec = it)) } }
@@ -887,7 +887,7 @@ private fun RangeField(name: ExportName, kind: ExportKind) {
                 cursorBrush = SolidColor(Navy),
                 keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = text }.clip(RoundedCornerShape(4.dp)).background(Am.Card).padding(horizontal = 12.dp, vertical = 13.dp),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = text }.clip(RoundedCornerShape(9.dp)).background(Am.Card).padding(horizontal = 12.dp, vertical = 13.dp),
             )
         }
     }
@@ -908,7 +908,7 @@ internal fun FileNameField(name: ExportName, kind: ExportKind, options: Boolean 
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label }
-                .clip(RoundedCornerShape(4.dp)).background(Am.Card).padding(horizontal = 12.dp, vertical = 13.dp),
+                .clip(RoundedCornerShape(9.dp)).background(Am.Card).padding(horizontal = 12.dp, vertical = 13.dp),
         )
         if (options && kind.randomNameAllowed) {
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
@@ -937,7 +937,7 @@ private val Mixed: TextStyle @Composable get() = TextStyle(textDirection = TextD
 @Composable
 internal fun NavRow(text: String, note: String?, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp * textScale).clip(RoundedCornerShape(4.dp)).background(Am.Card).clickable(onClick = onClick).padding(start = 16.dp, end = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp * textScale).clip(RoundedCornerShape(9.dp)).background(Am.Card).clickable(onClick = onClick).padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -955,13 +955,13 @@ internal fun audioHint(s: ExportSettings): UiText =
 private fun <T> Segments(options: List<Choice<T>>, selected: T, label: @Composable (T) -> String, onReason: (UiText) -> Unit, onPick: (T) -> Unit) {
     val size = if (DESK) 13.sp else if (options.size > 4) 13.sp else 15.sp
     val ask = LocalRiskAsk.current
-    Row(Modifier.fillMaxWidth().height(if (DESK) 36.dp else 42.dp).clip(RoundedCornerShape(4.dp)).background(Am.Card).padding(3.dp)) {
+    Row(Modifier.fillMaxWidth().height(if (DESK) 36.dp else 42.dp).clip(RoundedCornerShape(9.dp)).background(Am.Card).padding(3.dp)) {
         options.forEach { c ->
             val on = c.value == selected
             val fill = animatedColor(if (on) Navy else Am.Card)
             val text = animatedColor(if (on) Am.OnNavyAccent else Navy)
             Box(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(fill).deskPress(4.dp).clickable { c.tap(on, ask, onReason) { onPick(c.value) } },
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(fill).deskPress(9.dp).clickable { c.tap(on, ask, onReason) { onPick(c.value) } },
                 contentAlignment = Alignment.Center,
             ) {
                 Row(Modifier.alpha(if (c.enabled || c.risky) 1f else Dimmed), verticalAlignment = Alignment.CenterVertically) {
@@ -1061,7 +1061,7 @@ private fun FormatFields(kind: ExportKind, scene: Scene, s: ExportSettings, onRe
     val moving = kind != ExportKind.FrameAs
     val (w, h) = exportSize(scene, s.shortSide, even = false)
     if (moving) Field(stringResource(if (images) R.string.export_resolution else R.string.export_size), "${w}x$h") {
-        Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Am.Card)) {
+        Box(Modifier.clip(RoundedCornerShape(9.dp)).background(Am.Card)) {
             ResolutionDropdown(s.shortSide, (if (images) VideoResolutions else GifResolutions).map { Choice(it) }, onReason) { onChange(s.copy(shortSide = it)) }
         }
     }
@@ -1477,7 +1477,7 @@ private fun SaveInField(settings: app.absentmotion.library.AppSettings) {
     val fallback = app.absentmotion.ui.home.defaultBundles()
     Field(stringResource(R.string.bundle_save_in)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = if (DESK) 38.dp else 46.dp).clip(RoundedCornerShape(4.dp)).background(Am.Card).deskPress(4.dp).clickable { pick() }.padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().heightIn(min = if (DESK) 38.dp else 46.dp).clip(RoundedCornerShape(9.dp)).background(Am.Card).deskPress(9.dp).clickable { pick() }.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(app.absentmotion.ui.home.HomeIcons.Folder, null, Modifier.size(20.dp), tint = Navy)
@@ -1504,7 +1504,7 @@ private fun CommunityFields(scene: Scene, engine: EngineThread, settings: app.ab
                 if (DESK) { square -> onChange(community.withSquare(square, scene.width, scene.height)) } else null)
         }
         var picking by remember { mutableStateOf(false) }
-        Box(Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(4.dp)).background(Navy).clickable { picking = true }, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(9.dp)).background(Navy).clickable { picking = true }, contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.community_choose_thumbnail), color = Am.OnNavy, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, style = Mixed)
         }
         if (picking) ThumbnailPicker(scene, engine, community, { onChange(it); picking = false }) { picking = false }
@@ -1589,7 +1589,7 @@ private fun TextBox(@StringRes label: Int, value: String, limit: Int, lines: Int
             keyboardActions = KeyboardActions(onDone = { done?.invoke(); keyboard?.hide() }),
             modifier = Modifier.fillMaxWidth().bringIntoViewRequester(requester).onSizeChanged { box = it }.onFocusEvent { focused = it.isFocused }
                 .semantics { contentDescription = title }
-                .clip(RoundedCornerShape(4.dp)).background(Am.Card).padding(horizontal = 12.dp, vertical = 13.dp),
+                .clip(RoundedCornerShape(9.dp)).background(Am.Card).padding(horizontal = 12.dp, vertical = 13.dp),
         )
     }
 }
@@ -1620,7 +1620,7 @@ private fun ThumbnailPicker(scene: Scene, engine: EngineThread, community: app.a
                         HoldName(stringResource(R.string.export_back))
                     }
                     Text(stringResource(R.string.community_thumbnail), Modifier.weight(1f), color = Am.OnDark, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Box(Modifier.height(34.dp).alpha(if (ready) 1f else Dimmed).clip(RoundedCornerShape(4.dp)).background(Am.Accent).clickable(enabled = ready) { onConfirm(community.copy(thumbMs = state.timeMs).withSquare(square, scene.width, scene.height)) }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.height(34.dp).alpha(if (ready) 1f else Dimmed).clip(RoundedCornerShape(9.dp)).background(Am.Accent).clickable(enabled = ready) { onConfirm(community.copy(thumbMs = state.timeMs).withSquare(square, scene.width, scene.height)) }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.community_confirm_thumbnail), color = Am.OnAccent, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, style = Mixed)
                     }
                 }
@@ -1784,7 +1784,7 @@ private fun PlaceholderField(scene: Scene, engine: EngineThread, share: PresetSh
         val picture = choice as? app.absentmotion.library.PresetPlaceholder.Picture
         PlaceholderRow(stringResource(R.string.preset_placeholder_random), picture != null, {
             Box(
-                Modifier.heightIn(min = 40.dp).alpha(if (picture != null) 1f else 0f).clip(RoundedCornerShape(4.dp)).deskPress(4.dp)
+                Modifier.heightIn(min = 40.dp).alpha(if (picture != null) 1f else 0f).clip(RoundedCornerShape(9.dp)).deskPress(9.dp)
                     .clickable(enabled = picture != null) { picture?.let { share.onChoice(it.copy(index = (it.index + kotlin.random.Random.nextInt(1, app.absentmotion.library.PresetPictures.size)) % app.absentmotion.library.PresetPictures.size)) } }
                     .padding(horizontal = 12.dp),
                 Alignment.Center,
@@ -1800,7 +1800,7 @@ private fun PlaceholderField(scene: Scene, engine: EngineThread, share: PresetSh
 @Composable
 private fun PlaceholderRow(label: String, selected: Boolean, trailing: @Composable () -> Unit = {}, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = if (DESK) 40.dp else 48.dp).clip(RoundedCornerShape(4.dp)).background(Am.Card).deskPress(4.dp)
+        Modifier.fillMaxWidth().heightIn(min = if (DESK) 40.dp else 48.dp).clip(RoundedCornerShape(9.dp)).background(Am.Card).deskPress(9.dp)
             .clickable(onClick = onClick).padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

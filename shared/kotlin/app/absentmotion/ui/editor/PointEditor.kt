@@ -143,7 +143,7 @@ internal fun PointOverlay(state: EditorState, mode: PointMode, modifier: Modifie
             Text(
                 stringResource(R.string.a11y_close_path),
                 Modifier.placedAt { IntOffset((tipAt.x + 14.dp.toPx()).roundToInt(), (tipAt.y + 10.dp.toPx()).roundToInt()) }
-                    .background(Am.Field, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+                    .background(Am.Field, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                 color = Am.OnDark, fontSize = 12.sp, maxLines = 1,
             )
         }
@@ -438,7 +438,7 @@ internal fun swipe(state: EditorState, mode: PointMode, delta: Offset, width: Fl
 @Composable
 private fun LockButton(label: String, on: Boolean, visible: Boolean, enabled: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(width = 66.dp, height = 28.dp).alpha(if (visible) 1f else 0f).clip(RoundedCornerShape(4.dp))
+        Modifier.size(width = 66.dp, height = 28.dp).alpha(if (visible) 1f else 0f).clip(RoundedCornerShape(9.dp))
             .background(if (on) Am.FieldHi else Color.Transparent).clickable(enabled = visible && enabled, onClick = onClick),
         Alignment.Center,
     ) {
@@ -449,7 +449,7 @@ private fun LockButton(label: String, on: Boolean, visible: Boolean, enabled: Bo
 @Composable
 private fun ContourArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(35.dp, 30.dp).clip(RoundedCornerShape(5.dp)).background(Am.PanelInset).background(Am.OnDark.copy(alpha = 0.13f)).alpha(if (enabled) 1f else 0.4f)
+        Modifier.size(35.dp, 30.dp).clip(RoundedCornerShape(8.dp)).background(Am.PanelInset).background(Am.OnDark.copy(alpha = 0.13f)).alpha(if (enabled) 1f else 0.4f)
             .clickable(role = Role.Button) { if (enabled) onClick() }.semantics { contentDescription = label; if (!enabled) disabled() },
         Alignment.Center,
     ) {

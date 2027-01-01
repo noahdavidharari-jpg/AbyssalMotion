@@ -75,7 +75,7 @@ private fun SoundShelfTile(shelf: SoundShelf, group: SoundGroup, selected: Boole
     val cover by produceState<ImageBitmap?>(null, shelf, group, context) {
         if (!folder) value = shelf.cover(context, group)
     }
-    val shape = RoundedCornerShape(5.dp)
+    val shape = RoundedCornerShape(8.dp)
     Column(Modifier.fillMaxWidth().clip(shape).deskPress(5.dp).clickable(onClick = onOpen)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape), Alignment.Center) {
             val image = cover

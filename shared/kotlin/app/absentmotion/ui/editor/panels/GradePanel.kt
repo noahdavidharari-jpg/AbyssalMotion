@@ -569,7 +569,7 @@ private fun DeskSlider(
             drawCircle(Color(0x66000000), r + 1.dp.toPx(), Offset(x(value), y))
             drawCircle(if (active) Am.AccentLit else Color.White, r, Offset(x(value), y))
         }
-        Box(Modifier.padding(start = 8.dp).size(48.dp, 26.dp).clip(RoundedCornerShape(5.dp)).background(Am.Field).clickable(onClick = onType), Alignment.Center) {
+        Box(Modifier.padding(start = 8.dp).size(48.dp, 26.dp).clip(RoundedCornerShape(8.dp)).background(Am.Field).clickable(onClick = onType), Alignment.Center) {
             Text(shown(value), color = Am.OnDark, fontSize = 12.sp, maxLines = 1)
         }
     }

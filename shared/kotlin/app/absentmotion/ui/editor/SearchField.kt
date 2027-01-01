@@ -99,7 +99,7 @@ internal fun SearchField(
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(autoFocus) { if (autoFocus) requester.requestFocus() }
     val clearable = text.isNotEmpty() || onClose != null
-    Row(modifier.clip(RoundedCornerShape(6.dp)).background(background).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.clip(RoundedCornerShape(10.dp)).background(background).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(TextIcons.Search, null, Modifier.size(16.dp), tint = faint)
         BasicTextField(
             text, onChange, Modifier.weight(1f).padding(start = 6.dp).focusRequester(requester),

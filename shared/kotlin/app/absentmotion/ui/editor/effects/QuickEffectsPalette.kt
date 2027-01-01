@@ -455,7 +455,7 @@ internal fun QuickEffectsPalette(state: EditorState, onDismiss: () -> Unit) {
                     )
                 } else Spacer(Modifier.weight(1f))
                 if (shortcutBadge.isNotEmpty()) {
-                    val badgeShape = RoundedCornerShape(6.dp)
+                    val badgeShape = RoundedCornerShape(10.dp)
                     Box(
                         Modifier.clip(badgeShape)
                             .background(Am.PanelInset)
@@ -507,7 +507,7 @@ internal fun QuickEffectsPalette(state: EditorState, onDismiss: () -> Unit) {
                 )
                 if (query.isNotEmpty()) {
                     Box(
-                        Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).handCursor().clickable { query = "" },
+                        Modifier.size(28.dp).clip(RoundedCornerShape(10.dp)).handCursor().clickable { query = "" },
                         Alignment.Center,
                     ) {
                         Icon(ChromeIcons.CloseThick, stringResource(R.string.search_clear), Modifier.size(14.dp), tint = Am.OnDarkDim)
@@ -557,7 +557,7 @@ internal fun QuickEffectsPalette(state: EditorState, onDismiss: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.width(8.dp))
-                val keepShape = RoundedCornerShape(6.dp)
+                val keepShape = RoundedCornerShape(10.dp)
                 Row(
                     Modifier.clip(keepShape)
                         .hoverFill(6.dp, Am.Field)
@@ -568,7 +568,7 @@ internal fun QuickEffectsPalette(state: EditorState, onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    val boxShape = RoundedCornerShape(4.dp)
+                    val boxShape = RoundedCornerShape(9.dp)
                     Box(
                         Modifier.size(15.dp)
                             .clip(boxShape)
@@ -614,7 +614,7 @@ private fun QuickEffectRow(
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val thumbMod = Modifier.size(34.dp).clip(RoundedCornerShape(6.dp))
+        val thumbMod = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
         when (entry) {
             is QuickEntry.Visual -> Thumbnail(catalog, entry.effect.thumbnail, thumbMod)
             is QuickEntry.AudioEffect -> AudioBackdrop(thumbMod, entry.seed)
@@ -644,7 +644,7 @@ private fun QuickEffectRow(
             }
         }
         if (showRecentBadge) {
-            val recentShape = RoundedCornerShape(5.dp)
+            val recentShape = RoundedCornerShape(8.dp)
             Box(
                 Modifier.clip(recentShape)
                     .background(Am.Accent.copy(alpha = 0.16f))
@@ -661,7 +661,7 @@ private fun QuickEffectRow(
             }
             Spacer(Modifier.width(6.dp))
         }
-        val catShape = RoundedCornerShape(6.dp)
+        val catShape = RoundedCornerShape(10.dp)
         Box(
             Modifier.clip(catShape)
                 .background(Am.PanelInset)

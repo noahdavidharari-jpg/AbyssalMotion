@@ -403,7 +403,7 @@ private fun Scrubber(progress: Float, now: String, start: String, end: String, m
             Modifier.offset {
                 val chip = (58.dp * larger).roundToPx()
                 IntOffset((progress * (width - thumb.toPx()) + thumb.toPx() / 2 - chip / 2f).coerceIn(0f, (width - chip).toFloat().coerceAtLeast(0f)).roundToInt(), 4.dp.roundToPx())
-            }.size(58.dp * larger, 16.dp * larger).clip(RoundedCornerShape(4.dp)).background(Chip),
+            }.size(58.dp * larger, 16.dp * larger).clip(RoundedCornerShape(9.dp)).background(Chip),
             Alignment.Center,
         ) { Text(now, color = Am.TopBar, fontSize = 13.sp, maxLines = 1) }
         Text(start, Modifier.align(Alignment.BottomStart), color = Am.OnDarkDim, fontSize = 13.sp)
@@ -418,7 +418,7 @@ internal fun RenamePresetDialog(title: String, onDone: (String) -> Unit, onDismi
         onDismissRequest = onDismiss, title = { Text(stringResource(R.string.rename_preset)) },
         text = {
             BasicTextField(
-                text, { text = it }, Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Am.Panel).padding(12.dp),
+                text, { text = it }, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Am.Panel).padding(12.dp),
                 textStyle = TextStyle(color = Am.OnDark, fontSize = 16.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Content).withUiFont(), singleLine = true, cursorBrush = SolidColor(Am.Accent),
                 decorationBox = { field -> Box { if (text.isEmpty()) Text(title, color = Am.OnDarkDim, fontSize = 16.sp); field() } },
             )

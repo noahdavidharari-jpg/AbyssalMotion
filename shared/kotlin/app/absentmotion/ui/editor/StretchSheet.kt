@@ -53,7 +53,7 @@ import app.absentmotion.ui.HoldName
 
 private const val LeastPercent = 25
 private const val MostPercent = 400
-private val FieldShape = RoundedCornerShape(6.dp)
+private val FieldShape = RoundedCornerShape(10.dp)
 
 @Composable
 internal fun StretchSheet(state: EditorState, ids: Set<Long>, onClose: () -> Unit) {

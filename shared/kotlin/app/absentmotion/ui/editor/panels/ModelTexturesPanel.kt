@@ -198,10 +198,10 @@ private fun MaterialRow(layer: Layer, m: ModelMaterial, picture: android.graphic
         else -> m.picture
     }
     Row(Modifier.fillMaxWidth().height(52.dp).clip(PanelShape).background(PanelDark).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        val thumb = Modifier.size(40.dp).clip(RoundedCornerShape(5.dp))
+        val thumb = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))
         val image = remember(picture) { picture?.asImageBitmap() }
         if (image != null && pictured) Image(image, null, thumb, contentScale = ContentScale.Crop)
-        else Box(thumb.background(Am.Field).then(if (missing) Modifier.border(1.dp, Am.Warning, RoundedCornerShape(5.dp)) else Modifier))
+        else Box(thumb.background(Am.Field).then(if (missing) Modifier.border(1.dp, Am.Warning, RoundedCornerShape(8.dp)) else Modifier))
         Column(Modifier.weight(1f).clickable(onClick = onOpen).padding(horizontal = 8.dp)) {
             Text(m.name.ifEmpty { stringResource(R.string.model_material_number, "${m.index + 1}") }, color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(caption, color = if (missing) Am.Warning else Am.Caption, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

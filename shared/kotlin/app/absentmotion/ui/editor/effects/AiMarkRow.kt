@@ -55,7 +55,7 @@ internal fun AiMark.titleParts(): List<Int> {
 internal fun AiMarkRow(state: EditorState, mark: AiMark) {
     val kind = mark.kind ?: return
     val name = mark.titleParts().map { stringResource(it) }.joinToString(" · ")
-    Row(Modifier.padding(start = 6.5.dp, end = 6.5.dp, top = AiMarkRowGap).fillMaxWidth().height(AiMarkRowHeight).clip(RoundedCornerShape(5.dp)).background(Am.Field),
+    Row(Modifier.padding(start = 6.5.dp, end = 6.5.dp, top = AiMarkRowGap).fillMaxWidth().height(AiMarkRowHeight).clip(RoundedCornerShape(8.dp)).background(Am.Field),
         verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.weight(1f).padding(start = 12.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (kind == AiKind.Enhance && mark.attribute == "fillImage" && mark.original != null && mark.result != null) {

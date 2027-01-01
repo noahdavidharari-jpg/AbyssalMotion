@@ -164,7 +164,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         } else {
             if (layer != null && state.inGroup) {
                 Row(
-                    Modifier.padding(start = 2.dp).widthIn(max = 104.dp).clip(RoundedCornerShape(6.dp)).background(Am.Field)
+                    Modifier.padding(start = 2.dp).widthIn(max = 104.dp).clip(RoundedCornerShape(10.dp)).background(Am.Field)
                         .clickable { act { state.exitGroup() } }.padding(horizontal = 6.dp, vertical = 4.dp).enterFade(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -240,7 +240,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
 internal fun RowScope.GroupCrumbs(state: EditorState, fontSize: TextUnit, act: (() -> Unit) -> Unit) {
     val names = state.groupNames
     Row(
-        Modifier.weight(1f, fill = false).clip(RoundedCornerShape(6.dp)).background(Am.Field).crumbHover(6.dp).clickable { act { state.leaveGroups() } }
+        Modifier.weight(1f, fill = false).clip(RoundedCornerShape(10.dp)).background(Am.Field).crumbHover(10.dp).clickable { act { state.leaveGroups() } }
             .padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

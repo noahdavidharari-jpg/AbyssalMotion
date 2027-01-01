@@ -104,7 +104,7 @@ private val PresetTile get() = Am.Button
 private val NavButton get() = Am.Field
 private val CaptionColour get() = Am.Caption
 private val Yellow get() = Am.Gold
-private val TileShape = RoundedCornerShape(6.dp)
+private val TileShape = RoundedCornerShape(10.dp)
 internal const val HANDLE_KEY = "easing-handle"
 internal const val SAMPLES = 201
 private const val DIM = 0.35f
@@ -554,7 +554,7 @@ private fun MyCurves(state: EditorState) {
             var menu by remember { mutableStateOf(false) }
             val chosen = state.easing?.toString() == curve.easing
             Box(
-                Modifier.fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(if (chosen) Am.Accent else Am.Button)
+                Modifier.fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(if (chosen) Am.Accent else Am.Button)
                     .pointerInput(curve) { detectTapGestures(onLongPress = { menu = true }) { state.setEasing(Easing.parse(curve.easing)) } }
                     .rightClick { menu = true }.padding(horizontal = 10.dp),
                 Alignment.Center,
@@ -573,7 +573,7 @@ private fun MyCurves(state: EditorState) {
         for ((label, curve) in ready) {
             val chosen = state.easing?.let { EasingCatalog.matches(it, curve) } == true
             Box(
-                Modifier.fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(if (chosen) Am.Accent else Am.Button)
+                Modifier.fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(if (chosen) Am.Accent else Am.Button)
                     .clickable { state.setEasing(curve) }.padding(horizontal = 10.dp),
                 Alignment.Center,
             ) { Text(stringResource(label), color = if (chosen) Am.OnAccent else Am.OnDark, fontSize = 11.sp, maxLines = 1, softWrap = false) }

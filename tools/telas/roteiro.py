@@ -9,18 +9,19 @@ demo = f'''<scene title="Meu edit" width="1080" height="1920" fps="30" totalTime
 <shape id="2" label="Foto" startTime="1500" endTime="6000" s=".rect" fillType="media" mediaFillMode="fill" fillImage="{F}">{tr(540,1420)}<property name="size" type="vec2" value="640,640"/><effect id="absent.glow" hidden="false"/><effect id="absent.vignette" hidden="false"/></shape>
 <text id="3" label="Titulo" startTime="300" endTime="5000" size="120" align="center" fillColor="#ffffffff">{tr(540,360)}<content>ABYSSAL</content></text>
 <shape id="4" label="Forma" startTime="0" endTime="6000" s=".star" fillType="color" fillColor="#ff3fd0c0">{tr(250,1650)}<property name="size" type="vec2" value="260,260"/></shape>
-<model id="5" label="Robo" startTime="0" endTime="6000" src="lib:robot" look="real">{tr(820,1550)}<property name="size" type="float" value="260"/></model>
+<model id="5" label="Robo" startTime="0" endTime="6000" src="file:{FILES}/robot.glb" look="real">{tr(820,1550)}<property name="size" type="float" value="260"/></model>
 </scene>'''
 open('demo.xml', 'w').write(demo)
 ids = 'robot cat car castle bear bike boat bus campfire cake cactus bridge building burger cart chair chest clock cloud bed astronaut alien bee biplane'.split()
 big = '<scene title="Pesada" width="1080" height="1920" fps="30" totalTime="6000" depthOrder="true" bgcolor="#ff18222e">' + ''.join(
-    f'<model id="{i+1}" label="{m}" startTime="0" endTime="6000" src="lib:{m}" look="real">{tr(190+(i%4)*235,420+(i//4)*240,-60+(i%3)*70)}<property name="size" type="float" value="150"/></model>' for i, m in enumerate(ids)) + \
+    f'<model id="{i+1}" label="{m}" startTime="0" endTime="6000" src="file:{FILES}/{m}.glb" look="real">{tr(190+(i%4)*235,420+(i//4)*240,-60+(i%3)*70)}<property name="size" type="float" value="150"/></model>' for i, m in enumerate(ids)) + \
   f'<light id="90" startTime="0" endTime="6000" type="point" shadows="true">{tr(300,100,-700)}<property name="color" type="color" value="#ffffd0a0"/><property name="intensity" type="float" value="1.5"/></light>' \
   f'<light id="91" startTime="0" endTime="6000" type="directional" shadows="true"><transform><location value="540,400,-500"/><tilt value="-40,30"/></transform><property name="color" type="color" value="#ffb0c8ff"/></light></scene>'
 open('big.xml', 'w').write(big)
+for m in ids: adb('push', f'shared/assets/models/{m}.glb', FILES + '/')
 for f in ('demo.xml', 'big.xml', f'{HERE}/video.mp4', f'{HERE}/foto.jpg'): adb('push', f, FILES + '/')
 start('--es onboarding done', wait=12); alive('abertura'); foto('abertura'); words()
-for w in ('OK', 'Entendi', 'Continuar', 'Fechar'): tap(w)
+for w in ('Continuar', 'Agora não'): tap(w)
 foto('inicio'); words()
 for t in ('Ferramentas', 'Modelos', 'Comunidade', 'Presets', 'Elementos'):
     if tap(t, 3): foto('inicio-' + t); swipe(); foto('inicio-' + t + '-2')

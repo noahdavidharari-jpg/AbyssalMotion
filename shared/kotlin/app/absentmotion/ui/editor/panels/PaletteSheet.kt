@@ -238,8 +238,8 @@ private fun PaletteEditor(library: PaletteLibrary, palette: ColourPalette, curre
                 colours.forEachIndexed { column, rgb ->
                     val index = row * SwatchColumns + column
                     Box(
-                        Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(5.dp)).background(Color(rgb or (0xFF shl 24)))
-                            .then(if (index == pick) Modifier.border(3.dp, Am.Accent, RoundedCornerShape(5.dp)).padding(3.dp).border(1.5.dp, Color.White, RoundedCornerShape(3.dp)) else Modifier)
+                        Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp)).background(Color(rgb or (0xFF shl 24)))
+                            .then(if (index == pick) Modifier.border(3.dp, Am.Accent, RoundedCornerShape(8.dp)).padding(3.dp).border(1.5.dp, Color.White, RoundedCornerShape(9.dp)) else Modifier)
                             .buttonLabel(colourText(rgb or (0xFF shl 24))).clickable { selected = if (pick == index) null else index },
                     )
                 }

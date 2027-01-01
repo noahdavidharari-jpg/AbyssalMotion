@@ -375,7 +375,7 @@ private fun SplitModelCard(state: SplitModelState, bytes: Long, onGet: () -> Uni
                 }
                 LinearProgressIndicator(
                     progress = { state.percent / 100f },
-                    Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(4.dp)),
+                    Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(9.dp)),
                     color = Am.Accent,
                     trackColor = Am.Navy.copy(alpha = 0.12f),
                 )

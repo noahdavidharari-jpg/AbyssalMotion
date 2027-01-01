@@ -48,7 +48,7 @@ import app.absentmotion.ui.HoldName
 import app.absentmotion.ui.adaptive.deskLayout
 import app.absentmotion.ui.theme.Am
 
-private val TileShape = RoundedCornerShape(6.dp)
+private val TileShape = RoundedCornerShape(10.dp)
 
 internal fun styleIcon(part: StylePart): ImageVector = when (part) {
     StylePart.ColorFill -> PanelIcons.PaintBucket

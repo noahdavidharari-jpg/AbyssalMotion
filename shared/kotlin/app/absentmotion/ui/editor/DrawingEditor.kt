@@ -804,7 +804,7 @@ private fun SizeRow(mode: FreehandMode) {
             active = Am.Accent, inactive = Am.FieldHi, thumb = Am.OnDark,
         )
         TypedValue(KeypadField(stringResource(R.string.panel_size), mode.width.roundToInt().toFloat(), "", BrushWidths.first().toFloat(), BrushWidths.last().toFloat()),
-            Modifier.padding(end = 8.dp).size(35.dp, 22.dp).clip(RoundedCornerShape(4.dp)).background(Am.Field), onDone = { mode.resize(it.roundToInt().toFloat()) }) {
+            Modifier.padding(end = 8.dp).size(35.dp, 22.dp).clip(RoundedCornerShape(9.dp)).background(Am.Field), onDone = { mode.resize(it.roundToInt().toFloat()) }) {
             Text("${mode.width.roundToInt()}", color = Am.Accent, fontSize = 12.sp, maxLines = 1)
         }
     }
@@ -966,7 +966,7 @@ private fun BrushLookRows(mode: FreehandMode) {
     var advanced by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.draw_brush_type), Modifier.width(72.dp).padding(end = 4.dp), color = Am.Caption, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(8.sp, 12.sp, 0.5.sp))
-        Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(Am.PanelInset).clickable { open = true }.padding(horizontal = 10.dp), Alignment.CenterStart) {
+        Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(Am.PanelInset).clickable { open = true }.padding(horizontal = 10.dp), Alignment.CenterStart) {
             Text(mode.custom?.name?.takeUnless { mode.smart } ?: stringResource(if (mode.smart) R.string.draw_brush_smart else mode.preset.labelRes()), Modifier.padding(end = 18.dp), color = Am.Accent, fontSize = 12.sp, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Icon(ChromeIcons.ChevronDown, null, Modifier.align(Alignment.CenterEnd).size(16.dp), tint = Am.OnDark)
@@ -980,7 +980,7 @@ private fun BrushLookRows(mode: FreehandMode) {
         }
     }
     val look = mode.look?.takeUnless { mode.smart } ?: return
-    Row(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(6.dp)).clickable { advanced = !advanced }, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(10.dp)).clickable { advanced = !advanced }, verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.shape_param_advanced), Modifier.weight(1f), color = Am.Caption, fontSize = 12.sp, maxLines = 1)
         Icon(if (advanced) ChromeIcons.ChevronDown else ChromeIcons.ChevronRight, null, Modifier.padding(end = 10.dp).size(16.dp), tint = Am.OnDark)
     }
@@ -1023,7 +1023,7 @@ private fun PercentRow(label: String, value: Float, onChange: (Float) -> Unit) {
     Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.width(72.dp).padding(end = 4.dp), color = Am.Caption, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(8.sp, 12.sp, 0.5.sp))
         ThinSlider(value, { onChange((it * 100).roundToInt() / 100f) }, Modifier.weight(1f).padding(horizontal = 6.dp), active = Am.Accent, inactive = Am.FieldHi, thumb = Am.OnDark)
-        TypedValue(KeypadField(label, (value * 100).roundToInt().toFloat(), "%", 0f, 100f), Modifier.size(40.dp, 22.dp).clip(RoundedCornerShape(4.dp)).background(Am.Field), onDone = { onChange(it.roundToInt() / 100f) }) {
+        TypedValue(KeypadField(label, (value * 100).roundToInt().toFloat(), "%", 0f, 100f), Modifier.size(40.dp, 22.dp).clip(RoundedCornerShape(9.dp)).background(Am.Field), onDone = { onChange(it.roundToInt() / 100f) }) {
             Text("${(value * 100).roundToInt()}%", color = Am.Accent, fontSize = 12.sp, maxLines = 1)
         }
     }
@@ -1031,10 +1031,10 @@ private fun PercentRow(label: String, value: Float, onChange: (Float) -> Unit) {
 
 @Composable
 private fun ZoomGroup(state: EditorState, modifier: Modifier) {
-    Row(modifier.clip(RoundedCornerShape(6.dp)).background(Am.Panel.copy(alpha = 0.92f)), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.clip(RoundedCornerShape(10.dp)).background(Am.Panel.copy(alpha = 0.92f)), verticalAlignment = Alignment.CenterVertically) {
         DeskIcon(ChromeIcons.Minus, deskShortcut(R.string.a11y_zoom_out, DeskAlt + "-"), size = 32.dp) { state.zoomStep(false) }
         Hint(deskShortcut(R.string.desk_fit, DeskAlt + "0")) {
-            Box(Modifier.height(32.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(6.dp)).clickable { state.resetCanvasView() }.padding(horizontal = 6.dp), Alignment.Center) {
+            Box(Modifier.height(32.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).clickable { state.resetCanvasView() }.padding(horizontal = 6.dp), Alignment.Center) {
                 Text("${(state.canvasZoom * 100).toInt()}%", color = Am.OnDark, fontSize = 12.sp, maxLines = 1)
             }
         }
@@ -1060,18 +1060,18 @@ private fun DrawColorPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifi
     val hueColor = Color(app.absentmotion.platform.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
     val opaque = Color(app.absentmotion.platform.Color.HSVToColor(floatArrayOf(hue, sat, bright)))
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Canvas(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(4.dp)).dragPoint { p, s ->
+        Canvas(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp)).dragPoint { p, s ->
             sat = (p.x / s.width).coerceIn(0f, 1f); bright = 1f - (p.y / s.height).coerceIn(0f, 1f); emit()
         }) {
             drawRect(Brush.horizontalGradient(listOf(Color.White, hueColor)))
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
             knob(Offset(sat * size.width, (1f - bright) * size.height), opaque)
         }
-        Canvas(Modifier.width(28.dp).fillMaxHeight().clip(RoundedCornerShape(4.dp)).dragPoint { p, s -> hue = (p.y / s.height).coerceIn(0f, 1f) * 359.9f; emit() }) {
+        Canvas(Modifier.width(28.dp).fillMaxHeight().clip(RoundedCornerShape(9.dp)).dragPoint { p, s -> hue = (p.y / s.height).coerceIn(0f, 1f) * 359.9f; emit() }) {
             drawRect(Brush.verticalGradient(List(7) { Color(app.absentmotion.platform.Color.HSVToColor(floatArrayOf(it * 60f % 360f, 1f, 1f))) }))
             knob(Offset(size.width / 2, hue / 359.9f * size.height), hueColor)
         }
-        Canvas(Modifier.width(28.dp).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(Color(0xFFB0B0B0)).dragPoint { p, s -> opacity = 1f - (p.y / s.height).coerceIn(0f, 1f); emit() }) {
+        Canvas(Modifier.width(28.dp).fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(Color(0xFFB0B0B0)).dragPoint { p, s -> opacity = 1f - (p.y / s.height).coerceIn(0f, 1f); emit() }) {
             drawRect(Brush.verticalGradient(listOf(opaque, opaque.copy(alpha = 0f))))
             knob(Offset(size.width / 2, (1f - opacity) * size.height), opaque.copy(alpha = opacity))
         }

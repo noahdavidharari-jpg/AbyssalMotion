@@ -727,7 +727,7 @@ private fun ProjectQrRow(title: String, picture: ImageBitmap?, checked: Boolean,
             colors = CheckboxDefaults.colors(checkedColor = Am.Navy, uncheckedColor = Am.HomeMid, checkmarkColor = Am.OnNavy),
         )
         if (picture != null) {
-            Image(picture, null, Modifier.size(42.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Fit)
+            Image(picture, null, Modifier.size(42.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Fit)
         }
         Text(title, Modifier.weight(1f), color = Am.HomeInk, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }

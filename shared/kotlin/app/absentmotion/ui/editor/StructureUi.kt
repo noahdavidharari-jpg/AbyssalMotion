@@ -139,7 +139,7 @@ import kotlinx.coroutines.withContext
 import app.absentmotion.ui.HoldName
 import app.absentmotion.ui.home.DialogPill
 
-private val ItemShape = RoundedCornerShape(4.dp)
+private val ItemShape = RoundedCornerShape(9.dp)
 
 @Composable
 private fun ObjectTile(label: String, icon: ImageVector, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit = {}) {
@@ -397,7 +397,7 @@ internal fun MultiBar(state: EditorState, modifier: Modifier) {
     collage?.let { CollageSheet(state, it) { collage = null } }
     BoxWithConstraints(modifier.padding(6.dp)) {
     val cell = minOf(40.dp, maxWidth / 8.7f)
-    Row(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Am.PanelInset), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxSize().clip(RoundedCornerShape(9.dp)).background(Am.PanelInset), verticalAlignment = Alignment.CenterVertically) {
         val end by remember(state, layers) { derivedStateOf { layers.isNotEmpty() && state.timeMs >= layers.maxOf { it.endTime } } }
         val context = LocalContext.current
         val copied = EffectClipboard.effects

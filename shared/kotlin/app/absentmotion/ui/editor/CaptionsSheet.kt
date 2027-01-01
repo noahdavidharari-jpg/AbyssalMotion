@@ -118,7 +118,7 @@ import java.io.IOException
 import kotlin.math.roundToInt
 
 internal val SheetShape get() = if (deskLayout) RoundedCornerShape(12.dp) else RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-private val ChoiceShape = RoundedCornerShape(6.dp)
+private val ChoiceShape = RoundedCornerShape(10.dp)
 private val Swatches = listOf(0xFFFFFFFF, 0xFFFFE14D, 0xFFFF9F1C, 0xFFFF4D4D, 0xFFFF5FC8, 0xFF00FFA8, 0xFF4DB8FF, 0xFF000000).map { it.toInt() }
 internal val Warning get() = Am.Warning
 

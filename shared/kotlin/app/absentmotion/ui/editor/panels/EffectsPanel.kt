@@ -242,7 +242,7 @@ internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
     }
 }
 
-private val RowShape = RoundedCornerShape(5.dp)
+private val RowShape = RoundedCornerShape(8.dp)
 
 internal fun EffectDefinition.firstEditable(instance: XmlNode, t: Float): EffectParam? {
     val open = params.filter { it.kind != "text" && shown(it, instance, t) && EffectSections.isOpen(key, it.section) }

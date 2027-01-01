@@ -168,9 +168,9 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
                 val playing = preview.uri == file.uri
                 Box(cell, Alignment.Center) {
                     Box(
-                        Modifier.size(75.dp).clip(RoundedCornerShape(2.dp))
+                        Modifier.size(75.dp).clip(RoundedCornerShape(8.dp))
                             .background(Brush.verticalGradient(listOf(Color(top), Color(bottom))))
-                            .then(if (playing) Modifier.border(2.dp, Am.Accent, RoundedCornerShape(2.dp)) else Modifier)
+                            .then(if (playing) Modifier.border(2.dp, Am.Accent, RoundedCornerShape(8.dp)) else Modifier)
                             .clickable { preview.toggle(file.uri) },
                     ) {
                         WaveformArt(file.title.hashCode(), Modifier.align(Alignment.Center).fillMaxWidth().height(30.dp))
@@ -203,7 +203,7 @@ private fun ActionTile(cell: Modifier, label: String, icon: @Composable () -> Un
     Box(cell, Alignment.Center) {
         val press = remember { MutableInteractionSource() }
         Column(
-            Modifier.size(75.dp).pressScale(press, TilePress).clip(RoundedCornerShape(2.dp)).background(Am.Well).clickable(press, LocalIndication.current, onClick = onClick),
+            Modifier.size(75.dp).pressScale(press, TilePress).clip(RoundedCornerShape(8.dp)).background(Am.Well).clickable(press, LocalIndication.current, onClick = onClick),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
             icon()
@@ -215,7 +215,7 @@ private fun ActionTile(cell: Modifier, label: String, icon: @Composable () -> Un
 
 @Composable
 internal fun AccessNotice(modifier: Modifier, blocked: Boolean, onAsk: () -> Unit, body: Int = R.string.sounds_permission_body, allow: Int = R.string.sounds_permission_allow) {
-    Column(modifier.clip(RoundedCornerShape(4.dp)).background(Am.Well).padding(8.dp), verticalArrangement = Arrangement.SpaceBetween) {
+    Column(modifier.clip(RoundedCornerShape(9.dp)).background(Am.Well).padding(8.dp), verticalArrangement = Arrangement.SpaceBetween) {
         Text(stringResource(body), color = Am.OnDark, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 6, overflow = TextOverflow.Ellipsis)
         Box(Modifier.fillMaxWidth().height(32.dp).clip(RoundedCornerShape(16.dp)).background(Am.Accent).clickable(onClick = onAsk), Alignment.Center) {
             Text(stringResource(if (blocked) R.string.camera_open_settings else allow), color = Am.OnAccent, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)

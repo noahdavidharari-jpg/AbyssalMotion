@@ -122,7 +122,7 @@ internal fun MasterMeter(state: EditorState, reserveEnd: Dp, modifier: Modifier 
         MeterReadout(
             state, mix,
             Modifier.align(Alignment.TopStart).padding(start = start, top = top).width(StripWidth).height((maxHeight - top - 12.dp).coerceIn(80.dp, 240.dp))
-                .graphicsLayer(shape = RoundedCornerShape(6.dp), clip = true).background(Color.Black.copy(alpha = 0.45f)).padding(vertical = 6.dp),
+                .graphicsLayer(shape = RoundedCornerShape(10.dp), clip = true).background(Color.Black.copy(alpha = 0.45f)).padding(vertical = 6.dp),
             bar = 4.dp, labelSize = 8.sp, decimals = 0,
         )
     }

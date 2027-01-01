@@ -784,7 +784,7 @@ private fun AspectRow(selected: String, onPick: (Aspect) -> Unit, onCustom: () -
 private fun AspectButton(w: Dp, h: Dp, selected: Boolean, name: String = "", onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
     Box(Modifier.fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 10.dp), Alignment.Center) {
         HoldName(name)
-        val shape = RoundedCornerShape(2.dp)
+        val shape = RoundedCornerShape(8.dp)
         Box(
             Modifier.size(w, h).background(if (selected) Am.Accent else Am.Card, shape)
                 .then(if (selected) Modifier.border(1.dp, Am.Navy, shape) else Modifier),
@@ -873,7 +873,7 @@ private fun PickRow(text: String, swatch: Int? = null, divider: Boolean, onClick
 
 @Composable
 private fun Swatch(argb: Int) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = RoundedCornerShape(8.dp)
     val fill = if (argb ushr 24 == 0) Modifier.checkerboard(3.dp) else Modifier.background(Color(argb))
     Box(Modifier.size(24.dp).clip(shape).then(fill).border(1.dp, Color(0x40808080), shape))
 }

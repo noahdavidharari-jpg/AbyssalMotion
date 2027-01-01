@@ -979,7 +979,7 @@ private fun SupportBlock(onWhy: (LinkSite, Int) -> Unit) {
             partial.forEachIndexed { i, (site, reason) ->
                 Text(
                     site.title + if (i < partial.lastIndex) "," else "",
-                    Modifier.clip(RoundedCornerShape(4.dp)).clickable { onWhy(site, reason) }.padding(vertical = 4.dp, horizontal = 2.dp),
+                    Modifier.clip(RoundedCornerShape(9.dp)).clickable { onWhy(site, reason) }.padding(vertical = 4.dp, horizontal = 2.dp),
                     color = Am.Navy, fontSize = 13.sp, lineHeight = 18.sp, textDecoration = TextDecoration.Underline,
                 )
             }

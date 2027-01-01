@@ -196,7 +196,7 @@ internal fun FullColorPicker(settings: app.absentmotion.library.AppSettings, req
                         Row(Modifier.height(84.px), Arrangement.spacedBy(10.px)) {
                             row.forEach { swatch ->
                                 Box(
-                                    Modifier.size(84.px).clip(RoundedCornerShape(5.dp)).background(Color(swatch or 0xFF000000.toInt()))
+                                    Modifier.size(84.px).clip(RoundedCornerShape(8.dp)).background(Color(swatch or 0xFF000000.toInt()))
                                         .buttonLabel(colourText(swatch or 0xFF000000.toInt())).clickable { setArgb((argb and 0xFF000000.toInt()) or swatch, false) },
                                 )
                             }

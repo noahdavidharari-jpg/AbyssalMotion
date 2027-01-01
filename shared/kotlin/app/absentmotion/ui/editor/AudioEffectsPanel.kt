@@ -90,7 +90,7 @@ import app.absentmotion.ui.editor.panels.sliderSemantics
 import androidx.compose.ui.semantics.semantics
 import app.absentmotion.ui.HoldName
 
-private val RowShape = RoundedCornerShape(5.dp)
+private val RowShape = RoundedCornerShape(8.dp)
 private val RowHeight = 37.dp
 private val SliderHeight = 40.dp
 
@@ -270,7 +270,7 @@ internal fun ParamSlider(
             drawLine(Am.AccentLit, Offset(pad, y), Offset(x, y), 2.dp.toPx(), StrokeCap.Round)
             drawCircle(Am.AccentLit, 6.dp.toPx(), Offset(x, y))
         }
-        Box(Modifier.width(76.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Am.PanelInset).typeOnDoubleTap {
+        Box(Modifier.width(76.dp).height(30.dp).clip(RoundedCornerShape(9.dp)).background(Am.PanelInset).typeOnDoubleTap {
             state.keypad = KeypadRequest(listOf(KeypadField(label, toTyped(value), unit, toTyped(min), toTyped(max))), 0) { values -> set(fromTyped(values[0]).coerceIn(min, max)); state.endGesture() }
         }, Alignment.Center) {
             Text(text, color = Am.OnDark, fontSize = 12.sp, maxLines = 1, textAlign = TextAlign.Center)
@@ -282,10 +282,10 @@ internal fun ParamSlider(
 private fun ChoiceRow(param: FxParam, value: Float, set: (Float) -> Unit) {
     Row(Modifier.fillMaxWidth().height(SliderHeight).padding(start = 12.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(param.label), Modifier.width(78.dp), color = Am.OnDark, fontSize = 12.sp, maxLines = 1)
-        Row(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Am.PanelInset)) {
+        Row(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(9.dp)).background(Am.PanelInset)) {
             param.choices.forEachIndexed { i, label ->
                 val v = param.min + (param.max - param.min) * i / (param.choices.size - 1)
-                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(if (v == value) Am.Accent else Am.PanelInset)
+                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(if (v == value) Am.Accent else Am.PanelInset)
                     .clickable { set(v) }, Alignment.Center) {
                     Text(stringResource(label), color = Am.OnDark, fontSize = 12.sp, maxLines = 1)
                 }

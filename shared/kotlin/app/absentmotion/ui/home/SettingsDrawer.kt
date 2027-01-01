@@ -421,7 +421,7 @@ internal fun EditorEmojiRow(settings: AppSettings) {
                     )
                     Text(
                         stringResource(R.string.settings_emoji_change),
-                        Modifier.clip(RoundedCornerShape(6.dp)).deskPress(6.dp).clickable(enabled = !importing) { picker.launch() }.padding(horizontal = 8.dp, vertical = 4.dp),
+                        Modifier.clip(RoundedCornerShape(10.dp)).deskPress(10.dp).clickable(enabled = !importing) { picker.launch() }.padding(horizontal = 8.dp, vertical = 4.dp),
                         color = Am.HomeAccent,
                         fontSize = if (DESK) 13.sp else 12.sp,
                         fontWeight = FontWeight.Medium,
@@ -1172,7 +1172,7 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun Choices(labels: List<Int>, chosen: Int, onPick: (Int) -> Unit) {
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(10.dp)
     Row(Modifier.padding(horizontal = 10.dp).fillMaxWidth().height(if (DESK) 34.dp else 38.dp).background(Am.Card, shape).padding(3.dp)) {
         for ((index, label) in labels.withIndex()) {
             val selected = index == chosen

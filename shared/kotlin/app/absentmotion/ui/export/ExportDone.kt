@@ -88,7 +88,7 @@ internal fun shareLabel(kind: ExportKind) = when (kind) {
 private fun BottomButton(label: String, icon: ImageVector?, pill: Boolean, primary: Boolean, enabled: Boolean = true, dim: Boolean = !enabled, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val content = if (pill && primary) Am.OnAccent else Am.OnDone
     Row(
-        (if (!pill) modifier.fillMaxWidth().height(57.dp).clip(RoundedCornerShape(5.dp)).background(Am.DoneButton)
+        (if (!pill) modifier.fillMaxWidth().height(57.dp).clip(RoundedCornerShape(8.dp)).background(Am.DoneButton)
         else modifier.fillMaxWidth().height(48.dp).clip(androidx.compose.foundation.shape.CircleShape).then(if (primary) Modifier.background(Am.Accent) else Modifier.border(1.dp, Am.OnDone.copy(alpha = 0.4f), androidx.compose.foundation.shape.CircleShape)))
             .alpha(if (dim) 0.6f else 1f).clickable(enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,

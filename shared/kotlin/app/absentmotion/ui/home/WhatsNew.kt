@@ -123,6 +123,7 @@ data class WhatsNew(val title: String, val intro: List<String>, val sections: Li
                     line.startsWith("## ") -> { close(); name = line.removePrefix("## ").trim() }
                     line.startsWith("### ") && name != null -> { closeGroup(); group = line.removePrefix("### ").trim() }
                     line.startsWith("# ") && name == null && title.isEmpty() -> title = line.removePrefix("# ").trim()
+                    name == null && (line.startsWith("- ") || line.startsWith("* ")) -> { name = NewsTitle; into += line.drop(2).trim() }
                     name == null -> {
                         if (joinIntro && intro.isNotEmpty()) intro[intro.lastIndex] = intro.last() + " " + line else intro += line
                         joinIntro = true
@@ -138,6 +139,8 @@ data class WhatsNew(val title: String, val intro: List<String>, val sections: Li
     }
 }
 
+/** notes that go straight to the points still get a section to hold them */
+private const val NewsTitle = "Novidades"
 private val Headed = Regex("""^\*\*(.+?)\*\*\s+[-–—]\s+(.+)$""")
 
 private fun capitalised(text: String): String {
@@ -205,7 +208,7 @@ private fun pin(list: LazyListState, lines: List<Line>, height: Int): Pin? {
 fun WhatsNewCard(notes: WhatsNew, button: String, links: (String) -> String?, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(18.dp)
     val style = Rich(SpanStyle(color = Am.HomeInk, fontWeight = FontWeight.Bold), TextLinkStyles(SpanStyle(color = Am.Navy, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)), links)
-    var open by remember(notes) { mutableStateOf(setOf(0)) }
+    var open by remember(notes) { mutableStateOf(notes.sections.indices.toSet()) }
     val wide = LocalAdaptiveSpace.current?.wide == true
     val lines = remember(notes, wide) { lines(notes).let { if (wide) it.drop(1) else it } }
     val list = rememberLazyListState()

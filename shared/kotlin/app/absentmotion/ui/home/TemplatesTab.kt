@@ -333,7 +333,7 @@ private fun RenameDialog(title: String, onDone: (String) -> Unit, onDismiss: () 
         onDismissRequest = onDismiss, title = { Text(stringResource(R.string.rename), color = Am.Navy) },
         text = {
             BasicTextField(
-                text, { text = it }, Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Am.HomeBg).padding(12.dp),
+                text, { text = it }, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Am.HomeBg).padding(12.dp),
                 textStyle = TextStyle(color = Am.Navy, fontSize = 16.sp).withUiFont(), singleLine = true, cursorBrush = SolidColor(Am.Navy),
             )
         },

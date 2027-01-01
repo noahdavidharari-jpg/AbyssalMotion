@@ -282,8 +282,8 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     AiProgressDialog(ai)
 }
 
-private val ToolPageEdge = 28.dp
-private val ToolPageShade = Color.Black.copy(alpha = 0.15f)
+private val ToolPageEdge = 10.dp
+private val ToolPageShade = Color.Black.copy(alpha = 0.12f)
 
 internal fun railPanels(state: EditorState, layer: app.absentmotion.model.Layer?): List<Pair<Tool, EditorPanel>> = when {
     layer == null || app.absentmotion.editor.MultiSelect.active || state.drawing != null -> emptyList()
@@ -365,13 +365,13 @@ internal fun LeadTool(icon: ImageVector, name: String, about: String, modifier: 
         modifier.tutorialGuard().pressScale(press, TilePress).then(if (enabled) Modifier else Modifier.dimmed()).clip(ToolShape)
             .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Am.AccentDeep, Am.Button)))
             .border(1.dp, Am.Accent.copy(alpha = 0.6f), ToolShape)
-            .then(if (enabled) Modifier.clickable(press, LocalIndication.current, onClick = onClick) else Modifier).padding(horizontal = 9.dp),
-        Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+            .then(if (enabled) Modifier.clickable(press, LocalIndication.current, onClick = onClick) else Modifier).padding(horizontal = 8.dp),
+        Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(33.dp).background(Am.Accent, androidx.compose.foundation.shape.CircleShape), Alignment.Center) { androidx.compose.material3.Icon(icon, null, Modifier.size(20.dp), tint = Am.OnAccent) }
+        Box(Modifier.size(30.dp).background(Am.Accent, androidx.compose.foundation.shape.CircleShape), Alignment.Center) { androidx.compose.material3.Icon(icon, null, Modifier.size(20.dp), tint = Am.OnAccent) }
         Column(Modifier.weight(1f)) {
-            Text(name, color = Am.OnDark, fontSize = 12.5.sp, lineHeight = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(about, Modifier.padding(top = 1.dp), color = Am.OnDarkDim, fontSize = 9.sp, lineHeight = 10.5.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(name, color = Am.OnDark, lineHeight = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, softWrap = false, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(8.sp, 12.5.sp, 0.25.sp))
+            Text(about, Modifier.padding(top = 1.dp), color = Am.OnDarkDim, lineHeight = 1.15.em, maxLines = 2, autoSize = app.absentmotion.ui.theme.WholeWords(6.5f / textScale, 9f))
         }
     }
 }
@@ -951,7 +951,7 @@ fun ValueKeypad(request: KeypadRequest, onClose: () -> Unit, modifier: Modifier 
 
 private const val MAX_DIGITS = 12
 private val KeypadLabels get() = listOf(PanelGreen, Am.OnDark, Am.Cool)
-private val KeyShape = RoundedCornerShape(4.dp)
+private val KeyShape = RoundedCornerShape(9.dp)
 
 @Composable
 private fun KeypadBox(label: String, text: String, labelColor: Color, active: Boolean, selected: Boolean, modifier: Modifier, outside: Boolean, onClick: () -> Unit) {

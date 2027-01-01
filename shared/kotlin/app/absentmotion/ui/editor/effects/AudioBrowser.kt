@@ -67,7 +67,7 @@ internal fun AudioTile(label: String, seed: Int, enabled: Boolean, onClick: () -
     val press = remember { MutableInteractionSource() }
     Column(Modifier.width(100.dp).pressScale(press, TilePress).alpha(if (enabled) 1f else 0.35f)
         .clickable(press, LocalIndication.current, enabled = enabled, onClick = onClick).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        AudioBackdrop(Modifier.size(93.dp).clip(RoundedCornerShape(5.dp)), seed)
+        AudioBackdrop(Modifier.size(93.dp).clip(RoundedCornerShape(8.dp)), seed)
         Text(label, Modifier.fillMaxWidth().padding(top = 4.dp), color = Am.OnDark, fontSize = deskSp(10f), lineHeight = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
@@ -75,7 +75,7 @@ internal fun AudioTile(label: String, seed: Int, enabled: Boolean, onClick: () -
 @Composable
 internal fun AudioFolderTile(label: String, count: Int, onClick: () -> Unit) {
     val press = remember { MutableInteractionSource() }
-    Box(Modifier.fillMaxWidth().padding(5.dp).height(66.5.dp).pressScale(press, TilePress).clip(RoundedCornerShape(5.dp))
+    Box(Modifier.fillMaxWidth().padding(5.dp).height(66.5.dp).pressScale(press, TilePress).clip(RoundedCornerShape(8.dp))
         .clickable(press, LocalIndication.current, onClick = onClick)) {
         WaveRow(Modifier.fillMaxSize(), 2)
         Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {

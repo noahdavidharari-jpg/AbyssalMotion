@@ -291,7 +291,7 @@ private fun PaletteView(state: EditorState, argb: Int, onColor: ((Int, key: Stri
             Box(Modifier.size(591.px, (rows * 84 + 8).px)) {
                 swatches.forEachIndexed { i, swatch ->
                     Box(
-                        Modifier.offset((4f + (i % 7) * 84.33f).px, (8 + (i / 7) * 84).px).size(76.px).clip(RoundedCornerShape(5.dp))
+                        Modifier.offset((4f + (i % 7) * 84.33f).px, (8 + (i / 7) * 84).px).size(76.px).clip(RoundedCornerShape(8.dp))
                             .background(Color(swatch or 0xFF000000.toInt()))
                             .buttonLabel(colourText(swatch or 0xFF000000.toInt()))
                             .clickable {

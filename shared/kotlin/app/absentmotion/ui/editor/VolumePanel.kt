@@ -73,7 +73,7 @@ private val TrackOff get() = Am.Well
 internal val ValueBox get() = Am.PanelInset
 private val SliderPad = 45.px
 private val ThumbRadius = 5.9.dp
-private val BarShape = RoundedCornerShape(4.dp)
+private val BarShape = RoundedCornerShape(9.dp)
 
 private fun gainToFraction(gain: Float): Float {
     val g = gain.coerceIn(0f, MAX_GAIN)
@@ -143,7 +143,7 @@ private fun VolumeMain(state: EditorState, layer: Layer, modifier: Modifier, ope
                 Spacer(Modifier.width(20.px))
                 VolumeSlider(percent, state, Modifier.weight(1f).height(113.px))
                 Spacer(Modifier.width(20.px))
-                Box(Modifier.width(172.px).height(101.px).clip(RoundedCornerShape(4.dp)).background(ValueBox).typeOnDoubleTap {
+                Box(Modifier.width(172.px).height(101.px).clip(RoundedCornerShape(9.dp)).background(ValueBox).typeOnDoubleTap {
                     state.keypad = KeypadRequest(listOf(KeypadField(volumeLabel, layer.gain * 100, "%", 0f, MAX_GAIN * 100)), 0) { values ->
                         state.setGain(values[0].coerceIn(0f, MAX_GAIN * 100) / 100f)
                     }

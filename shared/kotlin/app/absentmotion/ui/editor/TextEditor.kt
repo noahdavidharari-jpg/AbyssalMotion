@@ -163,7 +163,7 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
             Column(Modifier.fillMaxSize().padding(bottom = imeNow)) {
                 Row(Modifier.fillMaxWidth().height(42.dp).background(Am.Deepest), verticalAlignment = Alignment.CenterVertically) {
                     val alignIcon = when (layer.textAlign) { "center" -> TextIcons.Centre; "right" -> TextIcons.Right; "justify" -> TextIcons.Justify; else -> TextIcons.Left }
-                    Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(TextControl).tutorialGuard().clickable {
+                    Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(TextControl).tutorialGuard().clickable {
                         val alignments = listOf("left", "center", "right", "justify")
                         state.editSelected { it.withTextAlign(alignments[(alignments.indexOf(it.textAlign) + 1) % alignments.size]) }
                     }, contentAlignment = Alignment.Center) {
@@ -208,7 +208,7 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
                     "size" -> {
                         val index = TextSizes.indexOfFirst { it >= layer.textSize.roundToInt() }.let { if (it < 0) TextSizes.lastIndex else it }
                         Row(Modifier.padding(top = 42.dp).fillMaxWidth().height(40.dp).background(TextControl), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.padding(start = 6.dp).width(54.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Am.Field).tutorialGuard().typeOnDoubleTap {
+                            Box(Modifier.padding(start = 6.dp).width(54.dp).height(30.dp).clip(RoundedCornerShape(9.dp)).background(Am.Field).tutorialGuard().typeOnDoubleTap {
                                 state.askNumber("", layer.textSize, "", 1f, 1000f) { v -> state.editSelected { it.withTextSize(v) } }
                             }, contentAlignment = Alignment.Center) {
                                 Text(app.absentmotion.ui.editor.panels.formatPlain(layer.textSize), color = Am.Accent, fontSize = 14.sp, maxLines = 1, softWrap = false)
@@ -293,8 +293,8 @@ private fun FontStrip(library: FontLibrary, current: String, modifier: Modifier,
                 Row(Modifier.width(if (header != null) 85.dp else 65.dp).fillMaxHeight()
                     .then(if (header != null) Modifier.background(Brush.horizontalGradient(listOf(Am.Chosen.copy(alpha = 0.69f), Am.Chosen.copy(alpha = 0f))), RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp)) else Modifier)) {
                     if (header != null) Icon(header, null, Modifier.width(20.dp).fillMaxHeight().padding(2.dp), tint = if (header == TextIcons.FilledStar) Am.Favorite else Am.OnDark)
-                    Column(Modifier.width(65.dp).fillMaxHeight().padding(3.dp).clip(RoundedCornerShape(5.dp))
-                        .border(if (active) 1.dp else 0.dp, if (active) Am.Accent else Color.Transparent, RoundedCornerShape(5.dp))
+                    Column(Modifier.width(65.dp).fillMaxHeight().padding(3.dp).clip(RoundedCornerShape(8.dp))
+                        .border(if (active) 1.dp else 0.dp, if (active) Am.Accent else Color.Transparent, RoundedCornerShape(8.dp))
                         .tutorialGuard().clickable { onPick(name) }.padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         FontPreview(library, name, "Abc", Modifier.fillMaxWidth().height(35.dp))
                         Text(FontName.parse(name).label, color = if (active) Am.Accent else Am.OnDark, fontSize = deskSp(9f), lineHeight = 10.sp, maxLines = 2,
@@ -398,7 +398,7 @@ private fun AxisName(text: String) = Text(text, Modifier.padding(start = 8.dp).w
 
 @Composable
 private fun AxisValue(text: String, type: () -> Unit) {
-    Box(Modifier.width(54.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Am.Field).tutorialGuard().typeOnDoubleTap(onType = type), contentAlignment = Alignment.Center) {
+    Box(Modifier.width(54.dp).height(30.dp).clip(RoundedCornerShape(9.dp)).background(Am.Field).tutorialGuard().typeOnDoubleTap(onType = type), contentAlignment = Alignment.Center) {
         Text(text, color = Am.Accent, fontSize = 14.sp, maxLines = 1, softWrap = false)
     }
 }

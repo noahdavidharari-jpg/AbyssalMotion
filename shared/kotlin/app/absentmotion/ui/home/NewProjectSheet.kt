@@ -536,7 +536,7 @@ private fun AspectButton(w: Dp, h: Dp, selected: Boolean, name: String = "", onC
 }
 
 private fun Modifier.frameLook(selected: Boolean): Modifier = if (selected) {
-    val shape = RoundedCornerShape(2.dp)
+    val shape = RoundedCornerShape(8.dp)
     background(Am.Accent, shape).border(1.dp, Am.Navy, shape)
 } else {
     background(Am.Card).corners(Am.Navy)
@@ -762,7 +762,7 @@ private fun PickRow(text: String, swatch: Int? = null, divider: Boolean, onClick
 
 @Composable
 private fun Swatch(argb: Int) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = RoundedCornerShape(8.dp)
     val fill = if (argb ushr 24 == 0) Modifier.checkerboard(3.dp) else Modifier.background(Color(argb))
     Box(Modifier.size(24.dp).clip(shape).then(fill).border(1.dp, Color(0x40808080), shape))
 }
@@ -859,7 +859,7 @@ internal fun SizeNameDialog(title: String, initial: String, dark: Boolean, onDis
         onDismissRequest = onDismiss, title = { Text(title, color = ink) },
         text = {
             BasicTextField(
-                text, { text = it.copy(text = it.text.take(SavedSizes.MAX_NAME)) }, Modifier.fillMaxWidth().focusRequester(focus).clip(RoundedCornerShape(6.dp)).background(if (dark) Am.Panel else Am.HomeBg).padding(12.dp),
+                text, { text = it.copy(text = it.text.take(SavedSizes.MAX_NAME)) }, Modifier.fillMaxWidth().focusRequester(focus).clip(RoundedCornerShape(10.dp)).background(if (dark) Am.Panel else Am.HomeBg).padding(12.dp),
                 textStyle = TextStyle(color = ink, fontSize = 16.sp).withUiFont(), singleLine = true, cursorBrush = SolidColor(accent),
                 keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onDone(text.text) }),

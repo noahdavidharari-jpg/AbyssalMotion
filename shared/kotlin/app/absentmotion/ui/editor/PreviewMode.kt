@@ -97,7 +97,7 @@ private fun ModeCell(modifier: Modifier, enabled: Boolean, onClick: () -> Unit, 
 
 @Composable
 private fun ZoomBlock(state: EditorState) {
-    Column(Modifier.fillMaxWidth().height(127.dp).padding(5.dp).clip(RoundedCornerShape(3.dp)).background(Am.PanelInset)) {
+    Column(Modifier.fillMaxWidth().height(127.dp).padding(5.dp).clip(RoundedCornerShape(9.dp)).background(Am.PanelInset)) {
         val zoomIn = stringResource(R.string.a11y_zoom_in)
         val zoomOut = stringResource(R.string.a11y_zoom_out)
         Box(Modifier.weight(1f).fillMaxWidth().semantics { contentDescription = zoomIn }.clickable { state.zoomStep(true) }, Alignment.Center) {
@@ -176,8 +176,9 @@ internal fun CanvasZoomIcon(on: Boolean, guide: Boolean) = Canvas(Modifier.size(
 
 internal fun DrawScope.drawCanvasZoom(on: Boolean, guide: Boolean) = units(28f) {
     val glyph = if (guide) Color.Black.copy(alpha = 0.4f) else if (on) Am.Accent else Color.White
-    drawRoundRect(if (guide) Color.White.copy(alpha = 0.2f) else Color(0xFF2C3046), size = Size(28f, 28f), cornerRadius = CornerRadius(3f))
-    withTransform({ translate(14f, 14f); scale(0.8f, 0.8f, Offset.Zero); translate(-12f, -12f) }) {
+    drawRoundRect(if (guide) Color.White.copy(alpha = 0.2f) else Color(0xA6081420), size = Size(28f, 28f), cornerRadius = CornerRadius(14f))
+    if (!guide) drawRoundRect(if (on) Am.Accent else Color.White.copy(alpha = 0.16f), Offset(0.5f, 0.5f), Size(27f, 27f), CornerRadius(13.5f), style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
+    withTransform({ translate(14f, 14f); scale(0.66f, 0.66f, Offset.Zero); translate(-12f, -12f) }) {
         drawPath(svg(ZOOM_GLYPH), glyph, style = round(1.9f))
     }
 }

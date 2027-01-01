@@ -264,7 +264,7 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
 @Composable
 private fun RemapPresetButton(preset: RemapPreset, onClick: () -> Unit) {
     val name = stringResource(preset.label)
-    Box(Modifier.width(36.dp).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(Am.Button)
+    Box(Modifier.width(36.dp).fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(Am.Button)
         .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = name }, Alignment.Center) {
         Canvas(Modifier.size(20.dp)) { drawRemapPreset(preset.shape) }
         HoldName(name)
@@ -427,10 +427,10 @@ internal fun speedRowFit(height: Float): Float = ((height - 38f) / 152f).coerceI
 @Composable
 private fun ToneChip(state: EditorState, layer: Layer) {
     val sound = layer.soundUri != null
-    Row(Modifier.fillMaxHeight().alpha(if (sound) 1f else 0.35f).clip(RoundedCornerShape(4.dp)).background(Am.Button)) {
+    Row(Modifier.fillMaxHeight().alpha(if (sound) 1f else 0.35f).clip(RoundedCornerShape(9.dp)).background(Am.Button)) {
         for (keep in listOf(false, true)) {
             val on = layer.keepPitch == keep
-            Box(Modifier.fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(if (on) Am.Accent else Am.Button).semantics { selected = on }
+            Box(Modifier.fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(if (on) Am.Accent else Am.Button).semantics { selected = on }
                 .clickable(enabled = sound && !on, role = Role.Tab) { state.editSelected { it.copy(node = it.node.with("keepPitch", if (keep) "true" else null)) } }.padding(horizontal = 10.dp), Alignment.Center) {
                 Text(stringResource(if (keep) R.string.speed_tone_stays else R.string.speed_tone_follows), color = if (on) Am.OnAccent else Am.OnDark, fontSize = 12.sp, maxLines = 1)
             }
@@ -479,7 +479,7 @@ internal fun SpeedValue(speed: Float, modifier: Modifier, onClick: (() -> Unit)?
 
 @Composable
 internal fun RampChip(label: String, enabled: Boolean, active: Boolean = false, modifier: Modifier = Modifier, typed: Boolean = false, narrow: Boolean = false, onClick: () -> Unit) {
-    Box(modifier.fillMaxHeight().alpha(if (enabled) 1f else 0.35f).clip(RoundedCornerShape(4.dp)).background(if (active) Am.Accent else Am.Button)
+    Box(modifier.fillMaxHeight().alpha(if (enabled) 1f else 0.35f).clip(RoundedCornerShape(9.dp)).background(if (active) Am.Accent else Am.Button)
         .then(if (typed && PlatformFeatures.desktop) Modifier.typeOnDoubleTap(enabled, onSelect = onClick, onType = onClick) else Modifier.clickable(enabled = enabled, onClick = onClick))
         .padding(horizontal = if (narrow) 2.dp else 10.dp), Alignment.Center) {
         Text(label, color = if (active) Am.OnAccent else Am.OnDark, textAlign = TextAlign.Center, maxLines = if (narrow) 2 else 1, softWrap = narrow, autoSize = if (narrow) WholeWords else TextAutoSize.StepBased(8.sp, 12.sp, 0.5.sp))
@@ -573,7 +573,7 @@ private fun StretchRow(state: EditorState, layer: Layer, modifier: Modifier) {
 
 @Composable
 private fun StretchButton(name: String, enabled: Boolean, inward: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.alpha(if (enabled) 1f else 0.35f).clip(RoundedCornerShape(4.dp)).background(Am.Button)
+    Box(modifier.alpha(if (enabled) 1f else 0.35f).clip(RoundedCornerShape(9.dp)).background(Am.Button)
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick).semantics { contentDescription = name }, Alignment.Center) {
         Canvas(Modifier.size(23.dp)) { drawStretchGlyph(inward) }
         HoldName(name)

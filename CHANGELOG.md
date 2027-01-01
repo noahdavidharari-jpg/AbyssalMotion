@@ -21,6 +21,19 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.12.0] - 2027-01-01
+
+### Added
+- Time remapping keeps the sound of the clip: it speeds up, slows down and plays backwards with the picture, with the tone following or staying.
+- Tone of a layer, two octaves each way, and 15 audio effects with 11 presets; slowed + reverb and sped up in one tap.
+- Cut silences, lower the music for speech, sound fades, and split screen for several photos and videos.
+- Preview quality on the preview itself: 100, 50, 33, 25 or 17%.
+- Back in place, for objects of a 3D scene that were moved.
+
+### Changed
+- Objects of a 3D scene move only from Transform; a drag on the preview used to pull them out of the scene.
+- Rounder corners across the phone app, labels that fit, and what's new notes with one point per line.
+
 ## [6.11.0] - 2027-01-01
 
 ### Added

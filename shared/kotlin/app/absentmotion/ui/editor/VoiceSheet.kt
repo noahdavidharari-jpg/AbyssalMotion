@@ -165,7 +165,7 @@ internal fun VoiceSheet(state: EditorState, onClose: () -> Unit) {
     }
 }
 
-private val RoundedCorner = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+private val RoundedCorner = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
 
 @Composable
 private fun Picked(label: String?) {

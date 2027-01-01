@@ -208,7 +208,7 @@ internal fun AiTile(action: AiAction, layer: Layer?, tools: AiTools) {
         Column(Modifier.pressScale(press, TilePress).alpha(if (reason == null) 1f else 0.35f)
             .clickable(press, LocalIndication.current, enabled = reason == null && tools.running == null) { tools.apply(action) }, horizontalAlignment = Alignment.CenterHorizontally) {
             Box {
-                AiBackdrop(Modifier.size(93.dp).clip(RoundedCornerShape(5.dp)), action)
+                AiBackdrop(Modifier.size(93.dp).clip(RoundedCornerShape(8.dp)), action)
                 if (action == AiAction.Enhance && !Tier.has(Feature.AiEnhance)) Icon(ExportIcons.Warning, null, Modifier.align(Alignment.TopEnd).padding(5.dp).size(16.dp), tint = Am.Warning)
             }
             Text(stringResource(action.title), Modifier.fillMaxWidth().height(if (large) 34.dp else 26.dp).padding(top = 4.dp), color = Am.OnDark, fontSize = if (large) 12.sp else 8.sp,
@@ -254,7 +254,7 @@ internal fun fitted(picture: ImageBitmap, width: Float, height: Float): Rect {
 @Composable
 private fun SubjectPicker(picture: ImageBitmap?, turn: Int, taps: List<Tap>, hint: String, onTaps: (List<Tap>) -> Unit) {
     val latest by rememberUpdatedState(taps)
-    Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(180.dp).clip(RoundedCornerShape(6.dp)).background(Am.PanelInset), Alignment.Center) {
+    Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(180.dp).clip(RoundedCornerShape(10.dp)).background(Am.PanelInset), Alignment.Center) {
         if (picture == null) Text(stringResource(R.string.about_loading), color = Am.Caption, fontSize = 12.sp)
         else Canvas(Modifier.fillMaxSize().pointerInput(picture, turn) {
             detectTapGestures { at ->
@@ -308,10 +308,10 @@ internal fun AiVideoDialog(tools: AiTools, scene: Scene) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.every_frame_of_this_clip_is),
                     color = Am.OnDark, fontSize = 14.sp)
-                Row(Modifier.padding(top = 14.dp).fillMaxWidth().height(36.dp).clip(RoundedCornerShape(6.dp)).background(Am.PanelInset)) {
+                Row(Modifier.padding(top = 14.dp).fillMaxWidth().height(36.dp).clip(RoundedCornerShape(10.dp)).background(Am.PanelInset)) {
                     for ((side, name) in MatteSides.zip(sizeNames)) {
                         val on = side == tools.videoSide
-                        Box(Modifier.weight(1f).padding(2.dp).heightIn(min = 32.dp).clip(RoundedCornerShape(5.dp)).background(if (on) Am.FieldHi else Color.Transparent)
+                        Box(Modifier.weight(1f).padding(2.dp).heightIn(min = 32.dp).clip(RoundedCornerShape(8.dp)).background(if (on) Am.FieldHi else Color.Transparent)
                             .clickable { tools.videoSide = side }, Alignment.Center) {
                             Text(stringResource(R.string.aibrowser_size_option, stringResource(name), side.toString()), color = if (on) Am.Accent else Am.OnDark, fontSize = 12.sp, maxLines = 1)
                         }
@@ -380,7 +380,7 @@ internal fun AiDepthDialog(tools: AiTools) {
 
 @Composable
 private fun AiChoice(on: Boolean, title: String, hint: String, pick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(if (on) Am.FieldHi else Am.PanelInset)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (on) Am.FieldHi else Am.PanelInset)
         .selectable(on, role = Role.RadioButton, onClick = pick).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         RadioButton(on, null, colors = RadioButtonDefaults.colors(selectedColor = Am.Accent, unselectedColor = Am.OnDark))
         Column(Modifier.padding(start = 10.dp)) {
@@ -406,10 +406,10 @@ internal fun AiNoiseDialog(tools: AiTools) {
                 Box(Modifier.padding(top = 8.dp)) {
                     EdgeSlider(stringResource(R.string.audio_param_amount), tools.noiseAmount, 0..100) { tools.noiseAmount = it }
                 }
-                Row(Modifier.padding(top = 4.dp).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(6.dp)).background(Am.PanelInset).padding(3.dp).selectableGroup()) {
+                Row(Modifier.padding(top = 4.dp).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(10.dp)).background(Am.PanelInset).padding(3.dp).selectableGroup()) {
                     for ((fast, label) in listOf(false to R.string.ai_noise_quality, true to R.string.ai_noise_fast)) {
                         val on = tools.noiseFast == fast
-                        Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(if (on) Am.FieldHi else Color.Transparent)
+                        Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(if (on) Am.FieldHi else Color.Transparent)
                             .selectable(on, role = Role.RadioButton) { tools.noiseFast = fast }, contentAlignment = Alignment.Center) {
                             Text(stringResource(label), color = if (on) Am.Accent else Am.OnDark, fontSize = 14.sp, maxLines = 1)
                         }
@@ -545,7 +545,7 @@ internal fun AiEnhanceDialog(tools: AiTools, scene: Scene, onQuickSharpen: () ->
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (mode in EnhanceMode.entries.filter { it != EnhanceMode.Faces || app.absentmotion.platform.PlatformFeatures.aiFaces }) {
                         val on = mode == options.mode
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(if (on) Am.FieldHi else Am.PanelInset)
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (on) Am.FieldHi else Am.PanelInset)
                             .selectable(on, role = Role.RadioButton) { tools.enhance = options.copy(mode = mode) }.padding(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(on, null, colors = RadioButtonDefaults.colors(selectedColor = Am.Accent, unselectedColor = Am.OnDark))
@@ -703,10 +703,10 @@ internal fun AiSmoothDialog(tools: AiTools, scene: Scene) {
 @Composable
 internal fun <T> Pills(options: List<T>, selected: T, enabled: Boolean, label: @Composable (T) -> String, risk: (T) -> Risk? = { null },
                       ask: (Risk?, () -> Unit) -> Unit = { _, go -> go() }, onPick: (T) -> Unit) {
-    Row(Modifier.padding(top = 6.dp).fillMaxWidth().heightIn(min = 36.dp).alpha(if (enabled) 1f else 0.4f).clip(RoundedCornerShape(6.dp)).background(Am.PanelInset)) {
+    Row(Modifier.padding(top = 6.dp).fillMaxWidth().heightIn(min = 36.dp).alpha(if (enabled) 1f else 0.4f).clip(RoundedCornerShape(10.dp)).background(Am.PanelInset)) {
         for (option in options) {
             val on = option == selected
-            Box(Modifier.weight(1f).padding(2.dp).heightIn(min = 32.dp).clip(RoundedCornerShape(5.dp)).background(if (on) Am.FieldHi else Color.Transparent)
+            Box(Modifier.weight(1f).padding(2.dp).heightIn(min = 32.dp).clip(RoundedCornerShape(8.dp)).background(if (on) Am.FieldHi else Color.Transparent)
                 .clickable(enabled = enabled) { if (!on) ask(risk(option)) { onPick(option) } }, Alignment.Center) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (risk(option) != null) Icon(ExportIcons.Warning, null, Modifier.padding(end = 3.dp).size(12.dp), tint = Am.Warning)
