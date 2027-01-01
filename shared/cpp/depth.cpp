@@ -736,9 +736,12 @@ bool Pass::buffered(SkCanvas* canvas) const {
             steps.push_back({k, std::vector<int>(list.begin() + (long)start, list.begin() + (long)end), depthOf(list[(start + end) / 2])});
         }
     }
+    // a floor that only shows shadows hides nothing: it goes over the solid things and under the sprites
+    const auto shade = [](const Source& s) { return s.owner && s.owner->shadowOnly; };
     std::stable_sort(steps.begin(), steps.end(), [&](const Step& a, const Step& b) {
-        const bool x = sources[a.source].sprites, y = sources[b.source].sprites;
-        return x != y ? y : x && a.far > b.far;
+        const auto rank = [&](const Source& s) { return s.sprites ? 2 : shade(s) ? 1 : 0; };
+        const int x = rank(sources[a.source]), y = rank(sources[b.source]);
+        return x != y ? x < y : x == 2 && a.far > b.far;
     });
     for (const Step& step : steps) {
         const size_t k = step.source;
@@ -834,7 +837,7 @@ bool Pass::buffered(SkCanvas* canvas) const {
             paint.setBlendMode(s.sprites == 2 ? SkBlendMode::kPlus : over ? SkBlendMode::kSrcOver : SkBlendMode::kDstOver);
             colors->getCanvas()->drawRect(SkRect::Make(box), paint);
         }
-        if (s.sprites) continue;
+        if (s.sprites || shade(s)) continue;
         b.uniform("over") = 1.0f;
         b.uniform("keep") = 0.5f;
         paint.setShader(b.makeShader());
