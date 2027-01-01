@@ -685,7 +685,7 @@ private fun GradeWheel(desk: Desk, id: String, name: String, width: Dp, disc: Dp
     }
 }
 
-private val CurveNames = listOf(
+private val GradeCurveNames = listOf(
     GradeCurve.Main to R.string.grade_curve_main, GradeCurve.Red to R.string.grade_curve_red, GradeCurve.Green to R.string.grade_curve_green, GradeCurve.Blue to R.string.grade_curve_blue,
     GradeCurve.HueHue to R.string.grade_curve_hh, GradeCurve.HueSat to R.string.grade_curve_hs, GradeCurve.HueLight to R.string.grade_curve_hl,
     GradeCurve.LightSat to R.string.grade_curve_ls, GradeCurve.SatSat to R.string.grade_curve_ss, GradeCurve.SatLight to R.string.grade_curve_sl,
@@ -700,7 +700,7 @@ private fun CurvesPage(desk: Desk, still: GradeStill?) {
     val all = desk.curves
     val points = all[curve] ?: curve.rest
     Column(Modifier.fillMaxSize()) {
-        ChipRow { for ((one, label) in CurveNames) RampChip(stringResource(label), true, curve == one) { curve = one } }
+        ChipRow { for ((one, label) in GradeCurveNames) RampChip(stringResource(label), true, curve == one) { curve = one } }
         Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp)) {
             CurveEditor(desk, curve, points, all, still, spot) { spot = it }
         }
