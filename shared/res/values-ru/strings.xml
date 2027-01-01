@@ -3635,7 +3635,7 @@
     <string name="ctool_missing_file">Для инструмента нужны tool.json, main.js и logo.svg.</string>
     <string name="ctool_needs_project">Откройте проект, чтобы использовать этот инструмент.</string>
     <string name="ctool_new">Новый</string>
-    <string name="ctool_not_signed">Этот инструмент не подписан AbsentMotion.</string>
+    <string name="ctool_not_signed">Этот инструмент не подписан Abyssal Motion.</string>
     <string name="ctool_older">Более новая версия этого инструмента уже добавлена (%1$s).</string>
     <string name="ctool_on">Вкл.</string>
     <string name="ctool_open">Открыть</string>
@@ -3652,14 +3652,14 @@
     <string name="ctool_perm_theme">Меняет фон главного экрана</string>
     <string name="ctool_remove">Удалить</string>
     <string name="ctool_remove_note">Инструмент, его настройки и всё, что он сохранил, будут удалены.</string>
-    <string name="ctool_revoked">AbsentMotion отключил этот инструмент, потому что он небезопасен.</string>
+    <string name="ctool_revoked">Abyssal Motion отключил этот инструмент, потому что он небезопасен.</string>
     <string name="ctool_revoked_now">Отключены как небезопасные: %1$s</string>
     <string name="ctool_run">Запустить</string>
     <string name="ctool_running">Выполняется… %1$d%%</string>
     <string name="ctool_runs_while_editing">Запускается каждую секунду во время редактирования и показывает метку вверху</string>
     <string name="ctool_same_version">Другой инструмент с такой же версией уже добавлен. Сначала удалите его.</string>
     <string name="ctool_settings">Настройки</string>
-    <string name="ctool_signed">Подписан AbsentMotion</string>
+    <string name="ctool_signed">Подписан Abyssal Motion</string>
     <string name="ctool_too_big">Инструмент слишком большой.</string>
     <string name="ctool_too_new">Обновите Abyssal Motion, чтобы использовать этот инструмент.</string>
     <string name="ctool_turned_off">Отключён</string>

@@ -32,7 +32,7 @@ import app.absentmotion.editor.EditorState
 import app.absentmotion.ui.theme.Am
 
 @Composable
-internal fun PlaybackControl(state: EditorState, modifier: Modifier = Modifier, desktop: Boolean = false) {
+internal fun PlaybackControl(state: EditorState, modifier: Modifier = Modifier, desktop: Boolean = false, ink: androidx.compose.ui.graphics.Color = Am.OnDark) {
     var open by remember { mutableStateOf(false) }
     val settings = state.settings
     val active = state.playing || state.countInRemaining > 0
@@ -51,7 +51,7 @@ internal fun PlaybackControl(state: EditorState, modifier: Modifier = Modifier, 
         BarButton(
             if (active) ChromeIcons.Pause else if (settings.loopingPlay) ChromeIcons.PlayRepeat else ChromeIcons.Play,
             stringResource(if (active) R.string.play_pause else R.string.play_play), Modifier.fillMaxSize(),
-            onLongClick = { open = true },
+            onLongClick = { open = true }, ink = ink,
         ) { state.togglePlayback() }
         val shuttle = state.shuttleLabel
         if (shuttle != null) Text(shuttle, Modifier.align(Alignment.Center).size(0.dp).wrapContentSize(Alignment.CenterStart, unbounded = true).offset(x = if (desktop) 9.dp else 12.dp, y = (-9).dp), color = Am.Accent, fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)

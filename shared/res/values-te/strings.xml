@@ -3543,7 +3543,7 @@
     <string name="ctool_missing_file">టూల్‌కు tool.json, main.js, logo.svg కావాలి.</string>
     <string name="ctool_needs_project">ఈ టూల్ వాడటానికి ప్రాజెక్ట్ తెరవండి.</string>
     <string name="ctool_new">కొత్త</string>
-    <string name="ctool_not_signed">ఈ టూల్‌పై AbsentMotion సంతకం లేదు.</string>
+    <string name="ctool_not_signed">ఈ టూల్‌పై Abyssal Motion సంతకం లేదు.</string>
     <string name="ctool_older">ఈ టూల్ కొత్త వెర్షన్ ఇప్పటికే జోడించారు (%1$s).</string>
     <string name="ctool_on">ఆన్</string>
     <string name="ctool_open">తెరువు</string>
@@ -3560,14 +3560,14 @@
     <string name="ctool_perm_theme">హోమ్ బ్యాక్‌గ్రౌండ్ మారుస్తుంది</string>
     <string name="ctool_remove">తీసేయి</string>
     <string name="ctool_remove_note">టూల్, దాని సెట్టింగ్‌లు, అది ఉంచినవన్నీ తొలగిపోతాయి.</string>
-    <string name="ctool_revoked">ఇది సురక్షితం కానందున AbsentMotion ఈ టూల్‌ను ఆఫ్ చేసింది.</string>
+    <string name="ctool_revoked">ఇది సురక్షితం కానందున Abyssal Motion ఈ టూల్‌ను ఆఫ్ చేసింది.</string>
     <string name="ctool_revoked_now">సురక్షితం కానందున ఆఫ్: %1$s</string>
     <string name="ctool_run">రన్</string>
     <string name="ctool_running">రన్… %1$d%%</string>
     <string name="ctool_runs_while_editing">మీరు ఎడిట్ చేస్తుండగా ప్రతి సెకనుకూ నడిచి, పైన ఒక లేబుల్ చూపుతుంది</string>
     <string name="ctool_same_version">అదే వెర్షన్‌తో వేరే టూల్ ఇప్పటికే ఉంది. ముందు దాన్ని తీసేయండి.</string>
     <string name="ctool_settings">సెట్టింగ్‌లు</string>
-    <string name="ctool_signed">AbsentMotion సంతకం ఉంది</string>
+    <string name="ctool_signed">Abyssal Motion సంతకం ఉంది</string>
     <string name="ctool_too_big">టూల్ చాలా పెద్దది.</string>
     <string name="ctool_too_new">ఈ టూల్ వాడటానికి Abyssal Motion అప్‌డేట్ చేయండి.</string>
     <string name="ctool_turned_off">ఆఫ్</string>

@@ -3497,7 +3497,7 @@
     <string name="ctool_missing_file">tool အတွက် tool.json၊ main.js နှင့် logo.svg လိုသည်။</string>
     <string name="ctool_needs_project">ဤ tool ကို သုံးရန် ပရောဂျက်တစ်ခု ဖွင့်ပါ။</string>
     <string name="ctool_new">အသစ်</string>
-    <string name="ctool_not_signed">ဤ tool ကို AbsentMotion က လက်မှတ်မရေးထိုးထားပါ။</string>
+    <string name="ctool_not_signed">ဤ tool ကို Abyssal Motion က လက်မှတ်မရေးထိုးထားပါ။</string>
     <string name="ctool_older">ဤ tool ၏ ဗားရှင်းအသစ်ကို ထည့်ပြီးသားဖြစ်သည် (%1$s)။</string>
     <string name="ctool_on">ဖွင့်</string>
     <string name="ctool_open">ဖွင့်ရန်</string>
@@ -3514,14 +3514,14 @@
     <string name="ctool_perm_theme">Home ၏နောက်ခံကို ပြောင်းသည်</string>
     <string name="ctool_remove">ဖယ်ရှားရန်</string>
     <string name="ctool_remove_note">tool၊ ၎င်း၏ဆက်တင်များနှင့် ၎င်းသိမ်းထားသမျှ ဖျက်ပစ်မည်။</string>
-    <string name="ctool_revoked">ဤ tool သည် လုံခြုံမှုမရှိသောကြောင့် AbsentMotion က ပိတ်ထားသည်။</string>
+    <string name="ctool_revoked">ဤ tool သည် လုံခြုံမှုမရှိသောကြောင့် Abyssal Motion က ပိတ်ထားသည်။</string>
     <string name="ctool_revoked_now">လုံခြုံမှုမရှိသောကြောင့် ပိတ်ထားသည်- %1$s</string>
     <string name="ctool_run">လည်ပတ်ရန်</string>
     <string name="ctool_running">လည်ပတ်နေသည်… %1$d%%</string>
     <string name="ctool_runs_while_editing">တည်းဖြတ်နေစဉ် စက္ကန့်တိုင်း လည်ပတ်ပြီး အပေါ်တွင် label ပြသည်</string>
     <string name="ctool_same_version">တူညီသောဗားရှင်းရှိ အခြား tool တစ်ခု ထည့်ပြီးသားဖြစ်သည်။ အရင် ဖယ်ရှားပါ။</string>
     <string name="ctool_settings">ဆက်တင်များ</string>
-    <string name="ctool_signed">AbsentMotion က လက်မှတ်ရေးထိုးထားသည်</string>
+    <string name="ctool_signed">Abyssal Motion က လက်မှတ်ရေးထိုးထားသည်</string>
     <string name="ctool_too_big">tool ကြီးလွန်းသည်။</string>
     <string name="ctool_too_new">ဤ tool ကို သုံးရန် Abyssal Motion ကို အပ်ဒိတ်လုပ်ပါ။</string>
     <string name="ctool_turned_off">ပိတ်ထားသည်</string>

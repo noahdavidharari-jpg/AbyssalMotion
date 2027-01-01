@@ -3543,7 +3543,7 @@
     <string name="ctool_missing_file">Das Werkzeug benötigt tool.json, main.js und logo.svg.</string>
     <string name="ctool_needs_project">Öffne ein Projekt, um dieses Werkzeug zu verwenden.</string>
     <string name="ctool_new">Neu</string>
-    <string name="ctool_not_signed">Dieses Werkzeug ist nicht von AbsentMotion signiert.</string>
+    <string name="ctool_not_signed">Dieses Werkzeug ist nicht von Abyssal Motion signiert.</string>
     <string name="ctool_older">Eine neuere Version dieses Werkzeugs wurde bereits hinzugefügt (%1$s).</string>
     <string name="ctool_on">An</string>
     <string name="ctool_open">Öffnen</string>
@@ -3560,14 +3560,14 @@
     <string name="ctool_perm_theme">Ändert den Hintergrund des Startbildschirms</string>
     <string name="ctool_remove">Entfernen</string>
     <string name="ctool_remove_note">Das Werkzeug, seine Einstellungen und alles, was es gespeichert hat, werden gelöscht.</string>
-    <string name="ctool_revoked">AbsentMotion hat dieses Werkzeug ausgeschaltet, weil es nicht sicher ist.</string>
+    <string name="ctool_revoked">Abyssal Motion hat dieses Werkzeug ausgeschaltet, weil es nicht sicher ist.</string>
     <string name="ctool_revoked_now">Ausgeschaltet, weil sie nicht sicher sind: %1$s</string>
     <string name="ctool_run">Ausführen</string>
     <string name="ctool_running">Läuft… %1$d%%</string>
     <string name="ctool_runs_while_editing">Läuft jede Sekunde, während du bearbeitest, und zeigt oben ein Label an</string>
     <string name="ctool_same_version">Ein anderes Werkzeug mit derselben Version wurde bereits hinzugefügt. Entferne es zuerst.</string>
     <string name="ctool_settings">Einstellungen</string>
-    <string name="ctool_signed">Von AbsentMotion signiert</string>
+    <string name="ctool_signed">Von Abyssal Motion signiert</string>
     <string name="ctool_too_big">Das Werkzeug ist zu groß.</string>
     <string name="ctool_too_new">Aktualisiere Abyssal Motion, um dieses Werkzeug zu verwenden.</string>
     <string name="ctool_turned_off">Ausgeschaltet</string>

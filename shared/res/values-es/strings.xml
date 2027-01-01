@@ -3589,7 +3589,7 @@
     <string name="ctool_missing_file">La herramienta necesita tool.json, main.js y logo.svg.</string>
     <string name="ctool_needs_project">Abre un proyecto para usar esta herramienta.</string>
     <string name="ctool_new">Nueva</string>
-    <string name="ctool_not_signed">Esta herramienta no está firmada por AbsentMotion.</string>
+    <string name="ctool_not_signed">Esta herramienta no está firmada por Abyssal Motion.</string>
     <string name="ctool_older">Ya se agregó una versión más reciente de esta herramienta (%1$s).</string>
     <string name="ctool_on">Activada</string>
     <string name="ctool_open">Abrir</string>
@@ -3606,14 +3606,14 @@
     <string name="ctool_perm_theme">Cambia el fondo de Inicio</string>
     <string name="ctool_remove">Quitar</string>
     <string name="ctool_remove_note">Se eliminan la herramienta, sus ajustes y todo lo que guardó.</string>
-    <string name="ctool_revoked">AbsentMotion desactivó esta herramienta porque no es segura.</string>
+    <string name="ctool_revoked">Abyssal Motion desactivó esta herramienta porque no es segura.</string>
     <string name="ctool_revoked_now">Desactivadas porque no son seguras: %1$s</string>
     <string name="ctool_run">Ejecutar</string>
     <string name="ctool_running">Ejecutando… %1$d%%</string>
     <string name="ctool_runs_while_editing">Se ejecuta cada segundo mientras editas y muestra una etiqueta arriba</string>
     <string name="ctool_same_version">Ya se agregó otra herramienta con la misma versión. Quítala primero.</string>
     <string name="ctool_settings">Ajustes</string>
-    <string name="ctool_signed">Firmada por AbsentMotion</string>
+    <string name="ctool_signed">Firmada por Abyssal Motion</string>
     <string name="ctool_too_big">La herramienta es demasiado grande.</string>
     <string name="ctool_too_new">Actualiza Abyssal Motion para usar esta herramienta.</string>
     <string name="ctool_turned_off">Desactivada</string>

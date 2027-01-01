@@ -182,36 +182,6 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         return
     }
     Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
-        Row(Modifier.fillMaxWidth().height(107.px)) {
-            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still?.speedable == true) { state.panel = EditorPanel.Speed }
-            Spacer(Modifier.width(17.px))
-            Row(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(3.px)) {
-                val clipStart = still?.startTime
-                val clipEnd = still?.endTime
-                val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
-                val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
-                if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
-                    state.moveClipEdges(true, true)
-                }
-                if (!past) SmallTool(PanelIcons.TrimLeft, stringResource(if (before) R.string.a11y_extend_start else R.string.a11y_trim_start), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
-                    if (before) state.moveClipEdges(false, true) else state.trimStart()
-                }
-                val middle = if (past || before) ToolShape.copy(topStart = Square, bottomStart = Square) else RoundedCornerShape(0.dp)
-                SmallTool(if (past) ChromeIcons.SkipForward else if (before) ChromeIcons.SkipBack else PanelIcons.Split, stringResource(if (past || before) R.string.a11y_move_to_playhead else R.string.a11y_split), Modifier.weight(1f).tutorialTarget("tool_split"), middle) {
-                    if (past || before) state.moveClipEdges(past, false) else state.split()
-                }
-                if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square)) {
-                    state.trimEnd()
-                }
-            }
-            Spacer(Modifier.width(17.px))
-            val sound = still?.let { it.kind == "audio" || it.mediaFill?.video == true } == true
-            val silent by remember(state) { derivedStateOf { (state.selected?.gain ?: 1f) <= 0f } }
-            val muted = !sound || silent
-            SmallTool(if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker, stringResource(R.string.volume_volume), Modifier.width(183.px).tutorialTarget("tool_volume"), ToolShape,
-                enabled = sound, iconSize = if (muted) 24.dp else 32.dp) { state.volumeOpen = true }
-        }
-        Spacer(Modifier.height(28.px))
         val kind = still?.kind
         if (kind == "camera" && moving) state.selectedId?.let { CameraMovesSheet(state, it) { moving = false } }
         val editorScope = LocalEditorScope.current
@@ -267,6 +237,36 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
                     Box(Modifier.padding(horizontal = 4.dp).size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(animatedColor(if (pager.currentPage == i) Am.OnDark else Am.OnDarkDim.copy(alpha = 0.4f))))
                 }
             }
+        }
+        Spacer(Modifier.height(if (more.isEmpty() || side) 28.px else 12.px))
+        Row(Modifier.fillMaxWidth().height(107.px)) {
+            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still?.speedable == true) { state.panel = EditorPanel.Speed }
+            Spacer(Modifier.width(17.px))
+            Row(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(3.px)) {
+                val clipStart = still?.startTime
+                val clipEnd = still?.endTime
+                val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
+                val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
+                if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
+                    state.moveClipEdges(true, true)
+                }
+                if (!past) SmallTool(PanelIcons.TrimLeft, stringResource(if (before) R.string.a11y_extend_start else R.string.a11y_trim_start), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
+                    if (before) state.moveClipEdges(false, true) else state.trimStart()
+                }
+                val middle = if (past || before) ToolShape.copy(topStart = Square, bottomStart = Square) else RoundedCornerShape(0.dp)
+                SmallTool(if (past) ChromeIcons.SkipForward else if (before) ChromeIcons.SkipBack else PanelIcons.Split, stringResource(if (past || before) R.string.a11y_move_to_playhead else R.string.a11y_split), Modifier.weight(1f).tutorialTarget("tool_split"), middle) {
+                    if (past || before) state.moveClipEdges(past, false) else state.split()
+                }
+                if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square)) {
+                    state.trimEnd()
+                }
+            }
+            Spacer(Modifier.width(17.px))
+            val sound = still?.let { it.kind == "audio" || it.mediaFill?.video == true } == true
+            val silent by remember(state) { derivedStateOf { (state.selected?.gain ?: 1f) <= 0f } }
+            val muted = !sound || silent
+            SmallTool(if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker, stringResource(R.string.volume_volume), Modifier.width(183.px).tutorialTarget("tool_volume"), ToolShape,
+                enabled = sound, iconSize = if (muted) 24.dp else 32.dp) { state.volumeOpen = true }
         }
     }
     AiProgressDialog(ai)
@@ -347,7 +347,7 @@ private fun openPresets(state: EditorState) {
     state.presetsOpen = true
 }
 
-private val ToolShape = RoundedCornerShape(4.dp)
+private val ToolShape = RoundedCornerShape(14.dp)
 private val Square = androidx.compose.foundation.shape.CornerSize(0.dp)
 private val ToolLabel get() = Am.OnDarkDim
 

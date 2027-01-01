@@ -21,6 +21,19 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.7.0] - Abyssal Motion
+
+### Added
+- 3D library: 250 ready models in eleven groups with search, each part with its own material; characters and animals come with a skeleton.
+
+### Changed
+- New covers for every effect, drawn with the app's own 3D scenes.
+- The editor, the effect browser and the home screen have a new arrangement.
+- The automatic skeleton finds shoulders, neck and hands more reliably.
+
+### Removed
+- The links, the chat invitation, the tours and the Community tab of the project this app is based on. The credit stays under Open source licenses.
+
 ## [6.6.0] - Abyssal Motion
 
 ### Added

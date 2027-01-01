@@ -3497,7 +3497,7 @@
     <string name="ctool_missing_file">Công cụ cần có tool.json, main.js và logo.svg.</string>
     <string name="ctool_needs_project">Hãy mở một dự án để dùng công cụ này.</string>
     <string name="ctool_new">Mới</string>
-    <string name="ctool_not_signed">Công cụ này không được AbsentMotion ký.</string>
+    <string name="ctool_not_signed">Công cụ này không được Abyssal Motion ký.</string>
     <string name="ctool_older">Một phiên bản mới hơn của công cụ này đã được thêm (%1$s).</string>
     <string name="ctool_on">Bật</string>
     <string name="ctool_open">Mở</string>
@@ -3514,14 +3514,14 @@
     <string name="ctool_perm_theme">Thay đổi nền của Trang chủ</string>
     <string name="ctool_remove">Xóa</string>
     <string name="ctool_remove_note">Công cụ, cài đặt của nó và mọi thứ nó đã lưu sẽ bị xóa.</string>
-    <string name="ctool_revoked">AbsentMotion đã tắt công cụ này vì nó không an toàn.</string>
+    <string name="ctool_revoked">Abyssal Motion đã tắt công cụ này vì nó không an toàn.</string>
     <string name="ctool_revoked_now">Đã tắt vì không an toàn: %1$s</string>
     <string name="ctool_run">Chạy</string>
     <string name="ctool_running">Đang chạy… %1$d%%</string>
     <string name="ctool_runs_while_editing">Chạy mỗi giây khi bạn chỉnh sửa và hiển thị nhãn ở trên cùng</string>
     <string name="ctool_same_version">Một công cụ khác có cùng phiên bản đã được thêm. Hãy xóa nó trước.</string>
     <string name="ctool_settings">Cài đặt</string>
-    <string name="ctool_signed">Được AbsentMotion ký</string>
+    <string name="ctool_signed">Được Abyssal Motion ký</string>
     <string name="ctool_too_big">Công cụ quá lớn.</string>
     <string name="ctool_too_new">Hãy cập nhật Abyssal Motion để dùng công cụ này.</string>
     <string name="ctool_turned_off">Đã tắt</string>

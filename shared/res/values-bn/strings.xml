@@ -3543,7 +3543,7 @@
     <string name="ctool_missing_file">টুলের জন্য tool.json, main.js ও logo.svg দরকার।</string>
     <string name="ctool_needs_project">এই টুল ব্যবহার করতে একটি প্রজেক্ট খুলুন।</string>
     <string name="ctool_new">নতুন</string>
-    <string name="ctool_not_signed">এই টুলে AbsentMotion-এর স্বাক্ষর নেই।</string>
+    <string name="ctool_not_signed">এই টুলে Abyssal Motion-এর স্বাক্ষর নেই।</string>
     <string name="ctool_older">এই টুলের নতুন ভার্সন আগেই যোগ করা হয়েছে (%1$s)।</string>
     <string name="ctool_on">চালু</string>
     <string name="ctool_open">খুলুন</string>
@@ -3560,14 +3560,14 @@
     <string name="ctool_perm_theme">হোমের ব্যাকগ্রাউন্ড বদলায়</string>
     <string name="ctool_remove">সরান</string>
     <string name="ctool_remove_note">টুল, তার সেটিংস ও সে যা রেখেছিল সব মুছে যায়।</string>
-    <string name="ctool_revoked">AbsentMotion এই টুল বন্ধ করেছে কারণ এটি নিরাপদ নয়।</string>
+    <string name="ctool_revoked">Abyssal Motion এই টুল বন্ধ করেছে কারণ এটি নিরাপদ নয়।</string>
     <string name="ctool_revoked_now">নিরাপদ নয় বলে বন্ধ করা হয়েছে: %1$s</string>
     <string name="ctool_run">চালান</string>
     <string name="ctool_running">চলছে… %1$d%%</string>
     <string name="ctool_runs_while_editing">এডিট করার সময় প্রতি সেকেন্ডে চলে এবং উপরে একটি লেবেল দেখায়</string>
     <string name="ctool_same_version">একই ভার্সনের আরেকটি টুল আগেই যোগ করা হয়েছে। আগে সেটি সরান।</string>
     <string name="ctool_settings">সেটিংস</string>
-    <string name="ctool_signed">AbsentMotion-এর স্বাক্ষরিত</string>
+    <string name="ctool_signed">Abyssal Motion-এর স্বাক্ষরিত</string>
     <string name="ctool_too_big">টুলটি অনেক বড়।</string>
     <string name="ctool_too_new">এই টুল ব্যবহার করতে Abyssal Motion আপডেট করুন।</string>
     <string name="ctool_turned_off">বন্ধ</string>

@@ -3543,7 +3543,7 @@
     <string name="ctool_missing_file">ٹول کو tool.json، main.js اور logo.svg چاہییں۔</string>
     <string name="ctool_needs_project">یہ ٹول استعمال کرنے کے لیے کوئی پروجیکٹ کھولیں۔</string>
     <string name="ctool_new">نیا</string>
-    <string name="ctool_not_signed">اس ٹول پر AbsentMotion کے دستخط نہیں ہیں۔</string>
+    <string name="ctool_not_signed">اس ٹول پر Abyssal Motion کے دستخط نہیں ہیں۔</string>
     <string name="ctool_older">اس ٹول کا نیا ورژن پہلے ہی شامل ہے (%1$s)۔</string>
     <string name="ctool_on">آن</string>
     <string name="ctool_open">کھولیں</string>
@@ -3560,14 +3560,14 @@
     <string name="ctool_perm_theme">ہوم کا بیک گراؤنڈ بدلتا ہے</string>
     <string name="ctool_remove">ہٹائیں</string>
     <string name="ctool_remove_note">ٹول، اس کی سیٹنگز اور جو کچھ اس نے رکھا تھا سب حذف ہو جاتا ہے۔</string>
-    <string name="ctool_revoked">‏AbsentMotion نے یہ ٹول بند کر دیا کیونکہ یہ محفوظ نہیں ہے۔</string>
+    <string name="ctool_revoked">‏Abyssal Motion نے یہ ٹول بند کر دیا کیونکہ یہ محفوظ نہیں ہے۔</string>
     <string name="ctool_revoked_now">بند کر دیے گئے کیونکہ یہ محفوظ نہیں ہیں: %1$s</string>
     <string name="ctool_run">چلائیں</string>
     <string name="ctool_running">چل رہا ہے… %1$d%%</string>
     <string name="ctool_runs_while_editing">ایڈیٹنگ کے دوران ہر سیکنڈ چلتا ہے اور اوپر ایک لیبل دکھاتا ہے</string>
     <string name="ctool_same_version">اسی ورژن کا ایک مختلف ٹول پہلے ہی شامل ہے۔ پہلے اسے ہٹائیں۔</string>
     <string name="ctool_settings">سیٹنگز</string>
-    <string name="ctool_signed">‏AbsentMotion کے دستخط شدہ</string>
+    <string name="ctool_signed">‏Abyssal Motion کے دستخط شدہ</string>
     <string name="ctool_too_big">ٹول بہت بڑا ہے۔</string>
     <string name="ctool_too_new">یہ ٹول استعمال کرنے کے لیے Abyssal Motion اپ ڈیٹ کریں۔</string>
     <string name="ctool_turned_off">بند</string>

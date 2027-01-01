@@ -9,6 +9,7 @@ import app.absentmotion.i18n.AppText
 import app.absentmotion.library.ProjectStore
 import app.absentmotion.media.MODEL_REAL_LOOK
 import app.absentmotion.media.Pixels
+import app.absentmotion.media.ReadyModel
 import app.absentmotion.media.Solid
 import app.absentmotion.media.SolidStyle
 import app.absentmotion.media.madeSolid
@@ -101,6 +102,20 @@ internal suspend fun EditorState.addSolid(context: Context, solid: Solid, label:
     val added = Layer.newId()
     val node = layer.node.with("id", "$added")
     edit { scene -> scene.add(Layer(node)).let { if (inGroup) it else it.withMixing(added, true) } }
+    selectedId = added
+    panel = EditorPanel.Tools
+    addOpen = false
+}
+
+internal suspend fun EditorState.addReadyModel(context: Context, model: ReadyModel, label: String) {
+    val bytes = withContext(Dispatchers.IO) { context.assets.open("models/${model.id}.glb").use { it.readBytes() } }
+    val uri = stored(context, model.id, bytes)
+    val short = min(scene.width, scene.height).toFloat()
+    val transform = XmlNode("transform", children = listOf(vector("location", scene.width / 2f, scene.height / 2f, 0f), vector("tilt", -model.up, model.turn)))
+    val added = Layer.newId()
+    val plain = Layer(solidNode(newLayerAttrs(numbered(label)) + ("id" to "$added"), uri, transform, short * model.size))
+    val layer = model.rig?.let { plain.withMaterialMap(0, "rig", it) } ?: plain
+    edit { scene -> scene.add(layer).let { if (inGroup) it else it.withMixing(added, true) } }
     selectedId = added
     panel = EditorPanel.Tools
     addOpen = false

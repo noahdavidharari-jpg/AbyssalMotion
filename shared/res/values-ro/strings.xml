@@ -3589,7 +3589,7 @@
     <string name="ctool_missing_file">Unealta are nevoie de tool.json, main.js și logo.svg.</string>
     <string name="ctool_needs_project">Deschide un proiect ca să folosești unealta.</string>
     <string name="ctool_new">Nouă</string>
-    <string name="ctool_not_signed">Unealta nu e semnată de AbsentMotion.</string>
+    <string name="ctool_not_signed">Unealta nu e semnată de Abyssal Motion.</string>
     <string name="ctool_older">O versiune mai nouă a uneltei a fost deja adăugată (%1$s).</string>
     <string name="ctool_on">Pornit</string>
     <string name="ctool_open">Deschide</string>
@@ -3606,14 +3606,14 @@
     <string name="ctool_perm_theme">Schimbă fundalul ecranului Acasă</string>
     <string name="ctool_remove">Elimină</string>
     <string name="ctool_remove_note">Unealta, setările ei și tot ce a păstrat se șterg.</string>
-    <string name="ctool_revoked">AbsentMotion a dezactivat unealta pentru că nu e sigură.</string>
+    <string name="ctool_revoked">Abyssal Motion a dezactivat unealta pentru că nu e sigură.</string>
     <string name="ctool_revoked_now">Dezactivate, că nu sunt sigure: %1$s</string>
     <string name="ctool_run">Rulează</string>
     <string name="ctool_running">Rulează… %1$d%%</string>
     <string name="ctool_runs_while_editing">Rulează în fiecare secundă cât editezi și arată o etichetă sus</string>
     <string name="ctool_same_version">E deja adăugată o altă unealtă cu aceeași versiune. Elimin-o întâi.</string>
     <string name="ctool_settings">Setări</string>
-    <string name="ctool_signed">Semnată de AbsentMotion</string>
+    <string name="ctool_signed">Semnată de Abyssal Motion</string>
     <string name="ctool_too_big">Unealta e prea mare.</string>
     <string name="ctool_too_new">Actualizează Abyssal Motion ca să folosești unealta.</string>
     <string name="ctool_turned_off">Dezactivată</string>

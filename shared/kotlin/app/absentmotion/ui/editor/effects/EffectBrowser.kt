@@ -624,9 +624,17 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 BasicTextField(query, { query = it }, Modifier.weight(1f).padding(8.dp).focusRequester(focus), singleLine = true,
                     textStyle = TextStyle(color = Am.OnDark, fontSize = 17.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Content).withUiFont(), cursorBrush = SolidColor(Am.Accent))
             }
+            else if (!audio && !stepping) Row(
+                Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(18.dp)).background(Am.Field).clickable { state.effectDetail = null; detail = null; searching = true }.padding(horizontal = 14.dp),
+                Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+            ) {
+                Icon(EffectIcons.Search, null, Modifier.size(18.dp), tint = Am.OnDarkDim)
+                Text(stringResource(R.string.home_search), color = Am.OnDarkDim, fontSize = 14.sp, maxLines = 1)
+            }
             else Text(heading, Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
             packMenuButton()
             if (audio) Spacer(Modifier.size(44.dp))
+            else if (!searching && !stepping) Spacer(Modifier.width(10.dp))
             else BrowserButton(EffectIcons.Search, stringResource(R.string.home_search), { state.effectDetail = null; detail = null; searching = true })
         }
         val detailPane: @Composable () -> Unit = {
@@ -729,6 +737,15 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             DeskEffectsHome(deskHomeScroll, catalog, recommended, recent, favourites, presetFavourites, favPage, { favPage = it }, listed, creators, ::pick, { effect, preset -> if (effect.usable(blocked, layerKind)) add(effect, preset) else detail = effect }, { detail = it }, { category = it })
         } else {
             Column(Modifier.fillMaxSize().verticalScroll(homeScroll)) {
+                val across = if (twoPane) 5 else 3
+                Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listed.chunked(across).forEach { row ->
+                        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                            row.forEach { (key, name) -> EffectsCategoryTile(catalog, key, name, creators, Modifier.weight(1f).height(78.dp)) { category = key } }
+                            repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
                 RecommendedEffects(catalog, recommended, favourites, ::pick) { detail = it }
                 Box(Modifier.fillMaxWidth().height(210.dp).then(if (twoPane) Modifier else Modifier.pageSwipe(favPage, rtl) { favPage = it })) {
                     Crossfade(favPage && !twoPane, Modifier.matchParentSize(), animationSpec = tween(Motion.FastMs), label = "pages") { fav ->
@@ -766,14 +783,6 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                     }
                     }
                     if (!twoPane) PageDots(favPage, rtl, tick, Modifier.align(Alignment.BottomCenter)) { favPage = it }
-                }
-                listed.chunked(if (twoPane) 4 else 2).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(1.5.dp)) {
-                        row.forEach { (key, name) ->
-                            EffectsCategoryTile(catalog, key, name, creators, Modifier.weight(1f).height(66.5.dp).padding(bottom = 1.5.dp)) { category = key }
-                        }
-                        repeat((if (twoPane) 4 else 2) - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
                 }
             }
         }
@@ -972,7 +981,7 @@ private fun EffectsCategoryTile(
     val hold = { menu = true }
     val style = if (deskLayout) Modifier.clip(RoundedCornerShape(8.dp)).alpha(if (enabled) 1f else 0.35f)
         .hoverFill(8.dp, Color.White.copy(alpha = .12f)).handCursor()
-    else Modifier.pressScale(press, TilePress).alpha(if (enabled) 1f else 0.35f)
+    else Modifier.pressScale(press, TilePress).clip(RoundedCornerShape(16.dp)).alpha(if (enabled) 1f else 0.35f)
     val interaction = when {
         slug != null -> Modifier.rightClick(hold).combinedClickable(press, LocalIndication.current, onClick = onClick, onLongClick = hold)
         deskLayout -> Modifier.clickable(enabled = enabled, onClick = onClick)
@@ -985,13 +994,15 @@ private fun EffectsCategoryTile(
             key == "audio" -> AudioBackdrop(Modifier.fillMaxSize())
             else -> Thumbnail(catalog, catalog.listed(key).firstOrNull { (!it.isAdded || key == AddedEffectCategory) && key !in it.alsoIn }?.thumbnail, Modifier.fillMaxSize(), ContentScale.Crop)
         }
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+        if (deskLayout) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+        else Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x1A03141F), Color(0xD903141F)))))
         if (key == "new") {
             AnimatedNewCategoryLabel(name, 16.sp, 20.sp, 5f, Modifier.padding(horizontal = 8.dp))
         } else if (deskLayout) {
             Text(name, Modifier.padding(horizontal = 8.dp), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1, autoSize = app.absentmotion.ui.theme.WholeWords(10f, 15f))
         } else {
-            Text(name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(name, Modifier.align(Alignment.BottomStart).padding(horizontal = 9.dp, vertical = 7.dp), color = Color.White, fontWeight = FontWeight.Bold, lineHeight = 15.sp, maxLines = 2,
+                autoSize = app.absentmotion.ui.theme.WholeWords(9f, 13f))
         }
         if (slug != null) {
             val slugs = remember(creators, slug) { creators[slug]?.map { it.addedCreator }?.distinct().orEmpty().ifEmpty { listOf(slug) } }
@@ -1018,7 +1029,7 @@ internal fun EffectTile(catalog: EffectCatalog, effect: EffectDefinition, width:
     Column(Modifier.width(width.dp).tutorialTarget(target).tutorialGuard().pressScale(press, TilePress).alpha(if (effect.usable(LocalBlockedCategory.current, LocalLayerKind.current)) 1f else 0.35f).clip(RoundedCornerShape(6.dp)).hoverFill(6.dp, Am.Field).handCursor()
         .rightClick(hold).combinedClickable(press, LocalIndication.current, onClick = onClick, onLongClick = hold).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
-            Thumbnail(catalog, preset?.let(effect::thumbnail) ?: effect.thumbnail, Modifier.size((width - 7).dp).clip(RoundedCornerShape(5.dp)))
+            Thumbnail(catalog, preset?.let(effect::thumbnail) ?: effect.thumbnail, Modifier.size((width - 7).dp).clip(RoundedCornerShape((width / 7f).dp)))
             if (effect.isAdded) {
                 AddedThumbnailBadge()
                 if (importer != null) Presence(menu) {
@@ -1144,7 +1155,7 @@ private fun OfficialPackTile(group: OfficialPackGroup, width: Float, slugs: List
     val hold = { if (slugs.isNotEmpty()) menu = true }
     Column(Modifier.width(width.dp).clip(RoundedCornerShape(6.dp)).hoverFill(6.dp, Am.Field).handCursor().rightClick(hold).combinedClickable(onClick = onOpen, onLongClick = hold).padding(5.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape(5.dp)).background(RecommendedBg), Alignment.Center) {
+        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape((width / 7f).dp)).background(RecommendedBg), Alignment.Center) {
             logo?.let { androidx.compose.foundation.Image(it, group.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                 ?: Icon(app.absentmotion.ui.home.HomeIcons.Folder, null, Modifier.size(30.dp), tint = Am.OnDark)
             if (slugs.isNotEmpty()) {
@@ -1170,7 +1181,7 @@ private fun OfficialPackTile(group: OfficialPackGroup, width: Float, slugs: List
 private fun FolderCategoryTile(catalog: EffectCatalog, name: String, count: Int, picture: String?, width: Float, onClick: () -> Unit) {
     Column(Modifier.width(width.dp).clip(RoundedCornerShape(6.dp)).hoverFill(6.dp, Am.Field).handCursor().clickable(onClick = onClick).padding(5.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape(5.dp)).background(RecommendedBg), Alignment.Center) {
+        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape((width / 7f).dp)).background(RecommendedBg), Alignment.Center) {
             if (picture != null) Thumbnail(catalog, picture, Modifier.fillMaxSize())
             Box(Modifier.align(Alignment.BottomEnd).padding(4.dp).size(24.dp).clip(RoundedCornerShape(4.dp)).background(RecommendedBg), Alignment.Center) {
                 Icon(app.absentmotion.ui.home.HomeIcons.Folder, null, Modifier.size(18.dp), tint = Am.OnDark)
@@ -1187,7 +1198,7 @@ private fun AddedCreatorTile(catalog: EffectCatalog, slug: String, name: String,
     val hold = { menu = true }
     Column(Modifier.width(width.dp).clip(RoundedCornerShape(6.dp)).hoverFill(6.dp, Am.Field).handCursor()
         .rightClick(hold).combinedClickable(onClick = onClick, onLongClick = hold).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape(5.dp)).background(RecommendedBg), Alignment.Center) {
+        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape((width / 7f).dp)).background(RecommendedBg), Alignment.Center) {
             if (picture != null) Thumbnail(catalog, picture, Modifier.fillMaxSize())
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(4.dp).size(24.dp).clip(RoundedCornerShape(4.dp)).background(RecommendedBg),
@@ -1232,7 +1243,7 @@ internal fun AddedEffectBadge(modifier: Modifier = Modifier) {
 @Composable
 private fun AddEffectTile(width: Float, onClick: () -> Unit) {
     Column(Modifier.width(width.dp).clip(RoundedCornerShape(6.dp)).hoverFill(6.dp, Am.Field).handCursor().clickable(onClick = onClick).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape(5.dp)).background(RecommendedBg), Alignment.Center) {
+        Box(Modifier.size((width - 7).dp).clip(RoundedCornerShape((width / 7f).dp)).background(RecommendedBg), Alignment.Center) {
             Text(stringResource(R.string.added_effect_card), Modifier.padding(5.dp), color = Am.OnDark, fontSize = if (deskLayout) 13.sp else 12.sp, textAlign = TextAlign.Center)
         }
     }
@@ -1240,14 +1251,10 @@ private fun AddEffectTile(width: Float, onClick: () -> Unit) {
 
 @Composable
 private fun AddedEffectsEmpty() {
-    val links = androidx.compose.ui.platform.LocalUriHandler.current
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.added_effect_empty_title), color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.added_effect_empty_body), color = Am.OnDarkDim, fontSize = 14.sp)
         Text(stringResource(R.string.added_effect_safety), color = Am.OnDarkDim, fontSize = 14.sp)
-        Text(stringResource(R.string.added_effect_guide), Modifier.handCursor().clickable {
-            runCatching { links.openUri("https://github.com/Comett1225/AbsentMotion-Community/blob/main/effects/README.md") }
-        }.padding(vertical = 8.dp), color = Am.Accent, fontSize = 14.sp)
     }
 }
 

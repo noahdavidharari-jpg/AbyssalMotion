@@ -3497,7 +3497,7 @@
     <string name="ctool_missing_file">도구에는 tool.json, main.js, logo.svg가 필요합니다.</string>
     <string name="ctool_needs_project">이 도구를 사용하려면 프로젝트를 여세요.</string>
     <string name="ctool_new">신규</string>
-    <string name="ctool_not_signed">이 도구는 AbsentMotion의 서명이 없습니다.</string>
+    <string name="ctool_not_signed">이 도구는 Abyssal Motion의 서명이 없습니다.</string>
     <string name="ctool_older">이 도구의 최신 버전이 이미 추가되었습니다(%1$s).</string>
     <string name="ctool_on">켜짐</string>
     <string name="ctool_open">열기</string>
@@ -3514,14 +3514,14 @@
     <string name="ctool_perm_theme">홈의 배경을 변경합니다</string>
     <string name="ctool_remove">삭제</string>
     <string name="ctool_remove_note">이 도구, 도구의 설정, 도구가 보관한 모든 내용이 삭제됩니다.</string>
-    <string name="ctool_revoked">안전하지 않아 AbsentMotion이 이 도구를 껐습니다.</string>
+    <string name="ctool_revoked">안전하지 않아 Abyssal Motion이 이 도구를 껐습니다.</string>
     <string name="ctool_revoked_now">안전하지 않아 꺼졌습니다: %1$s</string>
     <string name="ctool_run">실행</string>
     <string name="ctool_running">실행 중… %1$d%%</string>
     <string name="ctool_runs_while_editing">편집하는 동안 매초 실행되며 상단에 라벨을 표시합니다</string>
     <string name="ctool_same_version">같은 버전의 다른 도구가 이미 추가되어 있습니다. 먼저 삭제하세요.</string>
     <string name="ctool_settings">설정</string>
-    <string name="ctool_signed">AbsentMotion 서명됨</string>
+    <string name="ctool_signed">Abyssal Motion 서명됨</string>
     <string name="ctool_too_big">도구가 너무 큽니다.</string>
     <string name="ctool_too_new">이 도구를 사용하려면 Abyssal Motion을 업데이트하세요.</string>
     <string name="ctool_turned_off">꺼짐</string>

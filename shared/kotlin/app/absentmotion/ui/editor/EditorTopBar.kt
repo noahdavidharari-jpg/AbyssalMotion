@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
@@ -203,7 +204,19 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
                         }
                         HoldName(exportLabel)
                     }
-                } else BarButton(ChromeIcons.Share, exportLabel, cell.then(exportTarget), onClick = export)
+                } else {
+                    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    Box(exportTarget.fillMaxHeight().padding(start = 4.dp, end = 8.dp).tutorialGuard().clickable(press, null, onClick = export), contentAlignment = Alignment.Center) {
+                        Row(
+                            Modifier.height(32.dp).pressScale(press).background(Am.Accent, RoundedCornerShape(16.dp)).padding(start = 10.dp, end = 13.dp),
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(ChromeIcons.Share, exportLabel, Modifier.size(17.dp), tint = Am.OnAccent)
+                            Text(stringResource(R.string.topbar_export_word), color = Am.OnAccent, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
+                        }
+                        HoldName(exportLabel)
+                    }
+                }
             }
         } else if (!inPanel) {
             Spacer(Modifier.width(5.dp))

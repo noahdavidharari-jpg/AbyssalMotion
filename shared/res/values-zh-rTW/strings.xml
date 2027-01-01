@@ -3497,7 +3497,7 @@
     <string name="ctool_missing_file">工具需要 tool.json、main.js 和 logo.svg。</string>
     <string name="ctool_needs_project">請開啟專案以使用此工具。</string>
     <string name="ctool_new">新</string>
-    <string name="ctool_not_signed">此工具未經 AbsentMotion 簽署。</string>
+    <string name="ctool_not_signed">此工具未經 Abyssal Motion 簽署。</string>
     <string name="ctool_older">已新增此工具的較新版本（%1$s）。</string>
     <string name="ctool_on">開</string>
     <string name="ctool_open">開啟</string>
@@ -3514,14 +3514,14 @@
     <string name="ctool_perm_theme">變更主畫面的背景</string>
     <string name="ctool_remove">移除</string>
     <string name="ctool_remove_note">該工具、其設定及其保存的所有內容都會被刪除。</string>
-    <string name="ctool_revoked">AbsentMotion 已關閉此工具，因為它不安全。</string>
+    <string name="ctool_revoked">Abyssal Motion 已關閉此工具，因為它不安全。</string>
     <string name="ctool_revoked_now">已因不安全而關閉：%1$s</string>
     <string name="ctool_run">執行</string>
     <string name="ctool_running">執行中… %1$d%%</string>
     <string name="ctool_runs_while_editing">編輯時每秒執行一次，並在頂端顯示標籤</string>
     <string name="ctool_same_version">已新增相同版本的另一個工具。請先將其移除。</string>
     <string name="ctool_settings">設定</string>
-    <string name="ctool_signed">已由 AbsentMotion 簽署</string>
+    <string name="ctool_signed">已由 Abyssal Motion 簽署</string>
     <string name="ctool_too_big">此工具太大。</string>
     <string name="ctool_too_new">請更新 Abyssal Motion 以使用此工具。</string>
     <string name="ctool_turned_off">已關閉</string>

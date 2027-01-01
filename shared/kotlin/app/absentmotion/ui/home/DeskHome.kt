@@ -312,7 +312,6 @@ private fun DeskHeader(
             DeskTab(stringResource(R.string.home_tab_projects), section == DeskSection.Projects, fit.close) { onSection(DeskSection.Projects) }
             DeskTab(stringResource(R.string.home_tab_assets), section == DeskSection.Assets, fit.close) { onSection(DeskSection.Assets) }
             DeskTab(stringResource(R.string.presets), section == DeskSection.Presets, fit.close) { onSection(DeskSection.Presets) }
-            DeskTab(stringResource(R.string.home_tab_community), section == DeskSection.Community, fit.close) { onSection(DeskSection.Community) }
             DeskTab(stringResource(R.string.home_tab_templates), section == DeskSection.Templates, fit.close) { onSection(DeskSection.Templates) }
             DeskTab(stringResource(R.string.home_tab_tools), section == DeskSection.Tools, fit.close) { onSection(DeskSection.Tools) }
             Spacer(Modifier.weight(1f))

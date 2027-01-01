@@ -167,7 +167,6 @@ internal fun QuickItem(id: String, settings: AppSettings, onAdvanced: () -> Unit
             LinkRow(stringResource(R.string.settings_help)) { onOpen(id) }
             if (app.absentmotion.ui.adaptive.DeskLayout.keyboard) LinkRow(stringResource(R.string.desk_shortcuts)) { onOpen("shortcuts") }
         }
-        "tutorial" -> app.absentmotion.ui.tutorial.TutorialRows(settings)
         "about" -> LinkRow(stringResource(R.string.settings_about)) { onOpen(id) }
         "report" -> {
             val links = LocalUriHandler.current
@@ -176,15 +175,6 @@ internal fun QuickItem(id: String, settings: AppSettings, onAdvanced: () -> Unit
                 Pill(stringResource(R.string.settings_report_issue), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight(), pad = 8.dp) { runCatching { links.openUri(found.form) } }
                 Pill(stringResource(R.string.settings_suggest_feature), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight(), pad = 8.dp) { runCatching { links.openUri(found.feature) } }
             }
-        }
-        "discord" -> {
-            val links = LocalUriHandler.current
-            val found = rememberReportLinks()
-            Text(
-                stringResource(R.string.join_discord),
-                Modifier.padding(horizontal = 6.dp).clickable { runCatching { links.openUri(found.discord) } }.padding(horizontal = 15.dp, vertical = 10.dp),
-                color = Am.HomeInk, fontSize = 13.sp, textDecoration = TextDecoration.Underline,
-            )
         }
         "crash" -> LinkRow(stringResource(R.string.crash_logs)) { onOpen(id) }
         "theme" -> QuickCard { ThemeRow(settings) }
@@ -196,7 +186,7 @@ internal fun QuickItem(id: String, settings: AppSettings, onAdvanced: () -> Unit
     }
 }
 
-internal val QuickDefault = listOf("app", "advanced", "theme", "language", "help", "tutorial", "about", "report", "discord", "crash")
+internal val QuickDefault = listOf("app", "advanced", "theme", "language", "help", "about", "report", "crash")
 internal val QuickAll = QuickDefault + listOf("accent", "font", "duration", "vibration", "transition")
 
 internal fun quickSettings(saved: List<String>?): List<String> = saved?.let { (listOf("app") + it.map(String::trim)).filter { id -> id in QuickAll }.distinct() } ?: QuickDefault
@@ -208,10 +198,8 @@ internal fun quickLabel(id: String): String = when (id) {
     "theme" -> stringResource(R.string.theme_select)
     "language" -> stringResource(R.string.settings_language)
     "help" -> stringResource(R.string.settings_help)
-    "tutorial" -> stringResource(R.string.tutorials_title)
     "about" -> stringResource(R.string.settings_about)
     "report" -> stringResource(R.string.settings_report_issue) + " · " + stringResource(R.string.settings_suggest_feature)
-    "discord" -> stringResource(R.string.join_discord)
     "crash" -> stringResource(R.string.crash_logs)
     "accent" -> stringResource(R.string.settings_theme_color)
     "font" -> stringResource(R.string.settings_app_font)

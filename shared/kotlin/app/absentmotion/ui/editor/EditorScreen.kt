@@ -403,7 +403,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             val scroll = androidx.compose.foundation.rememberScrollState()
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-                EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
+                EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(46.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
                 Box(Modifier.fillMaxWidth().weight(1f).tutorialTarget("preview")) {
                     Preview(state, Modifier.fillMaxSize())
                     (state.drawing as? app.absentmotion.editor.PointMode)?.let { PointOverlay(state, it, Modifier.fillMaxSize()) }
@@ -412,8 +412,8 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                     if (state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomStart).padding(12.dp).tutorialTarget("transition"))
                     HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
                 }
-                Box(Modifier.fillMaxWidth().height(46.dp).enterFade(skip = shown).tutorialTarget("playbar")) {
-                    PlayBar(state, Modifier.fillMaxSize().stillLayer(state).tutorialGuard(any = true))
+                Box(Modifier.fillMaxWidth().height(50.dp).enterFade(skip = shown).tutorialTarget("playbar")) {
+                    TransportBar(state, Modifier.fillMaxSize().stillLayer(state).tutorialGuard(any = true))
                     LevelMeter(state, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.1.dp))
                 }
             }
@@ -451,7 +451,7 @@ internal fun besidePreview(width: Dp, height: Dp): Boolean = width >= 560.dp && 
 
 internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, maxOf(available - EditorBars - MinPreview, MinLower))
 
-private val EditorBars = 88.dp
+private val EditorBars = 96.dp
 private val MinPreview = 120.dp
 private val MinLower = 140.dp
 private val TypingPreview = 200.dp
@@ -496,8 +496,8 @@ internal fun LowerPanels(state: EditorState, addLibrary: AddLibrary, top: Boolea
             state.addOpen -> AddPopup(state, lower.height(AddPopupHeight).tutorialTarget("add_panel"), addLibrary)
             MultiSelect.active -> MultiBar(state, lower.height(48.dp))
             state.selectedId == null -> {
-                if (transitionHere && !state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomEnd).padding(bottom = 58.dp).tutorialTarget("transition"), fromEnd = true)
-                AddButton(state, Modifier.align(Alignment.BottomEnd).tutorialTarget("add"))
+                if (transitionHere && !state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomEnd).tutorialTarget("transition"), fromEnd = true)
+                AddPill(state, Modifier.align(Alignment.BottomCenter).tutorialTarget("add"))
             }
             state.volumeOpen && tools -> key(state.selectedId) { app.absentmotion.ui.editor.panels.PhoneFit(lower.height(PanelHeight).tutorialTarget("panel")) { VolumePanel(state, Modifier.fillMaxSize()) } }
             tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top)

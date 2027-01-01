@@ -793,7 +793,7 @@ class AppSettings(internal val context: Context) {
         set(value) { prefs.edit().putString("tutorialCourse", value).apply() }
 
     var tutorialAsk: Int
-        get() = prefs.getInt("tutorialAsk", 0)
+        get() = prefs.getInt("tutorialAsk", 2).coerceAtLeast(2)
         set(value) { prefs.edit().putInt("tutorialAsk", value).apply() }
 
     var sortBy: String

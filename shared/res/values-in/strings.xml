@@ -3497,7 +3497,7 @@
     <string name="ctool_missing_file">Alat ini memerlukan tool.json, main.js, dan logo.svg.</string>
     <string name="ctool_needs_project">Buka proyek untuk menggunakan alat ini.</string>
     <string name="ctool_new">Baru</string>
-    <string name="ctool_not_signed">Alat ini tidak ditandatangani oleh AbsentMotion.</string>
+    <string name="ctool_not_signed">Alat ini tidak ditandatangani oleh Abyssal Motion.</string>
     <string name="ctool_older">Versi alat ini yang lebih baru sudah ditambahkan (%1$s).</string>
     <string name="ctool_on">Aktif</string>
     <string name="ctool_open">Buka</string>
@@ -3514,14 +3514,14 @@
     <string name="ctool_perm_theme">Mengubah latar belakang Beranda</string>
     <string name="ctool_remove">Hapus</string>
     <string name="ctool_remove_note">Alat, pengaturannya, dan semua yang disimpannya akan dihapus.</string>
-    <string name="ctool_revoked">AbsentMotion menonaktifkan alat ini karena tidak aman.</string>
+    <string name="ctool_revoked">Abyssal Motion menonaktifkan alat ini karena tidak aman.</string>
     <string name="ctool_revoked_now">Dinonaktifkan karena tidak aman: %1$s</string>
     <string name="ctool_run">Jalankan</string>
     <string name="ctool_running">Berjalan… %1$d%%</string>
     <string name="ctool_runs_while_editing">Berjalan setiap detik saat Anda mengedit dan menampilkan label di bagian atas</string>
     <string name="ctool_same_version">Alat lain dengan versi yang sama sudah ditambahkan. Hapus dulu.</string>
     <string name="ctool_settings">Pengaturan</string>
-    <string name="ctool_signed">Ditandatangani oleh AbsentMotion</string>
+    <string name="ctool_signed">Ditandatangani oleh Abyssal Motion</string>
     <string name="ctool_too_big">Alat ini terlalu besar.</string>
     <string name="ctool_too_new">Perbarui Abyssal Motion untuk menggunakan alat ini.</string>
     <string name="ctool_turned_off">Dinonaktifkan</string>

@@ -53,6 +53,7 @@ internal fun BarButton(
     iconSize: DpSize = DpSize(24.dp, 24.dp),
     onLongClick: (() -> Unit)? = null,
     hint: String? = null,
+    ink: androidx.compose.ui.graphics.Color = Am.OnDark,
     onClick: () -> Unit = {},
 ) {
     Box(
@@ -64,12 +65,12 @@ internal fun BarButton(
         if (deskLayout && (hint ?: description).isNotEmpty()) {
             app.absentmotion.platform.Hint(hint ?: description) {
                 Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Icon(icon, description, Modifier.size(iconSize), tint = Am.OnDark)
+                    Icon(icon, description, Modifier.size(iconSize), tint = ink)
                     if (onLongClick == null) HoldName(description)
                 }
             }
         } else {
-            Icon(icon, description, Modifier.size(iconSize), tint = Am.OnDark)
+            Icon(icon, description, Modifier.size(iconSize), tint = ink)
             if (onLongClick == null) HoldName(description)
         }
     }

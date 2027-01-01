@@ -119,6 +119,20 @@ fun AddButton(state: EditorState, modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+internal fun AddPill(state: EditorState, modifier: Modifier = Modifier) {
+    val press = remember { MutableInteractionSource() }
+    Box(modifier.padding(bottom = 10.dp).tutorialGuard().clickable(interactionSource = press, indication = null) { state.addOpen = true }.padding(4.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.height(46.dp).pressScale(press).shadow(8.dp, RoundedCornerShape(23.dp)).background(Brush.horizontalGradient(listOf(Am.Accent, Am.AccentDeep)), RoundedCornerShape(23.dp)).padding(start = 16.dp, end = 22.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(ChromeIcons.Plus, stringResource(R.string.add_layer), Modifier.size(22.dp), tint = Am.OnAccent)
+            Text(stringResource(R.string.add_word), color = Am.OnAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
 private class Tab(@StringRes val label: Int, val icon: ImageVector)
 
 private val Tabs = listOf(
@@ -163,7 +177,8 @@ internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library
         }
         return
     }
-    Row(modifier.clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(PopupBar)) {
+    Row(modifier.clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(PopupBar)) {
+        QuickBar(state, Modifier.width(64.dp).fillMaxHeight())
         Column(Modifier.weight(1f).fillMaxHeight()) {
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(tabHeight)) {
                 val tabWidth = minOf(64.dp, (maxWidth - 6.dp) / (Tabs.size - 1))
@@ -176,7 +191,6 @@ internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library
             val body = Modifier.weight(1f).fillMaxWidth().background(Am.Panel).tutorialTarget(if (selectedTab == 1) "add_media" else if (selectedTab == 2) "add_audio" else null)
             Swap(selectedTab, body, rise = 0.dp) { TabPage(selectedTab, state, library) }
         }
-        QuickBar(state, Modifier.width(64.dp).fillMaxHeight())
     }
 }
 

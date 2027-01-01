@@ -64,9 +64,6 @@ import app.absentmotion.ui.HoldName
 internal const val HOME_PAGE ="https://github.com/Comett1225/AbsentMotion"
 internal const val UPDATE_HOME = "https://github.com/noahdavidharari-jpg/AbyssalMotion"
 internal const val BASED_ON = "Based on AbsentMotion by the AbsentMotion authors, https://github.com/Comett1225/AbsentMotion"
-internal const val WEBSITE = "https://absentmotion.com/"
-internal const val TIKTOK = "https://www.tiktok.com/@absentmotionapp"
-internal const val YOUTUBE = "https://www.youtube.com/@absentmotion"
 
 internal const val LICENCES_ASSET = "licenses.txt"
 
@@ -120,8 +117,6 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
             Spacer(Modifier.height(20.dp))
             Body(stringResource(R.string.about_licence_line))
             Spacer(Modifier.height(12.dp))
-            Body(BASED_ON)
-            Spacer(Modifier.height(12.dp))
             Body(stringResource(R.string.about_independent_note))
             Spacer(Modifier.height(12.dp))
             Body(stringResource(R.string.about_compatibility_note))
@@ -130,8 +125,6 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
                 Body(it)
             }
             Spacer(Modifier.height(20.dp))
-            DiscordButton()
-            Spacer(Modifier.height(12.dp))
             Row(
                 Modifier.fillMaxWidth().height(44.dp).clip(RowShape).background(Am.Card).clickable(onClick = onLicences).padding(start = 15.dp, end = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -140,14 +133,7 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
                 Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.HomeMid)
             }
             Spacer(Modifier.height(24.dp))
-            Link(stringResource(R.string.project_home_page), HOME_PAGE)
-            Spacer(Modifier.height(16.dp))
-            Link(stringResource(R.string.about_website), WEBSITE)
-            Spacer(Modifier.height(24.dp))
-            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                BrandButton("TikTok", HomeIcons.TikTok, androidx.compose.ui.graphics.Color.Black, TIKTOK, Modifier.weight(1f))
-                BrandButton("YouTube", HomeIcons.YouTube, YouTubeRed, YOUTUBE, Modifier.weight(1f))
-            }
+            Link(stringResource(R.string.project_home_page), UPDATE_HOME)
             Spacer(Modifier.height(24.dp))
         }
         }
@@ -155,27 +141,6 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
 }
 
 private val RowShape = RoundedCornerShape(7.dp)
-
-private val DiscordBlue = androidx.compose.ui.graphics.Color(0xFF5865F2)
-private val YouTubeRed = androidx.compose.ui.graphics.Color(0xFFE60000)
-
-@Composable
-internal fun DiscordButton(modifier: Modifier = Modifier) =
-    BrandButton(stringResource(R.string.join_discord), HomeIcons.Discord, DiscordBlue, rememberReportLinks().discord, modifier.fillMaxWidth())
-
-@Composable
-private fun BrandButton(label: String, icon: ImageVector, color: androidx.compose.ui.graphics.Color, url: String, modifier: Modifier) {
-    val links = LocalUriHandler.current
-    Row(
-        modifier.height(52.dp).clip(RoundedCornerShape(12.dp)).background(color)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button) { runCatching { links.openUri(url) } }.padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-    ) {
-        Icon(icon, null, Modifier.size(26.dp), tint = androidx.compose.ui.graphics.Color.White)
-        Spacer(Modifier.size(10.dp))
-        Text(label, color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
-}
 
 @Composable
 private fun Link(label: String, url: String) {
@@ -224,6 +189,7 @@ private fun LicencesPage(onBack: () -> Unit) {
                 Text(stringResource(if (shown == null) R.string.about_loading else R.string.about_licence_unreadable), color = Am.HomeMid, fontSize = 14.sp)
             }
         } else LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+            item { Text(BASED_ON, Modifier.padding(bottom = 12.dp), color = Am.HomeInk, fontSize = 13.sp, lineHeight = 18.sp) }
             items(shown) { part ->
                 val gap = if (part.last) 12.dp else 0.dp
                 when (part.heading) {

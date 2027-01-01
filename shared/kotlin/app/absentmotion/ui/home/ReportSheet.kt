@@ -65,45 +65,10 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
     }
 
     companion object {
-        val BuiltIn = ReportLinks("$UPDATE_HOME/issues", "https://discord.gg/xXEHj8Sx8X", "$UPDATE_HOME/issues", BuiltInFeature)
-        private const val PREFS = "report_links"
-        @Volatile private var fetched: ReportLinks? = null
+        val BuiltIn = ReportLinks("$UPDATE_HOME/issues", "$UPDATE_HOME/issues", "$UPDATE_HOME/issues", BuiltInFeature)
 
-        fun stored(context: Context): ReportLinks {
-            fetched?.let { return it }
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            return BuiltIn.copy(
-                discord = prefs.getString("discord", null)?.takeIf(::isDiscordLink) ?: BuiltIn.discord,
-                form = prefs.getString("form", null)?.takeIf(::isFormLink) ?: BuiltIn.form,
-                feature = prefs.getString("feature", null)?.takeIf(::isFormLink) ?: BuiltIn.feature,
-            )
-        }
-
-        private val busy = java.util.concurrent.locks.ReentrantLock()
-
-        fun refresh(context: Context): ReportLinks {
-            if (!busy.tryLock()) { busy.lock(); busy.unlock(); return stored(context) }
-            try {
-                fetched?.let { return it }
-                val now = stored(context)
-                val settings = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-                if (!settings.getBoolean("checkUpdates", true) || !settings.getBoolean("updatesAsked", false)) return now
-                val readme = try {
-                    TrustedHttp(ReadmeSource, 5_000, 5_000, quiet = true).get(ReadmeSource.releases, mapOf("Accept" to "application/vnd.github.raw")) { connection ->
-                        if (connection.responseCode != HttpURLConnection.HTTP_OK) null else connection.inputStream.use { it.readAtMost(1 shl 20) }.decodeToString()
-                    }
-                } catch (e: Exception) {
-                    Log.i("AMReport", "readme fetch failed: $e")
-                    null
-                } ?: return now
-                val found = parseReportLinks(readme, now)
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("discord", found.discord).putString("form", found.form).putString("feature", found.feature).apply()
-                fetched = found
-                return found
-            } finally {
-                busy.unlock()
-            }
-        }
+        @Suppress("UNUSED_PARAMETER") fun stored(context: Context): ReportLinks = BuiltIn
+        fun refresh(context: Context): ReportLinks = stored(context)
     }
 }
 
@@ -173,8 +138,6 @@ internal fun ReportDialog(summary: String, live: Boolean = true, onDismiss: () -
                         }
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ReportLinkButton(stringResource(R.string.report_github)) { runCatching { opener.openUri(found.issues) } }
-                            ReportLinkButton(stringResource(R.string.report_discord)) { runCatching { opener.openUri(found.discord) } }
-                            ReportLinkButton(stringResource(R.string.report_form)) { runCatching { opener.openUri(found.form) } }
                         }
                     }
                     DialogPill(stringResource(R.string.action_close), Modifier.align(Alignment.End), onClick = onDismiss)
@@ -190,8 +153,6 @@ internal fun ReportDialog(summary: String, live: Boolean = true, onDismiss: () -
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.report_copied), color = Am.Navy, fontSize = 14.sp, lineHeight = 19.sp)
                 ReportLinkButton(stringResource(R.string.report_github)) { runCatching { opener.openUri(found.issues) } }
-                ReportLinkButton(stringResource(R.string.report_discord)) { runCatching { opener.openUri(found.discord) } }
-                ReportLinkButton(stringResource(R.string.report_form)) { runCatching { opener.openUri(found.form) } }
             }
         },
         confirmButton = { DialogPill(stringResource(R.string.action_close), onClick = onDismiss) },

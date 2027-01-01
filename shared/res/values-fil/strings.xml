@@ -3543,7 +3543,7 @@
     <string name="ctool_missing_file">Kailangan ng tool ang tool.json, main.js at logo.svg.</string>
     <string name="ctool_needs_project">Magbukas ng proyekto para magamit ang tool na ito.</string>
     <string name="ctool_new">Bago</string>
-    <string name="ctool_not_signed">Hindi nilagdaan ng AbsentMotion ang tool na ito.</string>
+    <string name="ctool_not_signed">Hindi nilagdaan ng Abyssal Motion ang tool na ito.</string>
     <string name="ctool_older">May mas bagong bersyon na ng tool na ito na naidagdag (%1$s).</string>
     <string name="ctool_on">Naka-on</string>
     <string name="ctool_open">Buksan</string>
@@ -3560,14 +3560,14 @@
     <string name="ctool_perm_theme">Binabago ang background ng Home</string>
     <string name="ctool_remove">Alisin</string>
     <string name="ctool_remove_note">Made-delete ang tool, ang mga setting nito at lahat ng itinago nito.</string>
-    <string name="ctool_revoked">Ino-off ng AbsentMotion ang tool na ito dahil hindi ito ligtas.</string>
+    <string name="ctool_revoked">Ino-off ng Abyssal Motion ang tool na ito dahil hindi ito ligtas.</string>
     <string name="ctool_revoked_now">Na-off dahil hindi ligtas ang mga ito: %1$s</string>
     <string name="ctool_run">Patakbuhin</string>
     <string name="ctool_running">Tumatakbo… %1$d%%</string>
     <string name="ctool_runs_while_editing">Tumatakbo bawat segundo habang nag-e-edit ka at nagpapakita ng label sa itaas</string>
     <string name="ctool_same_version">May ibang tool na may parehong bersyon na naidagdag na. Alisin muna ito.</string>
     <string name="ctool_settings">Mga setting</string>
-    <string name="ctool_signed">Nilagdaan ng AbsentMotion</string>
+    <string name="ctool_signed">Nilagdaan ng Abyssal Motion</string>
     <string name="ctool_too_big">Masyadong malaki ang tool.</string>
     <string name="ctool_too_new">I-update ang Abyssal Motion para magamit ang tool na ito.</string>
     <string name="ctool_turned_off">Naka-off</string>
