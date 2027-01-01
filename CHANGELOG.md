@@ -21,6 +21,11 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.10.1] - 2027-01-01
+
+### Changed
+- The app is signed with its own permanent key, so later versions install over this one.
+
 ## [6.10.0] - 2027-01-01
 
 ### Added
