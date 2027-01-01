@@ -67,7 +67,7 @@ internal object TestHooks {
         val state = activity.editor ?: return
         val page = intent.getStringExtra("page") ?: return
         state.addOpen = false; state.cameraOpen = false; state.captionsOpen = false; state.historyOpen = false; state.presetsOpen = false
-        state.mediaBrowserOpen = false; state.onlineOpen = null; state.effectBrowserOpen = false; state.exportOpen = false
+        state.mediaBrowserOpen = false; state.onlineOpen = null; state.effectBrowserOpen = false; state.exportOpen = false; state.soundTool = null
         if (intent.hasExtra("select")) state.selectedId = intent.getLongExtra("select", 0L).takeIf { it > 0 }
         intent.getStringExtra("panel")?.let { state.panel = app.absentmotion.editor.EditorPanel.valueOf(it) }
         if (intent.hasExtra("effect")) state.effectIndex = intent.getIntExtra("effect", 0)
@@ -83,6 +83,8 @@ internal object TestHooks {
             "export" -> state.exportOpen = true
             "play" -> state.playing = true
             "studio" -> app.absentmotion.StudioActivity.open(activity)
+            "silence", "duck" -> state.soundTool = page
+            "many" -> { state.selectedId = null; app.absentmotion.editor.MultiSelect.ids = state.scene.layers.filter { it.kind == "shape" }.map { it.id }.toSet() }
         }
     }
 

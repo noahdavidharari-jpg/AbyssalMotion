@@ -122,11 +122,12 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
           S="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$S/sdkmanager" --licenses > /dev/null || true
           "$S/sdkmanager" --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
           echo no | "$S/avdmanager" create avd -n fone -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
-          printf 'hw.ramSize=6144\nhw.cpu.ncore=4\nvm.heapSize=512\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/fone.avd/config.ini
+          printf 'hw.ramSize=6144\nhw.cpu.ncore=4\nvm.heapSize=512\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME"/fone.avd/config.ini
           nohup "$ANDROID_HOME/emulator/emulator" -avd fone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -change-locale pt-BR > emulator.log 2>&1 &
           "$ANDROID_HOME/platform-tools/adb" wait-for-device
           for i in $(seq 1 120); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
