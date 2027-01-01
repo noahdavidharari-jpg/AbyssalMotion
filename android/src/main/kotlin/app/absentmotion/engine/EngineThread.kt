@@ -728,7 +728,30 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         if (closed) return@withContext false
         val engine = engine()
         textures.forEachIndexed { k, bitmap -> engine.setPicture("$uri#$k", bitmap) }
-        engine.setModel(uri, mesh).also { if (mesh != null) { engine.forgetHeld(); pictureRevision.update { it + 1 } }; if (last) renderNow() }
+        modelMeshes.remove(uri)
+        engine.setModel(uri, mesh).also {
+            if (mesh != null) { engine.forgetHeld(); pictureRevision.update { it + 1 } }
+            if (last) renderNow()
+            if (it && mesh != null) lighten(uri, mesh)
+        }
+    }
+
+    private val modelMeshes = HashMap<String, Mesh>()
+    private val lightening = Dispatchers.Default.limitedParallelism(1)
+
+    /** makes the lighter copies of a model that the preview draws while it plays, one model at a time and behind everything else */
+    private fun lighten(uri: String, mesh: Mesh) {
+        modelMeshes[uri] = mesh
+        mediaScope.launch(lightening) {
+            val copies = try { app.absentmotion.media.lighterMeshes(mesh) } catch (_: OutOfMemoryError) { emptyList() } catch (e: Exception) { Log.w("AMEngine", "no lighter copies of $uri", e); emptyList() }
+            withContext(dispatcher) {
+                if (modelMeshes[uri] !== mesh) return@withContext
+                modelMeshes.remove(uri)
+                if (closed) return@withContext
+                val native = engine ?: return@withContext
+                for (copy in copies) native.setModel(LIGHTER_MARK + uri, copy)
+            }
+        }
     }
 
     /** gives the card's memory back while another heavy page is in front */
@@ -1231,6 +1254,9 @@ class EngineThread(private val background: Int, context: Context? = null, privat
 }
 
 private val instances = java.util.concurrent.atomic.AtomicLong()
+
+/** what the engine reads as "a lighter copy of"; the same mark is in scene.h */
+private const val LIGHTER_MARK = "\u0002"
 
 internal fun drawingWait(since: Long, fps: Int, ready: Boolean): Long = if (ready) 0 else 700_000_000L / fps.coerceIn(15, 240) - since
 

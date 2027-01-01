@@ -668,6 +668,19 @@ void SetLayerBreak(const std::function<void()>* each);
 void SetBreakEvery(bool every);
 const std::function<void()>* LayerBreak();
 void KeepLayer(SkCanvas* canvas);
+// the maps of shadows that the frames before made, while nothing that matters to them moves
+struct ShadowMap {
+    uint64_t state = 0;
+    SkM44 lens;
+    SkRect seen = SkRect::MakeEmpty();
+    float near = 0, far = 0, fit = 0;
+    sk_sp<SkImage> image;
+    uint64_t used = 0, made = 0;
+};
+struct ShadowKeep {
+    std::map<std::pair<int64_t, int>, ShadowMap> maps;
+    uint64_t frame = 0;
+};
 // 3D models share one frame: what they ask of the card is counted, and past the room the work so far is finished and its memory comes back
 struct SolidCare {
     int models = 0;
@@ -677,12 +690,19 @@ struct SolidCare {
     sk_sp<SkImage> around;
     uint32_t aroundOf = 0;
     int aroundWide = 0;
+    // a preview on the move: models get the triangles their size on the screen can show, and shadows are kept from frame to frame
+    bool brisk = false;
+    int coarse = 1;
+    ShadowKeep* keep = nullptr;
 };
+void Tidy(ShadowKeep* keep, uint64_t room);
 void SetSolidCare(const SolidCare& care);
 SolidCare& Solids();
 void SolidLoad(uint64_t bytes);
 int SolidFine(double pixels, int wanted);
 int CountSolids(const std::vector<Layer>& layers, double timeMs);
+// what a file's name starts with when it is a lighter copy of the model named after it
+constexpr char kLighterMark = '\x02';
 constexpr uint64_t kSmallMemoryBytes = 5ull << 30;
 void SetMemoryTight(bool tight);
 bool MemoryTight();

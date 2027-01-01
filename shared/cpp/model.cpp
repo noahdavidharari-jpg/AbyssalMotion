@@ -34,6 +34,12 @@ std::map<std::string, std::shared_ptr<const Model>>& Models() {
     return models;
 }
 
+// lighter copies of a model, each with fewer triangles than the one before
+std::map<std::string, std::vector<std::shared_ptr<const Model>>>& Lighter() {
+    thread_local std::map<std::string, std::vector<std::shared_ptr<const Model>>> models;
+    return models;
+}
+
 struct Face {
     float depth;
     int index;
@@ -366,6 +372,12 @@ void Arrange(const Tree& tree, const double eye[4], std::vector<int>* order) {
 }
 
 void SetModel(const std::string& uri, std::shared_ptr<const Model> model) {
+    if (!uri.empty() && uri[0] == kLighterMark) {
+        const std::string of = uri.substr(1);
+        if (model && Models().count(of)) Lighter()[of].push_back(std::move(model));
+        return;
+    }
+    Lighter().erase(uri);
     if (model) Models()[uri] = std::move(model);
     else Models().erase(uri);
     std::erase_if(Trees(), [](const auto& entry) { return entry.second.model.expired(); });
@@ -851,6 +863,30 @@ std::shared_ptr<const Tree> TreeOf(const std::shared_ptr<const Model>& model, co
 uint32_t Tinted(uint32_t c, uint32_t tint) {
     auto mix = [&](int shift) { return ((((c >> shift) & 0xff) * ((tint >> shift) & 0xff) + 127) / 255) << shift; };
     return mix(24) | mix(16) | mix(8) | mix(0);
+}
+
+// the lightest copy that still has a triangle for every few pixels it covers
+std::shared_ptr<const Model> Fitting(const std::shared_ptr<const Model>& whole, const std::string& uri, double pixels, double each) {
+    if (whole->film) return whole;
+    const auto found = Lighter().find(uri);
+    if (found == Lighter().end()) return whole;
+    const double wanted = std::max(pixels / each, 240.0);
+    std::shared_ptr<const Model> best = whole;
+    for (const auto& one : found->second) if (one->triangles.size() / 3 >= wanted || one->triangles.size() / 3 > 12000) best = one;
+    return best;
+}
+
+double CoveredPixels(const SkM44& full, const SkRect& window) {
+    SkRect box = SkRect::MakeEmpty();
+    bool any = false;
+    for (int i = 0; i < 8; i++) {
+        const SkV4 at = full.map(i & 1 ? 0.75f : -0.75f, i & 2 ? 0.75f : -0.75f, i & 4 ? 0.75f : -0.75f, 1);
+        if (!(at.w >= 1)) return window.width() * window.height();
+        const SkPoint p{at.x / at.w, at.y / at.w};
+        box = any ? SkRect::MakeLTRB(std::min(box.fLeft, p.fX), std::min(box.fTop, p.fY), std::max(box.fRight, p.fX), std::max(box.fBottom, p.fY)) : SkRect::MakeLTRB(p.fX, p.fY, p.fX, p.fY);
+        any = true;
+    }
+    return box.intersect(window) ? (double)box.width() * box.height() : 0;
 }
 
 SkM44 Body(const Layer& l, const Placement& p, double timeMs) {
@@ -1386,7 +1422,7 @@ Developed Develop(SkCanvas* canvas, const std::vector<ModelSurface>& surfaces, c
         return Snapshot(canvas, surface.get());
     };
     const auto any = [&](auto test) { return std::any_of(surfaces.begin(), surfaces.end(), test); };
-    const bool bumped = any([&](const ModelSurface& s) { return s.bumpMap >= 0 && studio.map(s.bumpMap); });
+    const bool bumped = Solids().coarse < 3 && any([&](const ModelSurface& s) { return s.bumpMap >= 0 && studio.map(s.bumpMap); });
     const bool glowing = any([](const ModelSurface& s) { return s.plain || s.glow[0] + s.glow[1] + s.glow[2] > 0; });
     const bool near = std::any_of(studio.lights.begin(), studio.lights.end(), [](const Light& l) { return l.type == 2; });
     {
@@ -1634,12 +1670,14 @@ static std::vector<ModelSurface> Worn(const Layer& l, const Model& m, const std:
     return surfaces;
 }
 
-static void DrawOutline(SkCanvas* canvas, const Layer& l, const Model& m, const Placement& p, double timeMs, float alpha, const MediaPictures& pictures) {
+static void DrawOutline(SkCanvas* canvas, const Layer& l, const std::shared_ptr<const Model>& whole, const Placement& p, double timeMs, float alpha, const MediaPictures& pictures) {
     const Lamp& lamp = *l.sight.lamp;
     const bool coded = lamp.span != 0;
     static const sk_sp<SkRuntimeEffect> depths = Shader("half4 main(float2 p) { return half4(half3(saturate(p.x)), 1); }");
     if (coded && !depths) return;
     const SkM44 full = canvas->getLocalToDevice() * Body(l, p, timeMs);
+    const std::shared_ptr<const Model> fitting = Solids().brisk ? Fitting(whole, l.mediaUri, CoveredPixels(full, SkRect::Make(canvas->getDeviceClipBounds())), 24) : whole;
+    const Model& m = *fitting;
     const SkV4 floor = InWorld(l, p, timeMs).transpose().map(lamp.floor.x, lamp.floor.y, lamp.floor.z, lamp.floor.w);
     const Shape shape = Posed(m, l, l.localTime(timeMs), timeMs);
     const float* at = shape.positions(m);
@@ -1767,6 +1805,33 @@ constexpr char kVeilShader[] = R"(
     }
 )";
 
+struct Mixed {
+    uint64_t value = 0x9E3779B97F4A7C15ull;
+    void add(uint64_t v) { value = (value ^ v) * 0xff51afd7ed558ccdull; value ^= value >> 32; }
+    void add(float v) { uint32_t bits; std::memcpy(&bits, &v, 4); add((uint64_t)bits); }
+    void add(const SkM44& m) { for (int r = 0; r < 4; r++) for (int c = 0; c < 4; c++) add(m.rc(r, c)); }
+};
+
+// everything about a layer that its shadow depends on; the moment itself when it changes in ways that are not told here
+static uint64_t ThrowerState(const Sight& s, const Layer& l, double timeMs) {
+    Mixed mix;
+    const Placement p = EffectivePlacement(*s.layers, l, timeMs);
+    const float t = l.localTime(timeMs);
+    mix.add((uint64_t)l.id);
+    mix.add((uint64_t)std::hash<std::string>()(l.mediaUri));
+    for (const float v : {p.location.fX, p.location.fY, p.z, p.pivot.fX, p.pivot.fY, p.scale.fX, p.scale.fY, p.rotation, l.opacity.get(0, t, 1)}) mix.add(v);
+    mix.add(p.tilt);
+    bool alive = l.kind != "model" || l.liveBones || l.value("spin", 0, t, 0) != 0 || std::any_of(l.effects.begin(), l.effects.end(), [](const LayerEffect& e) { return !e.hidden; });
+    if (!alive) {
+        const auto found = Models().find(l.mediaUri);
+        alive = found != Models().end() && found->second->film != nullptr;
+        if (found != Models().end()) mix.add((uint64_t)reinterpret_cast<uintptr_t>(found->second.get()));
+        for (const Property& prop : l.props) for (int i = 0; i < 3; i++) mix.add(prop.anim.get(i, t, 0));
+    }
+    if (alive) mix.add((uint64_t)std::llround(timeMs * 1000));
+    return mix.value;
+}
+
 static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, const Placement& p, const LightSet& lights, const std::vector<Spot>& spots, const SkM44& full,
                                              const SkIRect& area, int fine, double timeMs, const MediaPictures& pictures) {
     static const sk_sp<SkRuntimeEffect> veil = Shader(kVeilShader), pair = Shader("half4 main(float2 p) { return half4(p.x, p.y, 0, 1); }");
@@ -1801,9 +1866,16 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
     float softest = 0;
     for (int i = 0; i < lights.count; i++) if (lights.lights[(size_t)i].shadow) softest = std::max(softest, lights.lights[(size_t)i].softness);
     const bool quick = FastShutterBlur() || !(canvas->recordingContext() || canvas->recorder());
-    const int side = SmallDevice() || quick || Solids().light ? 512 : 1024;
+    int side = SmallDevice() || quick || Solids().light ? 512 : 1024;
+    if (Solids().brisk && Solids().keep) {
+        // a small thing on the screen needs a small map
+        const int wanted = std::max(area.width(), area.height()) * 3 / 2;
+        while (side > 128 && side / 2 >= wanted) side /= 2;
+    }
     const float lift = 4 * reach / side + 0.35f * std::min(softest, reach);
-    const float within = reach;
+    ShadowKeep* const keep = Solids().brisk ? Solids().keep : nullptr;
+    // seen from a moving camera only part of a model counts, but its shadows have to hold for the frames to come
+    const float within = keep ? std::max(reach, (float)(std::fabs(l.value("size", 0, l.localTime(timeMs), 200)) * std::max({std::fabs(p.scale.fX), std::fabs(p.scale.fY)}))) : reach;
     reach += lift;
     SolidLoad((16 + 4 * (uint64_t)lights.count) * (uint64_t)area.width() * (uint64_t)area.height() * (uint64_t)(fine * fine) + spots.size() * 2 * 32);
     sk_sp<SkImage> prints[2];
@@ -1843,7 +1915,7 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
         if (!light.shadow || (inside && balls.empty())) continue;
         const bool narrow = !balls.empty() && (inside || within > 3 * about.radius);
         const SkV3 towards = narrow ? about.middle : middle;
-        if (!AimLamp(light, towards, reach + (towards - middle).length() + 8.0f * std::max(l.sight.width, l.sight.height), &lamp)) continue;
+        if (!AimLamp(light, towards, (keep ? within + lift : reach) + (towards - middle).length() + 8.0f * std::max(l.sight.width, l.sight.height), &lamp)) continue;
         const SkM44 lens = LampMatrix(lamp, l.sight.width, l.sight.height);
         float left = INFINITY, top = INFINITY, right = -INFINITY, bottom = -INFINITY, near = INFINITY, far = 0;
         bool around = false;
@@ -1879,19 +1951,43 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
             if (!seen.intersect(cast)) continue;
             near = std::max(near, 0.02f * far);
         }
-        const float fit = side / std::max(seen.width(), seen.height());
         near = lamp.orthographic ? near - room : std::max(near - room, kNear);
         far += room;
+        ShadowMap* kept = nullptr;
+        bool ready = false;
+        uint64_t state = 0;
+        if (keep && seen.isFinite() && !seen.isEmpty()) {
+            Mixed mix;
+            for (const Layer& other : *l.sight.layers) if (!other.clippingMask && ThrowsShadow(l.sight, other, timeMs)) mix.add(ThrowerState(l.sight, other, timeMs));
+            state = mix.value;
+            kept = &keep->maps[{l.id, i}];
+            kept->used = keep->frame;
+            const float wanted = side / std::max(seen.width(), seen.height());
+            ready = kept->image && kept->lens == lens && kept->seen.contains(seen) && near >= kept->near && far <= kept->far && kept->fit * 2.2f >= wanted &&
+                    (kept->state == state || keep->frame - kept->made < 3);
+            if (ready) {
+                seen = kept->seen;
+                near = kept->near;
+                far = kept->far;
+            } else {
+                const float more = 0.12f * std::max(seen.width(), seen.height()), deeper = 0.12f * (far - near);
+                seen.outset(more, more);
+                near = lamp.orthographic ? near - deeper : std::max(near * 0.85f, kNear);
+                far += deeper;
+            }
+        }
+        const float fit = ready ? kept->fit : side / std::max(seen.width(), seen.height());
         if (!seen.isFinite() || !(fit > 0) || !(far > near)) continue;
         lamp.from = lamp.orthographic ? -far / lamp.focal : lamp.focal / far;
         lamp.span = 1 / ((lamp.orthographic ? -near / lamp.focal : lamp.focal / near) - lamp.from);
-        const sk_sp<SkSurface> map = make(std::max(1, (int)std::ceil(seen.width() * fit)), std::max(1, (int)std::ceil(seen.height() * fit)), kRGBA_F16_SkColorType);
+        const sk_sp<SkSurface> map = ready ? nullptr : make(std::max(1, (int)std::ceil(seen.width() * fit)), std::max(1, (int)std::ceil(seen.height() * fit)), kRGBA_F16_SkColorType);
         const sk_sp<SkSurface> out = make(area.width() * fine, area.height() * fine, kN32_SkColorType);
-        if (!map || !out) continue;
-        SkCanvas* const to = map->getCanvas();
-        to->scale(fit, fit);
-        to->translate(-seen.left(), -seen.top());
-        SolidLoad((uint64_t)side * (uint64_t)side * 8);
+        if ((!map && !ready) || !out) continue;
+        if (map) {
+            map->getCanvas()->scale(fit, fit);
+            map->getCanvas()->translate(-seen.left(), -seen.top());
+            SolidLoad((uint64_t)side * (uint64_t)side * 8);
+        }
         // what falls outside this patch of light, or behind everything in it, cannot darken it
         const auto falls = [&](const Layer& other) {
             SkV3 about;
@@ -1905,7 +2001,15 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
             const float size = wide * (point ? lamp.focal / (at.z - wide) : lamp.focal / at.w);
             return SkRect::Intersects(seen, SkRect::MakeLTRB(at.x / at.w - size, at.y / at.w - size, at.x / at.w + size, at.y / at.w + size));
         };
-        DrawThrowers(to, l, lamp, timeMs, pictures, falls);
+        sk_sp<SkImage> cast = ready ? kept->image : nullptr;
+        if (!ready) {
+            DrawThrowers(map->getCanvas(), l, lamp, timeMs, pictures, falls);
+            cast = Snapshot(canvas, map.get());
+            if (kept) {
+                const uint64_t used = kept->used;
+                *kept = {state, lens, seen, near, far, fit, cast, used, keep->frame};
+            }
+        }
         const SkM44 aim = lens * SkM44::Translate(middle.x, middle.y, middle.z) * SkM44::Scale(reach, reach, reach);
         const float c = lamp.orthographic ? 1 / lamp.focal : 1;
         const SkV4 deep = (lamp.orthographic ? aim.row(2) * (-c) : SkV4{0, 0, 0, lamp.focal}) - aim.row(3) * (lamp.from * c);
@@ -1913,7 +2017,7 @@ static std::vector<sk_sp<SkImage>> VeilsOver(SkCanvas* canvas, const Layer& l, c
         const SkSamplingOptions exact;
         b.child("first") = prints[0]->makeRawShader(SkTileMode::kClamp, SkTileMode::kClamp, exact);
         b.child("second") = prints[1]->makeRawShader(SkTileMode::kClamp, SkTileMode::kClamp, exact);
-        b.child("map") = Snapshot(canvas, map.get())->makeRawShader(SkTileMode::kDecal, SkTileMode::kDecal, exact);
+        b.child("map") = cast->makeRawShader(SkTileMode::kDecal, SkTileMode::kDecal, exact);
         b.uniform("lamp") = SkM44::Rows((aim.row(0) - aim.row(3) * seen.left()) * (fit * c), (aim.row(1) - aim.row(3) * seen.top()) * (fit * c), deep * lamp.span, aim.row(3) * c);
         b.uniform("radius") = std::max(light.softness * fit, 0.75f);
         b.uniform("taps") = light.softness * fit < 1 ? 4.0f : quick ? 12.0f : 32.0f;
@@ -1931,14 +2035,16 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     auto found = Models().find(l.mediaUri);
     Placement p;
     if (found == Models().end() || !l.projected || !SeenPlacement(l, timeMs, &p)) return;
-    const Model& source = *found->second;
+    std::shared_ptr<const Model> chosen = found->second;
     if (l.shadowOnly && !l.sight.lamp && (!l.sight.layers || !SceneLights(*l.sight.layers, timeMs).count)) return;
-    if (l.sight.lamp) return DrawOutline(canvas, l, source, p, timeMs, alpha, pictures);
+    if (l.sight.lamp) return DrawOutline(canvas, l, found->second, p, timeMs, alpha, pictures);
     const float t = l.localTime(timeMs);
     const float size = l.value("size", 0, t, 200);
     const SkM44 spin = Spin(l, timeMs);
     const float sx = p.scale.fX, sy = p.scale.fY;
     const SkM44 full = canvas->getLocalToDevice() * Body(l, p, timeMs);
+    if (Solids().brisk) chosen = Fitting(chosen, l.mediaUri, CoveredPixels(full, SkRect::Make(canvas->getDeviceClipBounds())), 6);
+    const Model& source = *chosen;
     const float sz = std::sqrt(std::fabs(sx * sy));
     const SkM44 unscale = SkM44::Scale(sx != 0 ? 1 / sx : 0, sy != 0 ? 1 / sy : 0, sz != 0 ? 1 / sz : 0);
     const SkM44 turn = p.turn * unscale * spin;
@@ -1956,7 +2062,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
     const SkV3 right = SkV3{turn.rc(0, 0), turn.rc(0, 1), turn.rc(0, 2)}.normalize(), up = SkV3{-turn.rc(1, 0), -turn.rc(1, 1), -turn.rc(1, 2)}.normalize();
     const Shape shape = Posed(source, l, t, timeMs, right, up);
     const bool sorted = l.sprites || (source.film && depth::Active() && depth::Active()->target == &l);
-    const std::shared_ptr<const Tree> tree = sorted ? nullptr : TreeOf(found->second, l, shape);
+    const std::shared_ptr<const Tree> tree = sorted ? nullptr : TreeOf(chosen, l, shape);
     const Model& m = tree ? tree->mesh : source;
     const float* vertexAt = tree ? m.positions.data() : shape.positions(source);
     const float* normalAt = tree ? m.normals.data() : shape.normals(source);
@@ -2268,7 +2374,7 @@ void DrawModel(SkCanvas* canvas, const Layer& l, double timeMs, float alpha, con
         studio.map = slotImage;
         const float pixels = (float)area.width() * (float)area.height();
         SkCanvas* const target = Shifted::Target(canvas);
-        const int fine = SolidFine(pixels, pixels <= (target->recordingContext() || target->recorder() ? SmallDevice() ? 5e5f : 2.1e6f : 3e5f) ? 2 : 1);
+        const int fine = Solids().brisk && Solids().coarse > 1 ? 1 : SolidFine(pixels, pixels <= (target->recordingContext() || target->recorder() ? SmallDevice() ? 5e5f : 2.1e6f : 3e5f) ? 2 : 1);
         if (photo) {
             const SkM44 back = lamp.turn.transpose() * eyeTurn.transpose();
             studio.around = Surroundings(target, photo, SmallDevice() || FastShutterBlur() || !(target->recordingContext() || target->recorder()) ? 512 : 1024);

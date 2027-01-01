@@ -993,6 +993,24 @@ fun decimated(mesh: Mesh, budget: Int): Mesh {
     return if (made == null) gathered(start, budget) else if (made.triangleCount > budget) gathered(made, budget) else made
 }
 
+/** lighter copies of a model for the preview on the move, each one from the one before; the engine takes the one that its size on the screen asks for */
+fun lighterMeshes(mesh: Mesh): List<Mesh> {
+    if (mesh.film != null || mesh.triangleCount < LEAST_TO_LIGHTEN) return emptyList()
+    val made = ArrayList<Mesh>()
+    var from = mesh
+    for (share in LIGHTER) {
+        val next = decimated(from, max(LEAST_LIGHTENED, mesh.triangleCount / share))
+        if (next.triangleCount * 10 > from.triangleCount * 8) break
+        made += next
+        from = next
+    }
+    return made
+}
+
+private const val LEAST_TO_LIGHTEN = 700
+private const val LEAST_LIGHTENED = 260
+private val LIGHTER = intArrayOf(3, 9, 30)
+
 /** how many triangles each model of a scene may have, so that all of them together fit in [room]: the small ones stay whole, only the large ones give */
 fun sceneShare(counts: Collection<Int>, each: Int, room: Int): Int =
     SHARES.firstOrNull { it <= each && counts.sumOf { n -> min(n, it).toLong() } <= room } ?: min(each, SHARES.last())

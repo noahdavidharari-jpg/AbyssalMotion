@@ -3053,6 +3053,24 @@ const std::function<void()>* LayerBreak() { return gBreak; }
 void KeepLayer(SkCanvas* canvas) { if ((gBreak || gSettle) && gEffects && gEffects->keep) gEffects->keep(canvas); }
 static thread_local SolidCare tSolids;
 static thread_local uint64_t tSolidBytes = 0;
+// lets go of the shadows that no frame asked for lately, and of the oldest when there are too many
+void Tidy(ShadowKeep* keep, uint64_t room) {
+    keep->frame++;
+    std::erase_if(keep->maps, [&](const auto& entry) { return !entry.second.image || keep->frame - entry.second.used > 60; });
+    uint64_t held = 0;
+    std::vector<std::pair<uint64_t, std::pair<int64_t, int>>> ages;
+    for (const auto& [key, map] : keep->maps) {
+        held += (uint64_t)map.image->width() * (uint64_t)map.image->height() * 8;
+        ages.push_back({map.used, key});
+    }
+    std::sort(ages.begin(), ages.end());
+    for (const auto& [age, key] : ages) {
+        if (held <= room) break;
+        const auto found = keep->maps.find(key);
+        held -= (uint64_t)found->second.image->width() * (uint64_t)found->second.image->height() * 8;
+        keep->maps.erase(found);
+    }
+}
 void SetSolidCare(const SolidCare& care) {
     tSolids = care;
     tSolidBytes = 0;

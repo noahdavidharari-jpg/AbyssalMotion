@@ -423,6 +423,8 @@ private:
     bool fCameraView = true;
     SpaceView fSpaceView;
     bool fAccurateBlur = false, fMoving = false, fLightSolids = false;
+    ShadowKeep fShadows;
+    int fCoarse = 1;
     ShownPreview fShown;
     SweepPace fSweep;
     std::vector<VkSemaphore> fFailedSemaphores;
@@ -821,6 +823,7 @@ EngineImpl::~EngineImpl() {
     fVideoFrames.clear();
     fMosh.clear();
     fTrails.clear();
+    fShadows.maps.clear();
     fEffects.forgetHeld(true);
     while (!fImported.empty()) this->forgetImported(fImported.begin()->first);
     this->syncGpu();
@@ -1662,6 +1665,15 @@ EngineImpl::SolidFrame::SolidFrame(EngineImpl* engine, double timeMs, bool break
     care.light = engine->fLightSolids;
     care.room = std::clamp<uint64_t>(total / (engine->fExporting ? 16 : 24), 96 * kMega, 512 * kMega) / (care.light || tight ? 2 : 1);
     care.pictures = (engine->fExporting ? 600 : moving ? 48 : 256) * kMega / (tight || SmallDevice() ? 3 : 1);
+    // a frame of the preview while it plays or is dragged, or one that was asked to be light
+    if (!engine->fExporting && !engine->fAccurateBlur && (engine->fMoving || engine->fCoarse > 1)) {
+        care.brisk = true;
+        care.coarse = engine->fCoarse;
+        if (engine->fMoving) {
+            Tidy(&engine->fShadows, (tight || SmallDevice() ? 24 : 72) * kMega);
+            care.keep = &engine->fShadows;
+        }
+    }
     relief = [engine] { engine->flushPartial(true); };
     care.relief = breaks ? &relief : nullptr;
     SetSolidCare(care);
@@ -1686,6 +1698,7 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
     const MediaPictures pictures = follow ? fShown.watch(this->pictures()) : this->pictures();
     fShown.forget();
     fShownMedia.clear();
+    fCoarse = std::max(view.pixelDivisor, 1);
     SetSweepBlur(!fMoving || fSweep.on());
     const auto begun = std::chrono::steady_clock::now();
     const int result = this->frame(target, 0, false, [&](SkCanvas* canvas) {
@@ -1707,6 +1720,7 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
         SetFastShutterBlur(false);
     }, timeMs);
     if (fMoving && SweptBlur()) fSweep.drawn(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begun).count(), fScene.fps);
+    fCoarse = 1;
     SetSweepBlur(true);
     if (follow && result == VK_SUCCESS) fShown.drawn(std::move(shot), timeMs);
     return result;
@@ -2011,6 +2025,7 @@ void EngineImpl::syncPipelines() {
 
 void EngineImpl::trim() {
     fTrails.clear();
+    fShadows.maps.clear();
     fEffects.forgetHeld(true);
     ClearBrushImages();
     fUploads.clear();
@@ -2290,6 +2305,7 @@ bool EngineImpl::readSurface(SkSurface* surface, const SkImageInfo& out, bool ti
 
 int EngineImpl::failGpu(Target* target) {
     fGpuFailed = true;
+    fShadows.maps.clear();
     if (fDevice) vkDeviceWaitIdle(fDevice);
     if (target && target->swapchain) {
         target->surfaces.clear();
