@@ -21,6 +21,15 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.6.0] - Abyssal Motion
+
+### Added
+- 2D Bones: six ready skeletons and thirteen ready movements.
+- 3D Rig: an automatic skeleton (person, animal or chain) for 3D models without one, poses, movements, mirroring, and joints that can be dragged on the screen.
+- 2D Mesh: a new effect with a net of points to drag, smooth or straight, with ready shapes.
+- 3D Mesh: deformers with keyframes, a cage of points to drag, subdivision, smoothing, low poly and wireframe.
+- 3D Shapes: Character, Pet and Snake, with skeletons.
+
 ## [6.5.0] - Abyssal Motion
 
 ### Added

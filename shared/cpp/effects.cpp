@@ -1806,7 +1806,7 @@ Behind ShownBehind(const Layer& layer, float t) {
     bool read = false, stays = true;
     for (const LayerEffect& e : layer.effects) {
         if (e.hidden || MotionEffect(e.id)) continue;
-        if (!lifted && (e.id == bones::kId || scenes3d::IsEffect(e.id) || pieces3d::IsEffect(e.id))) return Behind::kMixed;
+        if (!lifted && (bones::Is(e.id) || scenes3d::IsEffect(e.id) || pieces3d::IsEffect(e.id))) return Behind::kMixed;
         const bool own = e.id == "absent.difference" || e.id == "absent.differencematte" || e.id == "absent.displacementmap" || (e.id == kLift && e.value("mix", t, 0) > 0);
         if (own || e.id == kLift || e.id == "absent.glass" || e.id == "absent.liquidglass" || e.id == "absent.ominoglass" || e.id == "absent.magnifybackground" || e.id == "absent.maskblur") {
             read = true;
@@ -2356,7 +2356,7 @@ std::string EffectRuntime::load(const std::string& xml) {
     }
     const char* sksl = root->attr("sksl");
     if (!sksl || !*sksl) {
-        if (!BuiltIn(id) && !pieces3d::IsEffect(id) && !scenes3d::IsEffect(id) && id != bones::kId && !MotionEffect(id) && !RepeatEffect(id) && !CopiesEffect(id) && !TextEffect(id) && !DrawingEffect(id) && !ParticleEffect(id)) return "shader error: no shader and no built-in called " + id;
+        if (!BuiltIn(id) && !pieces3d::IsEffect(id) && !scenes3d::IsEffect(id) && !bones::Is(id) && !MotionEffect(id) && !RepeatEffect(id) && !CopiesEffect(id) && !TextEffect(id) && !DrawingEffect(id) && !ParticleEffect(id)) return "shader error: no shader and no built-in called " + id;
         d.backdrop = id == "absent.glow";
         d.timed = id == "absent.volumetricclouds";
         if (pieces3d::IsEffect(id) || scenes3d::IsEffect(id)) NoteOrientedEffect(id);
@@ -2549,7 +2549,7 @@ bool EffectRuntime::active(const Layer& layer) const {
     return std::any_of(layer.effects.begin(), layer.effects.end(), [&](const LayerEffect& e) {
         if (e.hidden) return false;
         const Definition* d = find(e.id);
-        return BuiltIn(e.id) || pieces3d::IsEffect(e.id) || scenes3d::IsEffect(e.id) || e.id == bones::kId || (d && d->shader);
+        return BuiltIn(e.id) || pieces3d::IsEffect(e.id) || scenes3d::IsEffect(e.id) || bones::Is(e.id) || (d && d->shader);
     });
 }
 
@@ -2599,7 +2599,7 @@ bool EffectRuntime::onlyGlows(const Layer& layer) const {
     for (const LayerEffect& e : layer.effects) {
         if (e.hidden) continue;
         if (e.id == "absent.glow") glows = true;
-        else if (e.id == bones::kId || scenes3d::IsEffect(e.id) || pieces3d::IsEffect(e.id) || e.id == kLift) return false;
+        else if (bones::Is(e.id) || scenes3d::IsEffect(e.id) || pieces3d::IsEffect(e.id) || e.id == kLift) return false;
         else if (const Definition* d = find(e.id); d && d->backdrop) return false;
     }
     return glows;
@@ -2610,7 +2610,7 @@ int EffectRuntime::glow(const Layer& layer, double timeMs) const {
     for (const LayerEffect& e : layer.effects) {
         const Definition* d = e.hidden ? nullptr : find(e.id);
         if (e.hidden) continue;
-        if (e.id == bones::kId || scenes3d::IsEffect(e.id) || pieces3d::IsEffect(e.id) || e.id == kLift) return 0;
+        if (bones::Is(e.id) || scenes3d::IsEffect(e.id) || pieces3d::IsEffect(e.id) || e.id == kLift) return 0;
         if (e.id != "absent.glow") {
             const bool draws = e.id == kPuppet || BuiltIn(e.id) || (d && d->shader);
             if (draws && (mode || (d && d->backdrop))) return 0;
@@ -3743,6 +3743,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     const auto pieces = [&](const LayerEffect& e) {
         if (e.hidden || !(at.width() > 0 && at.height() > 0)) return false;
         if (e.id == bones::kId) return bones::Moved(boned(e));
+        if (e.id == bones::kMeshId) return bones::MeshMoved(e, t);
         if (scenes3d::IsEffect(e.id)) return true;
         if (!pieces3d::IsEffect(e.id)) return false;
         if (e.id != "absent.fracture3d") return true;
@@ -3782,6 +3783,19 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                     c->restore();
                 } else current(c);
             };
+            if (e.id == bones::kMeshId) {
+                SkMatrix home = placed;
+                if (e.owner && !EffectOwnerMatrix(e.owner, timeMs, &home)) return false;
+                const ShownScale onScreen(device);
+                SkPictureRecorder recorder;
+                shown(recorder.beginRecording(at));
+                const sk_sp<SkPicture> flat = recorder.finishRecordingAsPicture();
+                bones::DrawMesh(recorder.beginRecording(bounds), e, t, home, at, flat);
+                const sk_sp<SkPicture> result = recorder.finishRecordingAsPicture();
+                current = [result](SkCanvas* c) { c->drawPicture(result); };
+                from = k + 1;
+                continue;
+            }
             if (scenes3d::IsEffect(e.id)) {
                 const std::vector<int64_t> pages = scenes3d::TurnsPages(e.id) ? GroupPages(layer) : std::vector<int64_t>();
                 const bool book = pages.size() > 1 && from == 0;

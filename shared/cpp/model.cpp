@@ -10,6 +10,7 @@
 #include <mutex>
 #include <type_traits>
 
+#include "deform.h"
 #include "include/core/SkCanvas.h"
 #include "include/core/SkColorFilter.h"
 #include "include/core/SkColorSpace.h"
@@ -672,7 +673,7 @@ struct Shape {
     const float* normals(const Model& m) const { return turned.empty() ? m.normals.data() : turned.data(); }
 };
 
-Shape Posed(const Model& m, const Layer& l, float t, double timeMs) {
+Shape Skinned(const Model& m, const Layer& l, float t, double timeMs) {
     Shape shape;
     if (!m.skin) return shape;
     const ModelSkin& s = *m.skin;
@@ -704,6 +705,15 @@ Shape Posed(const Model& m, const Layer& l, float t, double timeMs) {
             shape.turned[v * 3 + r] = k[r] * n[0] + k[4 + r] * n[1] + k[8 + r] * n[2];
         }
     }
+    return shape;
+}
+
+Shape Posed(const Model& m, const Layer& l, float t, double timeMs) {
+    Shape shape = Skinned(m, l, t, timeMs);
+    const deform::Warp warp(l, m, t, timeMs);
+    if (!warp.active()) return shape;
+    if (shape.posed.empty()) { shape.posed = m.positions; shape.turned = m.normals; }
+    warp.run(m, shape.posed, shape.turned);
     return shape;
 }
 
@@ -1373,20 +1383,56 @@ SkRect ModelBounds(const Layer& l, double timeMs) {
 
 std::vector<float> ModelJoints(const std::vector<Layer>& layers, const Layer& layer, int width, int height, double timeMs, bool depthOrder) {
     auto found = Models().find(layer.mediaUri);
-    if (found == Models().end() || !found->second->skin) return {};
+    if (found == Models().end()) return {};
     const Layer l = Sighted(layers, layer, width, height, timeMs, depthOrder);
     Placement p;
     if (!l.projected || !SeenPlacement(l, timeMs, &p)) return {};
-    const ModelSkin& s = *found->second->skin;
-    const SkM44 body = Body(l, p, timeMs) * s.normalise;
-    const std::vector<SkM44> worlds = BoneWorlds(found->second->skin, l, l.localTime(timeMs), timeMs, nullptr);
+    const Model& m = *found->second;
+    const SkM44 whole = Body(l, p, timeMs);
+    const float t = l.localTime(timeMs);
     std::vector<float> xy;
-    xy.reserve(worlds.size() * 2);
-    for (const SkM44& world : worlds) {
-        const SkV4 c = (body * world).map(0, 0, 0, 1);
-        const bool seen = c.w >= kNear;
-        xy.push_back(seen ? c.x / c.w : NAN);
-        xy.push_back(seen ? c.y / c.w : NAN);
+    const auto shown = [](const SkV4& c) { return c.w >= kNear ? SkPoint{c.x / c.w, c.y / c.w} : SkPoint{NAN, NAN}; };
+    const auto put = [&](SkPoint at) { xy.push_back(at.fX); xy.push_back(at.fY); };
+    if (m.skin) {
+        const ModelSkin& s = *m.skin;
+        const SkM44 body = whole * s.normalise;
+        const size_t count = s.parents.size();
+        for (const SkM44& world : BoneWorlds(m.skin, l, t, timeMs, nullptr)) put(shown((body * world).map(0, 0, 0, 1)));
+        std::vector<SkV3> turn(count, SkV3{0, 0, 0});
+        for (const Property& q : l.props) {
+            const size_t bone = BoneIndex(s, q.name);
+            if (bone < count) SetTurn(turn[bone], q.name.back(), q.anim.get(0, t, 0));
+        }
+        std::vector<SkM44> worlds(count);
+        const auto pose = [&](size_t from) { for (size_t b = from; b < count; b++) worlds[b] = s.parents[b] >= 0 ? worlds[(size_t)s.parents[b]] * BoneLocal(s, b, turn[b]) : BoneLocal(s, b, turn[b]); };
+        pose(0);
+        const std::vector<SkM44> still = worlds;
+        const auto place = [&](const SkM44& world) { return shown((body * world).map(0, 0, 0, 1)); };
+        std::vector<SkPoint> ways(count * 9, SkPoint{0, 0});
+        for (size_t b = 0; b < count && count <= 200; b++) for (int axis = 0; axis < 3; axis++) {
+            const SkV3 was = turn[b];
+            SetTurn(turn[b], (char)('x' + axis), (axis == 0 ? was.x : axis == 1 ? was.y : was.z) + 1);
+            worlds = still;
+            pose(b);
+            turn[b] = was;
+            for (size_t j = b + 1; j < count; j++) {
+                int up = s.parents[j], far = 0;
+                while (up >= 0 && up != (int)b && far < 2) { up = s.parents[(size_t)up]; far++; }
+                if (up == (int)b) ways[j * 9 + (size_t)(far * 3 + axis)] = place(worlds[j]) - place(still[j]);
+            }
+        }
+        for (const SkPoint& way : ways) put(way);
+    }
+    const deform::Box box = deform::BoxOf(m.positions);
+    const auto moves = deform::CageMoves(l, t, nullptr);
+    for (int i = 0; i < deform::kCage; i++) {
+        const SkV3 at = deform::CageRest(box, i) + moves[(size_t)i];
+        const SkPoint here = shown(whole.map(at.x, at.y, at.z, 1));
+        put(here);
+        constexpr float e = 0.01f;
+        put((shown(whole.map(at.x + e, at.y, at.z, 1)) - here) * (1 / e));
+        put((shown(whole.map(at.x, at.y + e, at.z, 1)) - here) * (1 / e));
+        put((shown(whole.map(at.x, at.y, at.z + e, 1)) - here) * (1 / e));
     }
     return xy;
 }

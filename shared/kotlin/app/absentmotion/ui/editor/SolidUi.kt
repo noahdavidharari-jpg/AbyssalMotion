@@ -52,6 +52,7 @@ import androidx.compose.ui.window.Dialog
 import app.absentmotion.R
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.addSolid
+import app.absentmotion.editor.rig
 import app.absentmotion.editor.turnIntoSolid
 import app.absentmotion.media.Solid
 import app.absentmotion.media.SolidStyle
@@ -106,6 +107,9 @@ internal val Solid.label: Int get() = when (this) {
     Solid.Floor -> R.string.solid_floor
     Solid.Terrain -> R.string.solid_terrain
     Solid.Card -> R.string.solid_card
+    Solid.Doll -> R.string.solid_doll
+    Solid.Pet -> R.string.solid_pet
+    Solid.Snake -> R.string.solid_snake
 }
 
 private fun solidPictures(context: Context): Map<Solid, ImageBitmap> = Solid.entries.mapNotNull { solid ->
@@ -120,6 +124,7 @@ internal fun SolidPicker(state: EditorState, modifier: Modifier, onBack: () -> U
     val scope = LocalEditorScope.current
     var pictures by remember { mutableStateOf(knownSolidPictures) }
     var busy by remember { mutableStateOf(false) }
+    val ordered = remember { Solid.entries.sortedByDescending { it.rig != null } }
     LaunchedEffect(Unit) {
         if (pictures.isEmpty()) {
             val read = withContext(Dispatchers.IO) { solidPictures(context) }
@@ -134,7 +139,7 @@ internal fun SolidPicker(state: EditorState, modifier: Modifier, onBack: () -> U
         }
         LazyVerticalGrid(GridCells.Adaptive(74.dp), Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(Solid.entries, key = { it.id }) { solid ->
+            items(ordered, key = { it.id }) { solid ->
                 val name = stringResource(solid.label)
                 Column(Modifier.height(88.dp).alpha(if (busy) 0.5f else 1f).clip(RoundedCornerShape(12.dp)).background(Am.Button).clickable(enabled = !busy) {
                     busy = true

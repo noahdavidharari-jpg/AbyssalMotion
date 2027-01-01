@@ -101,6 +101,7 @@ fun EditorState.goTo(spot: EditSpot): Boolean {
         R.string.history_speed -> EditorPanel.Speed
         R.string.model_pose -> EditorPanel.Pose
         R.string.model_textures -> EditorPanel.Textures
+        R.string.mesh3d_title -> EditorPanel.Mesh3d
         else -> EditorPanel.Tools
     }
     revealCount++
@@ -285,6 +286,7 @@ private fun childArea(name: String, before: List<XmlNode>, after: List<XmlNode>)
     "content" -> R.string.history_text
     "property" -> ((before - after.toSet()) + (after - before.toSet())).let { changed ->
         if (changed.all { it["name"]?.startsWith("bone.") == true }) R.string.model_pose
+        else if (changed.all { it["name"]?.startsWith("mesh.") == true || it["name"]?.startsWith("cage.") == true }) R.string.mesh3d_title
         else if (changed.all { it["name"]?.startsWith("mat.") == true }) R.string.model_textures else R.string.history_shape
     }
     "material" -> R.string.model_textures

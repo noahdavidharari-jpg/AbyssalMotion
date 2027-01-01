@@ -7012,6 +7012,25 @@
     }
    }
   },
+  "meshwarp": {
+   "aliases": [
+    "Malha",
+    "Mesh",
+    "Grade de distorção",
+    "Deformar malha"
+   ],
+   "description": "Põe uma rede de pontos em cima de uma imagem, texto, desenho ou grupo. Arraste os pontos e a imagem se deforma junto, com curvas suaves ou cantos retos. Cada ponto aceita keyframes.",
+   "name": "Malha 2D",
+   "params": {
+    "curved": {
+     "label": "Forma",
+     "options": [
+      "Reta",
+      "Suave"
+     ]
+    }
+   }
+  },
   "metaballs": {
    "aliases": [
     "Bolhas",

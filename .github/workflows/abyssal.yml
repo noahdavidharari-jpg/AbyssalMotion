@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [abyssal]
-    paths-ignore: ['**.md', 'docs/**', 'site/**']
+    paths-ignore: ['**.md', 'docs/**', 'site/**', '.github/publish.txt', '.github/workflows/publish.yml']
 
 permissions:
   contents: read

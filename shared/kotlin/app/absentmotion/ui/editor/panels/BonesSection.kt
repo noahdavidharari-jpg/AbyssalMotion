@@ -36,6 +36,11 @@ import app.absentmotion.editor.KeypadRequest
 import app.absentmotion.editor.LayerPoints
 import app.absentmotion.effects.EffectParam
 import app.absentmotion.model.BoneJoint
+import app.absentmotion.model.BoneKit
+import app.absentmotion.model.BoneMotion
+import app.absentmotion.model.boneKit
+import app.absentmotion.model.withBoneKit
+import app.absentmotion.model.withBoneMotion
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MAX_JOINTS
 import app.absentmotion.model.PropRef
@@ -73,6 +78,18 @@ internal suspend fun EditorState.placeFirstBones(layer: Layer, index: Int) {
     val box = pivotFrame(matrix, engine.layerQuad(layer.id, sampleMs)).box ?: return
     editBones(index) { l, e -> if (e.boneJoints(l.t).isEmpty()) e.withFirstBones(box[0], box[1], box[2], box[3]) else e }
 }
+
+internal suspend fun EditorState.placeBoneKit(layer: Layer, index: Int, kit: BoneKit) {
+    val matrix = engine.layerMatrix(layer.id, sampleMs) ?: return
+    val box = pivotFrame(matrix, engine.layerQuad(layer.id, sampleMs)).box ?: return
+    editBones(index) { _, e -> e.withBoneKit(kit, box[0], box[1], box[2], box[3]) }
+}
+
+private val BoneKits = listOf(BoneKit.Person to R.string.kit_person, BoneKit.Animal to R.string.kit_animal, BoneKit.Face to R.string.kit_face, BoneKit.Chain to R.string.kit_chain, BoneKit.Wings to R.string.kit_wings, BoneKit.Tree to R.string.kit_tree)
+
+private val BoneMotions = listOf(BoneMotion.Walk to R.string.rigmove_walk, BoneMotion.Hello to R.string.rigmove_hello, BoneMotion.Dance to R.string.rigmove_dance, BoneMotion.Breathe to R.string.rigmove_breathe, BoneMotion.Trot to R.string.rigmove_walk,
+    BoneMotion.Wag to R.string.rigmove_wag, BoneMotion.Nod to R.string.rigmove_nod, BoneMotion.Talk to R.string.rigmove_talk, BoneMotion.Ripple to R.string.rigmove_ripple, BoneMotion.Sway to R.string.rigmove_sway,
+    BoneMotion.Flap to R.string.rigmove_flap, BoneMotion.Glide to R.string.rigmove_glide, BoneMotion.Wind to R.string.rigmove_wind)
 
 internal fun EditorState.resetJoint(index: Int, number: Int) =
     editBones(index) { l, e -> listOf(Triple("turn", "float", "0"), Triple("stretch", "float", "1"), Triple("move", "vec2", "0,0")).filter { e.effectProperty(it.first + number) != null }.fold(e) { next, (name, type, value) -> next.withEffectProperty(name + number, type, value, l.t, l.snap) } }
@@ -136,6 +153,16 @@ internal fun BonesSection(state: EditorState, layer: Layer, index: Int, instance
         if (joints.isEmpty()) BoneChoice(stringResource(R.string.bones_first), false, Role.Button) {
             scope.launch { state.placeFirstBones(layer, index) }
         } else BoneChoice(stringResource(R.string.bones_reset), false, Role.Button) { state.editBones(index) { l, e -> e.withoutPose(l.t, l.snap) } }
+    }
+    val kit = instance.boneKit
+    if (editing || joints.isEmpty() || kit != null) {
+        RigTitle(R.string.bones_kits)
+        ChipRow { for ((own, label) in BoneKits) RampChip(stringResource(label), true, own == kit) { onJoint(null); scope.launch { state.placeBoneKit(layer, index, own) } } }
+    }
+    if (kit != null) {
+        RigTitle(R.string.bones_motions)
+        ChipRow { for ((motion, label) in BoneMotions) if (motion.kit == kit) RampChip(stringResource(label), true) { state.editBones(index) { l, e -> e.withBoneMotion(motion, l.endTime - l.startTime) } } }
+        if (editing) RigHint(R.string.bones_kit_hint)
     }
     if (!editing && joints.size > 2) BoneRow(stringResource(R.string.bones_drag)) {
         listOf(1 to R.string.bones_drag_one, 2 to R.string.bones_drag_two, MAX_JOINTS to R.string.bones_drag_all).forEach { (n, label) -> BoneChoice(stringResource(label), bonesPulled == n) { bonesPulled = n } }

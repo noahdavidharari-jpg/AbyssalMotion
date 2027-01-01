@@ -18,6 +18,7 @@
 namespace am::bones {
 
 const char* const kId = "absent.bones";
+const char* const kMeshId = "absent.meshwarp";
 
 namespace {
 
@@ -487,6 +488,90 @@ void Draw(SkCanvas* canvas, const std::vector<Bone>& bones, const SkMatrix& plac
     indices.reserve(cells.size() * 6);
     for (const Cell& c : cells) for (int corner : {c.at, c.at + 1, c.at + columns, c.at + 1, c.at + columns + 1, c.at + columns}) indices.push_back((uint16_t)corner);
     const sk_sp<SkVertices> mesh = SkVertices::MakeCopy(SkVertices::kTriangles_VertexMode, count, positions.data(), texture.data(), nullptr, (int)indices.size(), indices.data());
+    SkPaint paint;
+    paint.setShader(picture->makeShader(SkTileMode::kDecal, SkTileMode::kDecal, SkFilterMode::kLinear, nullptr, &area));
+    canvas->drawVertices(mesh, SkBlendMode::kSrc, paint);
+}
+
+
+namespace {
+
+struct Net {
+    SkRect box = SkRect::MakeEmpty();
+    int across = 0, down = 0;
+    bool curved = true, moved = false;
+    std::vector<SkPoint> moves;
+
+    SkPoint node(int x, int y) const {
+        const auto end = [](SkPoint a, SkPoint b) { return a * 2 - b; };
+        if (x < 0) return end(node(0, y), node(1, y));
+        if (x > across) return end(node(across, y), node(across - 1, y));
+        if (y < 0) return end(node(x, 0), node(x, 1));
+        if (y > down) return end(node(x, down), node(x, down - 1));
+        return moves[(size_t)(y * (across + 1) + x)];
+    }
+
+    SkPoint at(float u, float v) const {
+        const float x = std::clamp(u, 0.0f, 1.0f) * across, y = std::clamp(v, 0.0f, 1.0f) * down;
+        const int i = std::min((int)x, across - 1), j = std::min((int)y, down - 1);
+        const float a = x - i, b = y - j;
+        if (!curved) return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
+        const auto spline = [](float f) {
+            return std::array<float, 4>{((-f + 2) * f - 1) * f / 2, ((3 * f - 5) * f * f + 2) / 2, ((-3 * f + 4) * f + 1) * f / 2, (f - 1) * f * f / 2};
+        };
+        const auto p = spline(a), q = spline(b);
+        SkPoint sum{0, 0};
+        for (int k = 0; k < 4; k++) for (int m = 0; m < 4; m++) sum += node(i + m - 1, j + k - 1) * (p[(size_t)m] * q[(size_t)k]);
+        return sum;
+    }
+};
+
+Net NetOf(const LayerEffect& e, float t) {
+    Net net;
+    const Anim* box = Named(e, "meshBox");
+    if (!box) return net;
+    net.box = SkRect::MakeLTRB(Read(box, 0, t, 0), Read(box, 1, t, 0), Read(box, 2, t, 0), Read(box, 3, t, 0));
+    if (!(net.box.width() > 0.5f && net.box.height() > 0.5f)) return net;
+    net.across = std::clamp((int)std::lround(Read(Named(e, "columns"), 0, t, 3)), 1, 8);
+    net.down = std::clamp((int)std::lround(Read(Named(e, "rows"), 0, t, 3)), 1, 8);
+    net.curved = Read(Named(e, "curved"), 0, t, 1) >= 0.5f;
+    net.moves.assign((size_t)(net.across + 1) * (net.down + 1), SkPoint{0, 0});
+    for (const Property& p : e.props) {
+        int row = -1, column = -1, end = 0;
+        if (p.name.compare(0, 4, "node") != 0 || sscanf(p.name.c_str(), "node%d_%d%n", &row, &column, &end) != 2 || end != (int)p.name.size()) continue;
+        if (row < 0 || row > net.down || column < 0 || column > net.across) continue;
+        const SkPoint move{Read(&p.anim, 0, t, 0), Read(&p.anim, 1, t, 0)};
+        if (move.length() > 1e-3f) net.moved = true;
+        net.moves[(size_t)(row * (net.across + 1) + column)] = move;
+    }
+    return net;
+}
+
+}
+
+bool MeshMoved(const LayerEffect& effect, float t) { return NetOf(effect, t).moved; }
+
+void DrawMesh(SkCanvas* canvas, const LayerEffect& effect, float t, const SkMatrix& placed, const SkRect& area, const sk_sp<SkPicture>& picture) {
+    const Net net = NetOf(effect, t);
+    SkMatrix local;
+    if (!net.moved || !picture || !placed.invert(&local) || area.isEmpty()) return;
+    constexpr int kCells = 96, kAcross = kCells + 1;
+    std::vector<SkPoint> positions((size_t)kAcross * kAcross), texture(positions.size());
+    for (int y = 0; y < kAcross; y++) for (int x = 0; x < kAcross; x++) {
+        const SkPoint from{area.left() + area.width() * x / kCells, area.top() + area.height() * y / kCells};
+        const SkPoint rest = local.mapPoint(from);
+        const SkPoint to = placed.mapPoint(rest + net.at((rest.fX - net.box.left()) / net.box.width(), (rest.fY - net.box.top()) / net.box.height()));
+        const size_t i = (size_t)(y * kAcross + x);
+        texture[i] = from - SkPoint{area.left(), area.top()};
+        positions[i] = to.isFinite() ? to : from;
+    }
+    std::vector<uint16_t> indices;
+    indices.reserve(kCells * kCells * 6);
+    for (int y = 0; y < kCells; y++) for (int x = 0; x < kCells; x++) {
+        const int a = y * kAcross + x;
+        for (int corner : {a, a + 1, a + kAcross, a + 1, a + kAcross + 1, a + kAcross}) indices.push_back((uint16_t)corner);
+    }
+    const sk_sp<SkVertices> mesh = SkVertices::MakeCopy(SkVertices::kTriangles_VertexMode, (int)positions.size(), positions.data(), texture.data(), nullptr, (int)indices.size(), indices.data());
     SkPaint paint;
     paint.setShader(picture->makeShader(SkTileMode::kDecal, SkTileMode::kDecal, SkFilterMode::kLinear, nullptr, &area));
     canvas->drawVertices(mesh, SkBlendMode::kSrc, paint);

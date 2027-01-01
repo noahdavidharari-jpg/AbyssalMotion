@@ -1,0 +1,1 @@
+2D and 3D rigs: ready skeletons, automatic bones for 3D models, poses, movements, and joints you can drag. 2D mesh with draggable points. 3D mesh: twist, bend, inflate, explode, smooth, low poly and wireframe. Three ready 3D characters.

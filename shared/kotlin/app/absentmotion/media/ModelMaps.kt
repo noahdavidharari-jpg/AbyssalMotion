@@ -6,7 +6,13 @@ import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.sqrt
 
-internal fun dressed(mesh: Mesh, maps: Map<Int, Map<Char, String>>, budget: Int, open: (String) -> ByteArray?, pixels: (ByteArray) -> Pixels?): Mesh {
+internal fun dressed(plain: Mesh, maps: Map<Int, Map<Char, String>>, budget: Int, open: (String) -> ByteArray?, pixels: (ByteArray) -> Pixels?): Mesh {
+    val kinds = maps[0].orEmpty()
+    return if (kinds.keys.any { it in "dfwb" }) pictured(reshaped(plain, kinds - 'b', budget), maps, budget, open, pixels).let { if ('b' in kinds) reshaped(it, kinds.filterKeys { k -> k == 'b' }, budget) else it }
+        else pictured(plain, maps, budget, open, pixels)
+}
+
+private fun pictured(mesh: Mesh, maps: Map<Int, Map<Char, String>>, budget: Int, open: (String) -> ByteArray?, pixels: (ByteArray) -> Pixels?): Mesh {
     if (maps.isEmpty() || mesh.surfaces.isEmpty()) return mesh
     val textures = ArrayList(mesh.textures)
     val slots = HashMap<String, Int>()

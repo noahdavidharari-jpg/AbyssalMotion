@@ -458,7 +458,7 @@ private val TypingPreview = 200.dp
 private val TypingLower = 110.dp
 internal val GridTimeline = 80.dp
 
-private val ListPanels = setOf(EditorPanel.Camera, EditorPanel.Light, EditorPanel.Model, EditorPanel.Pose, EditorPanel.Textures, EditorPanel.AdjustText, EditorPanel.Edge)
+private val ListPanels = setOf(EditorPanel.Camera, EditorPanel.Light, EditorPanel.Model, EditorPanel.Pose, EditorPanel.Mesh3d, EditorPanel.Textures, EditorPanel.AdjustText, EditorPanel.Edge)
 
 @Composable
 internal fun EditorState.showsTools() = panel == EditorPanel.Tools || panel == EditorPanel.EditText && !LocalWide.current && !deskLayout

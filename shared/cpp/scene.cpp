@@ -614,7 +614,7 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
             const char* tint = c->attr("tint");
             const auto wear = [&](const char* kind, const char* value) { looks += (looks.empty() ? "" : "\x1d") + std::string(index) + kind + "\x1f" + value; };
             if (index && picture) wear("", picture);
-            constexpr std::pair<const char*, const char*> maps[] = {{"normal", ":n"}, {"height", ":h"}, {"push", ":p"}, {"rough", ":r"}, {"glow", ":g"}, {"shade", ":s"}};
+            constexpr std::pair<const char*, const char*> maps[] = {{"normal", ":n"}, {"height", ":h"}, {"push", ":p"}, {"rough", ":r"}, {"glow", ":g"}, {"shade", ":s"}, {"rig", ":b"}, {"smooth", ":d"}, {"facet", ":f"}, {"wire", ":w"}};
             for (const auto& [name, kind] : maps) if (const char* value = index ? c->attr(name) : nullptr) wear(kind, value);
             if (index && tint && *tint == '#') l.tints.emplace_back(atoi(index), (uint32_t)strtoul(tint + 1, nullptr, 16));
         }

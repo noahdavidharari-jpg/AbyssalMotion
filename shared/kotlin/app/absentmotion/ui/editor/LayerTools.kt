@@ -91,6 +91,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import app.absentmotion.editor.EditorPanel
 import app.absentmotion.editor.EditorState
+import app.absentmotion.model.addEffect
+import app.absentmotion.model.effects
 import app.absentmotion.editor.KeypadRequest
 import app.absentmotion.editor.editDrawing
 import app.absentmotion.editor.paintOnLayer
@@ -413,12 +415,15 @@ internal fun moreTools(state: EditorState, still: app.absentmotion.model.Layer?,
     return listOfNotNull(
         if (kind == "embedScene" && still.link != null && still.isEditableGroup) Tile(ElementPropsButton) { acts.properties() } else null,
         if (kind == "model") Tile(TexturesTool) { state.panel = EditorPanel.Textures } else null,
-        if (kind == "model" && posable) Tile(PoseTool) { state.panel = EditorPanel.Pose } else null,
+        if (kind == "model") Tile(if (posable) PoseTool else Rig3dTool) { state.panel = EditorPanel.Pose } else null,
+        if (kind == "model") Tile(Mesh3dTool) { state.panel = EditorPanel.Mesh3d } else null,
         if (kind == "shape" && still.isShapeTemplate == true) Tile(EditPoints) { state.requestPoints(enter = true) } else null,
         if (kind == "shape" && drawn && still.let(ShapeCatalog::paramsFor).orEmpty().isNotEmpty()) Tile(EditShape) { state.panel = EditorPanel.EditShape } else null,
         if (state.scene.depthOrder && kind in setOf("shape", "text", "drawing", "embedScene")) Tile(ThreeDLayer, active = still?.node?.get("threeD") == "true") {
             state.editSelected { it.copy(node = it.node.with("threeD", if (it.node["threeD"] == "true") null else "true")) }
         } else null,
+        if (kind in setOf("shape", "text", "drawing", "embedScene")) Tile(Rig2dTool) { state.openLayerEffect(app.absentmotion.model.BONES_ID) } else null,
+        if (kind in setOf("shape", "text", "drawing", "embedScene")) Tile(Mesh2dTool) { state.openLayerEffect(app.absentmotion.model.MESH_WARP_ID) } else null,
         if (kind in setOf("shape", "text", "drawing", "embedScene")) Tile(SolidTool) { state.solidOpen = true } else null,
         if (still?.canCrop == true) Tile(Crop) { state.openCrop() } else null,
         if (app.absentmotion.platform.PlatformFeatures.ai && still?.mediaFill != null) Tile(AiTools) { openEffectBrowser(state, "ai") } else null,
@@ -457,6 +462,23 @@ private val AiTools = Tool(R.string.ai, PanelIcons.Bot, 19.4f)
 private val BeatMarkersTool = Tool(R.string.beat_markers_title, AudioIcons.BeatMarker, 19.4f)
 private val BeatLinkTool = Tool(R.string.beat_link, AudioIcons.Beat, 19.4f)
 private val LoopTool = Tool(R.string.loop, PanelIcons.Animate, 19.4f)
+private fun EditorState.openLayerEffect(id: String) {
+    val layer = selected ?: return
+    val known = layer.effects.indexOfFirst { it["id"] == id }
+    val at = if (known >= 0) known else {
+        val definition = engine.effects.value.find(id) ?: return
+        editSelected { it.addEffect(definition.instance()) }
+        (selected?.effects?.size ?: 0) - 1
+    }
+    playing = false
+    effectIndex = at
+    panel = EditorPanel.Effects
+}
+
+private val Rig2dTool = Tool(R.string.rig2d_title, PanelIcons.Bone, 19.4f)
+private val Mesh2dTool = Tool(R.string.mesh2d_title, app.absentmotion.ui.home.HomeIcons.Squares, 19.4f)
+private val Rig3dTool = Tool(R.string.rig3d_title, PanelIcons.Bone, 19.4f)
+private val Mesh3dTool = Tool(R.string.mesh3d_title, ChromeIcons.Model3d, 19.4f)
 private val SolidTool = Tool(R.string.solid_make, ChromeIcons.Model3d, 19.4f)
 private const val ToolPageSnapMs = 120
 private val EditGroup = Tool(R.string.layer_tool_edit_group, SelectionIcons.EnterGroup, 18.1f)
@@ -611,6 +633,7 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
             EditorPanel.Edge -> app.absentmotion.ui.editor.panels.EdgePanel(state, layer, Modifier.fillMaxSize())
             EditorPanel.Frame -> app.absentmotion.ui.editor.panels.FramePanel(state, layer, Modifier.fillMaxSize())
             EditorPanel.Textures -> app.absentmotion.ui.editor.panels.TexturesPanel(state, layer, Modifier.fillMaxSize())
+            EditorPanel.Mesh3d -> app.absentmotion.ui.editor.panels.Mesh3dPanel(state, layer, Modifier.fillMaxSize())
             EditorPanel.Pose -> app.absentmotion.ui.editor.panels.PosePanel(state, layer, Modifier.fillMaxSize())
             EditorPanel.SpriteController -> app.absentmotion.ui.editor.panels.SpriteControllerPanel(state, layer, Modifier.fillMaxSize())
             EditorPanel.AdjustText -> app.absentmotion.ui.editor.panels.AdjustTextPanel(state, layer, Modifier.fillMaxSize())
@@ -734,7 +757,7 @@ internal fun panelPlan(state: EditorState, layer: app.absentmotion.model.Layer, 
     val moveXyz = move && shown == 0 && state.settings.moveXyzRotation
     val moveTurn = if (moveXyz) (turnFor(layer, catalog, TILT_TAB, threeD = true) ?: Turn()) else null
     val pad = if (moveXyz && !canTilt && movePad.group == MovePadGroup.Rotation && (movePad.x || movePad.y)) MovePadState(MovePadGroup.Rotation, false, false, true) else movePad
-    val named = panel != EditorPanel.EditShape && panel != EditorPanel.Speed && panel != EditorPanel.Camera && panel != EditorPanel.Model && panel != EditorPanel.Light && panel != EditorPanel.Pose && !(move && shown == ROTATE_TAB && turn != null)
+    val named = panel != EditorPanel.EditShape && panel != EditorPanel.Speed && panel != EditorPanel.Camera && panel != EditorPanel.Model && panel != EditorPanel.Light && panel != EditorPanel.Pose && panel != EditorPanel.Mesh3d && !(move && shown == ROTATE_TAB && turn != null)
     val known = if (!named) null else when {
         move && shown == 0 && layer.orbits && (moveTurn == null || movePad.group == MovePadGroup.Position) -> KeyTarget(app.absentmotion.model.CameraOrbit, formatFloats(layer.orbitPlace))
         moveXyz && moveTurn != null -> movePadKeyTarget(movePad, moveTurn)

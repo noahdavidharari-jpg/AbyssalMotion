@@ -1,6 +1,6 @@
 package app.absentmotion.model
 
-internal val MaterialMaps = listOf("picture" to "", "normal" to ":n", "height" to ":h", "push" to ":p", "rough" to ":r", "glow" to ":g", "shade" to ":s")
+internal val MaterialMaps = listOf("picture" to "", "normal" to ":n", "height" to ":h", "push" to ":p", "rough" to ":r", "glow" to ":g", "shade" to ":s", "rig" to ":b", "smooth" to ":d", "facet" to ":f", "wire" to ":w")
 
 const val EVERY_MATERIAL = -1
 

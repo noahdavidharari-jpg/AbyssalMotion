@@ -1,0 +1,26 @@
+{
+ "id": "meshwarp",
+ "name": "2D Mesh",
+ "aliases": [
+  "Mesh Warp",
+  "Grid Warp",
+  "Mesh Deform",
+  "Malha"
+ ],
+ "category": "distort",
+ "since": "6.6.0",
+ "native": true,
+ "description": "Puts a net of points over a picture, text, drawing or group. Drag the points and the picture bends with the net, smoothly or with straight edges. Every point can have keyframes.",
+ "params": [
+  {
+   "id": "curved",
+   "label": "Shape",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Straight",
+    "Smooth"
+   ]
+  }
+ ]
+}

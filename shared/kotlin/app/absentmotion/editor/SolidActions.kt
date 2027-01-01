@@ -21,6 +21,7 @@ import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.isKeyframed
+import app.absentmotion.model.withMaterialMap
 import app.absentmotion.model.withMaterialTint
 import app.absentmotion.model.withMaterialValue
 import java.io.File
@@ -31,6 +32,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal class SolidLook(val tint: Int = -1, val metal: Float = 0f, val rough: Float = 0.4f, val clear: Float = 0f, val glow: Float = 0f)
+
+internal val Solid.rig: String? get() = when (this) { Solid.Doll -> "human"; Solid.Pet -> "animal"; Solid.Snake -> "chain:8"; else -> null }
 
 internal val PlainLook = SolidLook(0xFF6FD6CF.toInt())
 
@@ -49,6 +52,9 @@ internal val Solid.look: SolidLook get() = when (this) {
     Solid.Terrain -> SolidLook(0xFF86A95A.toInt(), 0f, 0.95f)
     Solid.Room -> SolidLook(-1, 0f, 0.8f)
     Solid.Card -> SolidLook()
+    Solid.Doll -> SolidLook(0xFF62B6E6.toInt(), 0f, 0.45f)
+    Solid.Pet -> SolidLook(0xFFE9A04B.toInt(), 0f, 0.55f)
+    Solid.Snake -> SolidLook(0xFF6CC463.toInt(), 0f, 0.3f)
     Solid.Column, Solid.Arch, Solid.Stairs -> SolidLook(0xFFF1ECE2.toInt(), 0f, 0.7f)
     Solid.Floor -> SolidLook(0xFFB9C4CE.toInt(), 0f, 0.35f)
     else -> PlainLook
@@ -89,6 +95,7 @@ internal suspend fun EditorState.addSolid(context: Context, solid: Solid, label:
     val layer = when (solid) {
         Solid.Floor, Solid.Terrain -> solidLayer(numbered(label), uri, solid, count, scene.width / 2f, scene.height * 0.78f, 0f, max(scene.width, scene.height) * 1.1f, null)
         Solid.Room -> solidLayer(numbered(label), uri, solid, count, scene.width / 2f, scene.height / 2f, 0f, max(scene.width, scene.height) * 0.85f, null)
+        Solid.Doll, Solid.Pet, Solid.Snake -> solidLayer(numbered(label), uri, solid, count, scene.width / 2f, scene.height / 2f, 0f, short * 0.4f, if (solid == Solid.Pet) -10f to 55f else -4f to -14f).withMaterialMap(0, "rig", solid.rig)
         else -> solidLayer(numbered(label), uri, solid, count, scene.width / 2f, scene.height / 2f, 0f, short * 0.3f, -20f to -30f)
     }
     val added = Layer.newId()

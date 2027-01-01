@@ -275,7 +275,8 @@ internal enum class Solid(val id: String) {
     Cube("cube"), RoundCube("round-cube"), Sphere("sphere"), HalfSphere("half-sphere"), Cylinder("cylinder"), Cone("cone"), Capsule("capsule"), Torus("torus"), Tube("tube"),
     Pyramid("pyramid"), Prism("prism"), HexPrism("hex-prism"), Octahedron("octahedron"), Icosahedron("icosahedron"), Gem("gem"), Star("star"), Heart("heart"),
     Bolt("bolt"), Arrow("arrow"), Cross("cross"), Gear("gear"), Coin("coin"), Knot("knot"), Spring("spring"), Egg("egg"), Vase("vase"), Blob("blob"),
-    Stairs("stairs"), Arch("arch"), Column("column"), Room("room"), Floor("floor"), Terrain("terrain"), Card("card");
+    Stairs("stairs"), Arch("arch"), Column("column"), Room("room"), Floor("floor"), Terrain("terrain"), Card("card"),
+    Doll("doll"), Pet("pet"), Snake("snake");
 
     fun parts(): List<SolidPart> = build(this)
     fun glb(): ByteArray = solidGlb(parts())
@@ -415,6 +416,9 @@ private fun build(kind: Solid): List<SolidPart> {
         Solid.Cube -> one { roundBox(this, 1f, 1f, 1f, 0.012f, 2) }
         Solid.RoundCube -> one { roundBox(this, 1f, 1f, 1f, 0.17f, 7) }
         Solid.Card -> one { roundBox(this, 1.6f, 1f, 0.04f, 0.018f, 3) }
+        Solid.Doll -> one { dollPart(this) }
+        Solid.Pet -> one { petPart(this) }
+        Solid.Snake -> one { snakePart(this) }
         Solid.Sphere -> one { sheet(80, 48, -1f, 2f) { s, t -> ring(TURN * s, sin(PI.toFloat() * t), cos(PI.toFloat() * t)) } }
         Solid.HalfSphere -> one { sheet(80, 28, -1f, 2f, 0.5f) { s, t -> ring(TURN * s, sin(PI.toFloat() / 2 * t), cos(PI.toFloat() / 2 * t)) }; disc(this, 1f, 0f, -1f) }
         Solid.Egg -> one { sheet(80, 48, -1f, 2f) { s, t -> val a = PI.toFloat() * t; ring(TURN * s, sin(a) * (0.72f - 0.13f * cos(a)), cos(a)) } }
