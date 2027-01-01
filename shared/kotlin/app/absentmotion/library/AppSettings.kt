@@ -872,7 +872,10 @@ class AppSettings(internal val context: Context) {
 }
 
 enum class PreviewQuality(val divisor: Int, @StringRes val label: Int) {
-    Auto(1, R.string.settings_preview_auto), Full(1, R.string.settings_preview_full), Half(2, R.string.settings_preview_half), Quarter(4, R.string.settings_preview_quarter);
+    Auto(1, R.string.settings_preview_auto), Full(1, R.string.settings_preview_full), Half(2, R.string.settings_preview_half),
+    Third(3, R.string.settings_preview_third), Quarter(4, R.string.settings_preview_quarter), Sixth(6, R.string.settings_preview_sixth);
+
+    @get:StringRes val about: Int? get() = when (this) { Auto -> R.string.settings_preview_auto_about; Full -> R.string.settings_preview_full_about; Sixth -> R.string.settings_preview_sixth_about; else -> null }
 
     companion object {
         fun of(stored: String?, draft: Boolean): PreviewQuality = chosen(stored, draft) ?: Full

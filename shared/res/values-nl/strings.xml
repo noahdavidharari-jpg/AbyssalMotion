@@ -317,9 +317,9 @@
     <string name="settings_level_high">Hoog</string>
     <string name="settings_level_ultra">Ultra</string>
     <string name="settings_preview_auto">Auto</string>
-    <string name="settings_preview_full">Volledig</string>
-    <string name="settings_preview_half">Half</string>
-    <string name="settings_preview_quarter">Kwart</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">Themabestand importeren…</string>
     <string name="settings_theme_read_failed">Kan dit bestand niet lezen</string>
     <string name="settings_theme_open_failed">Kan dit bestand niet openen</string>
@@ -1917,7 +1917,6 @@
     <string name="speed_normal">Normaal</string>
     <string name="speed_curve">Curve</string>
     <string name="speed_remap">Tijdremap</string>
-    <string name="remap_about">Kies welk moment van de clip op elk punt te zien is. Voeg keyframes toe om de clip te versnellen, te bevriezen of achteruit af te spelen. Het geluid van de clip is gedempt zolang Tijdremap aan staat.</string>
     <string name="remap_turn_on">Tijdremap aanzetten</string>
     <string name="remap_clip_time">Cliptijd</string>
     <string name="remap_reverse">Omkeren</string>

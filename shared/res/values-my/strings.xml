@@ -317,9 +317,9 @@
     <string name="settings_level_high">မြင့်</string>
     <string name="settings_level_ultra">အမြင့်ဆုံး</string>
     <string name="settings_preview_auto">အလိုအလျောက်</string>
-    <string name="settings_preview_full">အပြည့်</string>
-    <string name="settings_preview_half">တစ်ဝက်</string>
-    <string name="settings_preview_quarter">လေးပုံတစ်ပုံ</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">theme ဖိုင် တင်သွင်းရန်…</string>
     <string name="settings_theme_read_failed">ဤဖိုင်ကို ဖတ်၍မရပါ</string>
     <string name="settings_theme_open_failed">ဤဖိုင်ကို ဖွင့်၍မရပါ</string>
@@ -1891,7 +1891,6 @@
     <string name="speed_normal">ပုံမှန်</string>
     <string name="speed_curve">မျဉ်းကွေး</string>
     <string name="speed_remap">ပြန်ချိန်ညှိရန်</string>
-    <string name="remap_about">အချိန်တစ်ခုစီတွင် ကလစ်၏ မည်သည့်အခိုက်အတန့် ပေါ်မလဲ ရွေးပါ။ အမြန်နှုန်းတင်ရန်၊ ရပ်ထားရန် သို့မဟုတ် နောက်ပြန်ဖွင့်ရန် ကီးဖရိမ်များ ထည့်ပါ။ Time Remap ဖွင့်ထားစဉ် ကလစ်၏အသံကို အသံပိတ်ထားသည်။</string>
     <string name="remap_turn_on">Time Remap ဖွင့်ရန်</string>
     <string name="remap_clip_time">ကလစ်အချိန်</string>
     <string name="remap_reverse">ပြောင်းပြန်</string>

@@ -877,9 +877,10 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     captionClip?.let { id -> CaptionsSheet(state, clipId = id) { captionClip = null; close() } }
 }
 
-internal val VoiceOrder = listOf(FxKind.HighPitch, FxKind.LowPitch, FxKind.Voice)
+internal val VoiceOrder = listOf(FxKind.HighPitch, FxKind.LowPitch, FxKind.Voice, FxKind.Pitch)
 
-internal val AudioOrder = listOf(FxKind.Reverb, FxKind.Echo, FxKind.BassBoost, FxKind.Eq, FxKind.LowPass, FxKind.HighPass, FxKind.Compressor, FxKind.Gate, FxKind.Vibrato, FxKind.RingModulator, FxKind.BassTreble, FxKind.Rotate8D, FxKind.Harmony, FxKind.Distortion)
+internal val AudioOrder = listOf(FxKind.Reverb, FxKind.Echo, FxKind.BassBoost, FxKind.Eq, FxKind.LowPass, FxKind.HighPass, FxKind.Compressor, FxKind.Gate, FxKind.Vibrato, FxKind.RingModulator, FxKind.BassTreble, FxKind.Rotate8D, FxKind.Harmony, FxKind.Distortion,
+    FxKind.Chorus, FxKind.Flanger, FxKind.Phaser, FxKind.Tremolo, FxKind.Crusher, FxKind.Width, FxKind.VocalCut, FxKind.Wah, FxKind.Vinyl, FxKind.Stutter, FxKind.Exciter, FxKind.SubBass, FxKind.Loud, FxKind.AutoTune, FxKind.DeEsser)
 
 private val BrowserBg get() = Am.Field
 private val RecommendedBg get() = Am.PanelInset

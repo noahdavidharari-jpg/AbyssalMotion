@@ -24,14 +24,15 @@ internal fun MutableMap<Long, LayerStream>.keepFor(clips: List<AudioClip>, t0: D
         var s = this[clip.id]
         val back = if (clip.shifts) LayerStream.BACK_MS else 0.0
         var tries = 0
-        if (s != null && (s.uri != clip.uri || s.loopMs != loopMs || s.retryDue())) { if (s.failed && s.uri == clip.uri) tries = s.tries + 1; s.close(); remove(clip.id); s = null }
+        if (s != null && (s.uri != clip.uri || s.loopMs != loopMs || s.whole != clip.whole || s.retryDue())) { if (s.failed && s.uri == clip.uri) tries = s.tries + 1; s.close(); remove(clip.id); s = null }
+        val whole = clip.whole
         if (s != null) { s.back = back; if (early) s.prepare(pos) }
-        else if (clip.startMs <= t0 + soonMs || spare-- > 0) this[clip.id] = LayerStream(clip.uri, pos - LayerStream.LEAD_MS - back, loopMs, tries, back) { open(clip) }
+        else if (clip.startMs <= t0 + soonMs || spare-- > 0) this[clip.id] = LayerStream(clip.uri, whole?.first ?: (pos - LayerStream.LEAD_MS - back), loopMs, tries, back, whole) { open(clip) }
     }
     keys.filter { it !in wanted }.forEach { remove(it)?.close() }
 }
 
-internal class LayerStream(val uri: String, startMs: Double, val loopMs: Double? = null, val tries: Int = 0, @Volatile var back: Double = 0.0, private val open: () -> PcmSource) {
+internal class LayerStream(val uri: String, startMs: Double, val loopMs: Double? = null, val tries: Int = 0, @Volatile var back: Double = 0.0, val whole: Pair<Double, Double>? = null, private val open: () -> PcmSource) {
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
     private var ring = ShortArray(0)
@@ -47,7 +48,7 @@ internal class LayerStream(val uri: String, startMs: Double, val loopMs: Double?
     private var head = ShortArray(0)
     private var headStart = 0L
     private var headEnd = 0L
-    private var learn = loopMs == null
+    private var learn = loopMs == null && whole == null
     private var capture = -1L
 
     @Volatile var durationUs = -1L
@@ -136,7 +137,8 @@ internal class LayerStream(val uri: String, startMs: Double, val loopMs: Double?
 
     private fun place(sourceRate: Int, targetMs: Double) {
         rate = sourceRate
-        if (cap != 3 * sourceRate) { cap = 3 * sourceRate; ring = ShortArray(cap * 2) }
+        val wanted = if (whole == null) 3 * sourceRate else ((whole.second - whole.first) * sourceRate / 1000).toInt()
+        if (cap != wanted) { cap = wanted; ring = ShortArray(cap * 2) }
         startAbs = Math.round(targetMs * sourceRate / 1000.0).coerceAtLeast(0)
         endAbs = startAbs
         eof = false
@@ -203,9 +205,10 @@ internal class LayerStream(val uri: String, startMs: Double, val loopMs: Double?
         return true
     }
 
-    private fun room(): Long = cap - (endAbs - keepFrom.coerceIn(startAbs, endAbs))
+    private fun room(): Long = cap - (endAbs - if (whole == null) keepFrom.coerceIn(startAbs, endAbs) else startAbs)
 
     private fun request(ms: Double, learn: Boolean = loopMs == null) {
+        if (whole != null) return
         seekMs = maxOf(0.0, ms)
         seekGen++
         valid = false
@@ -221,6 +224,7 @@ internal class LayerStream(val uri: String, startMs: Double, val loopMs: Double?
         val r = rate
         if (r == 0) return false
         val from = maxOf(lo, 0L)
+        if (whole != null) return valid && (eof || hi <= endAbs || room() < 2048)
         val ringEnd = if (eof) Long.MAX_VALUE else endAbs
         if (valid && from >= startAbs && hi <= ringEnd) return true
         if (from >= headStart && from < headEnd) {

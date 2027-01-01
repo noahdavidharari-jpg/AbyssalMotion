@@ -78,7 +78,7 @@ internal fun TransportBar(state: EditorState, modifier: Modifier = Modifier) {
         }
         Row(group.weight(3.3f)) {
             BarButton(ChromeIcons.SkipBack, stringResource(R.string.play_skip_back), cell.tutorialTarget("skip_back"), onLongClick = { state.skipToStart() }) { state.skipBack() }
-            PlaybackControl(state, Modifier.weight(1.3f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Am.AccentDeep, Am.Accent, Am.AccentDeep)), TransportShape).tutorialTarget("play"), ink = Am.OnAccent)
+            PlaybackControl(state, Modifier.weight(1.3f).fillMaxHeight().background(Brush.verticalGradient(listOf(Am.AccentLit, Am.Accent)), TransportShape).tutorialTarget("play"), ink = Am.OnAccent)
             BarButton(ChromeIcons.SkipForward, stringResource(R.string.play_skip_forward), cell.tutorialTarget("skip_forward"), onLongClick = { state.skipToEnd() }) { state.skipForward() }
         }
         Row(group.weight(2f)) {

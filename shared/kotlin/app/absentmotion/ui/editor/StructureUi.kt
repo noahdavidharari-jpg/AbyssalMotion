@@ -392,6 +392,8 @@ internal fun MultiBar(state: EditorState, modifier: Modifier) {
     var stretch by remember { mutableStateOf<Set<Long>?>(null) }
     animation?.let { AnimationSheet(state, it) { animation = null } }
     stretch?.let { StretchSheet(state, it) { stretch = null } }
+    var collage by remember { mutableStateOf<List<Long>?>(null) }
+    collage?.let { CollageSheet(state, it) { collage = null } }
     BoxWithConstraints(modifier.padding(6.dp)) {
     val cell = minOf(40.dp, maxWidth / 8.7f)
     Row(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Am.PanelInset), verticalAlignment = Alignment.CenterVertically) {
@@ -472,6 +474,11 @@ internal fun MultiBar(state: EditorState, modifier: Modifier) {
                             closeMore()
                             state.playing = false
                             stretch = layers.map { it.id }.toSet()
+                        }
+                        MenuRow(stringResource(R.string.collage_title), enabled = state.scene.collageLayers(layers.map { it.id }).size > 1, icon = app.absentmotion.ui.home.HomeIcons.Squares) {
+                            closeMore()
+                            state.playing = false
+                            collage = layers.map { it.id }
                         }
                         MenuRow(stringResource(R.string.structure_in_a_row), enabled = layers.size > 1, icon = SelectionIcons.InARow) {
                             closeMore()

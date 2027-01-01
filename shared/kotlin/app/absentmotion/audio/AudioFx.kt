@@ -116,13 +116,87 @@ enum class FxKind(val id: Int, val xml: String, @StringRes val label: Int, val p
         FxParam("amount", R.string.audio_param_amount, 0f, 18f, 8f, "dB"),
         FxParam("freq", R.string.audio_param_frequency, 40f, 250f, 110f, "Hz", log = true),
     )),
+    Chorus(14, "chorus", R.string.audio_fx_chorus, listOf(
+        FxParam("rate", R.string.audio_param_rate, 0.05f, 8f, 0.8f, "Hz", log = true),
+        FxParam("depth", R.string.audio_param_depth, 0f, 1f, 0.5f, "%"),
+        FxParam("width", R.string.audio_param_width, 0f, 1f, 1f, "%"),
+    )),
+    Flanger(15, "flanger", R.string.audio_fx_flanger, listOf(
+        FxParam("rate", R.string.audio_param_rate, 0.02f, 8f, 0.3f, "Hz", log = true),
+        FxParam("depth", R.string.audio_param_depth, 0f, 1f, 0.6f, "%"),
+        FxParam("feedback", R.string.audio_param_feedback, 0f, 0.92f, 0.5f, "%"),
+    )),
+    Phaser(16, "phaser", R.string.audio_fx_phaser, listOf(
+        FxParam("rate", R.string.audio_param_rate, 0.02f, 8f, 0.4f, "Hz", log = true),
+        FxParam("depth", R.string.audio_param_depth, 0f, 1f, 0.7f, "%"),
+        FxParam("feedback", R.string.audio_param_feedback, 0f, 0.9f, 0.4f, "%"),
+    )),
+    Tremolo(17, "tremolo", R.string.audio_fx_tremolo, listOf(
+        FxParam("rate", R.string.audio_param_rate, 0.1f, 40f, 5f, "Hz", log = true),
+        FxParam("depth", R.string.audio_param_depth, 0f, 1f, 0.6f, "%"),
+        FxParam("chopped", R.string.audio_param_shape, 0f, 1f, 0f, choices = listOf(R.string.audio_choice_soft, R.string.audio_choice_chopped)),
+        FxParam("sides", R.string.audio_param_sides, 0f, 1f, 0f, choices = listOf(R.string.audio_choice_off, R.string.audio_choice_on)),
+    )),
+    Crusher(18, "crusher", R.string.audio_fx_crusher, listOf(
+        FxParam("bits", R.string.audio_param_bits, 1f, 16f, 8f, "bit"),
+        FxParam("rate", R.string.audio_param_samples, 500f, 48000f, 11025f, "Hz", log = true),
+    )),
+    Width(19, "width", R.string.audio_fx_width, listOf(
+        FxParam("width", R.string.audio_param_width, 0f, 3f, 1.5f, "%"),
+    )),
+    VocalCut(20, "vocalcut", R.string.audio_fx_vocal_cut, listOf(
+        FxParam("amount", R.string.audio_param_amount, 0f, 1f, 1f, "%"),
+        FxParam("bass", R.string.audio_param_keep_bass, 40f, 400f, 160f, "Hz", log = true),
+    )),
+    Wah(21, "wah", R.string.audio_fx_wah, listOf(
+        FxParam("rate", R.string.audio_param_rate, 0.05f, 12f, 1.5f, "Hz", log = true),
+        FxParam("depth", R.string.audio_param_depth, 0f, 1f, 0.7f, "%"),
+        FxParam("resonance", R.string.audio_param_resonance, 0.7f, 12f, 4f, "Q", log = true),
+    )),
+    Vinyl(22, "vinyl", R.string.audio_fx_vinyl, listOf(
+        FxParam("wow", R.string.audio_param_wow, 0f, 1f, 0.3f, "%"),
+        FxParam("crackle", R.string.audio_param_crackle, 0f, 1f, 0.4f, "%"),
+        FxParam("hiss", R.string.audio_param_hiss, 0f, 1f, 0.2f, "%"),
+        FxParam("age", R.string.audio_param_age, 0f, 1f, 0.5f, "%"),
+    )),
+    Stutter(23, "stutter", R.string.audio_fx_stutter, listOf(
+        FxParam("slice", R.string.audio_param_slice, 10f, 1000f, 120f, "ms", log = true),
+        FxParam("repeats", R.string.loop_repeats, 1f, 16f, 4f, "x"),
+    )),
+    Exciter(24, "exciter", R.string.audio_fx_exciter, listOf(
+        FxParam("amount", R.string.audio_param_amount, 0f, 1f, 0.4f, "%"),
+        FxParam("freq", R.string.audio_param_frequency, 1000f, 9000f, 3500f, "Hz", log = true),
+    )),
+    SubBass(25, "subbass", R.string.audio_fx_sub_bass, listOf(
+        FxParam("amount", R.string.audio_param_amount, 0f, 1f, 0.6f, "%"),
+        FxParam("freq", R.string.audio_param_frequency, 40f, 200f, 90f, "Hz", log = true),
+    )),
+    Loud(26, "loud", R.string.audio_fx_loud, listOf(
+        FxParam("gain", R.string.audio_param_amount, 0f, 30f, 6f, "dB"),
+        FxParam("ceiling", R.string.audio_param_ceiling, -12f, 0f, -1f, "dB"),
+    )),
+    AutoTune(27, "autotune", R.string.audio_fx_autotune, listOf(
+        FxParam("key", R.string.audio_param_key, 0f, 11f, 0f, "note"),
+        FxParam("scale", R.string.audio_param_scale, 0f, 3f, 0f, choices = listOf(R.string.audio_scale_major, R.string.audio_scale_minor, R.string.audio_scale_all, R.string.audio_scale_five)),
+        FxParam("strength", R.string.audio_param_strength, 0f, 1f, 1f, "%"),
+        FxParam("speed", R.string.audio_param_speed, 0f, 1f, 0.8f, "%"),
+    )),
+    DeEsser(28, "deesser", R.string.audio_fx_deesser, listOf(
+        FxParam("amount", R.string.audio_param_amount, 0f, 1f, 0.6f, "%"),
+        FxParam("freq", R.string.audio_param_frequency, 2500f, 10000f, 5500f, "Hz", log = true),
+    )),
+    /** the tone of the clip, as the sound panel sets it: speed and length stay */
+    Pitch(NativeFx.PITCH, "pitch", R.string.audio_param_pitch, listOf(
+        FxParam("amount", R.string.audio_param_amount, -24f, 24f, 0f, "st"),
+        FxParam("method", R.string.smooth_method, 1f, 2f, 1f, choices = listOf(R.string.pitch_method_music, R.string.pitch_method_voice)),
+    )),
 }
 
 private val methodParam get() = FxParam("method", R.string.smooth_method, 0f, 2f, 0f, choices = listOf(R.string.draw_brush_classic, R.string.pitch_method_music, R.string.pitch_method_voice))
 
 val AudioFx.pitchSource: Int get() {
     val kind = kind
-    if (bypass || (kind != FxKind.HighPitch && kind != FxKind.LowPitch && kind != FxKind.Voice)) return 0
+    if (bypass || (kind != FxKind.HighPitch && kind != FxKind.LowPitch && kind != FxKind.Voice && kind != FxKind.Pitch)) return 0
     return this[kind.params.last()].toInt()
 }
 
@@ -208,6 +282,7 @@ internal class FxUnit(val native: Int, val mix: Float, val bypass: Boolean, val 
 private fun AudioFx.units(kind: FxKind): List<FxUnit> = when (kind) {
     FxKind.HighPitch -> listOf(FxUnit(kind.id, mix, bypass || pitchSource != 0, floatArrayOf(this[kind.params[0]])))
     FxKind.LowPitch -> listOf(FxUnit(kind.id, mix, bypass || pitchSource != 0, floatArrayOf(-this[kind.params[0]])))
+    FxKind.Pitch -> listOf(FxUnit(kind.id, 1f, true, floatArrayOf(0f)))
     FxKind.Voice -> voiceUnits()
     FxKind.BassBoost -> this[kind.params[0]].let { amount ->
         val freq = this[kind.params[1]]
@@ -239,6 +314,20 @@ private fun AudioFx.voiceUnits(): List<FxUnit> {
         unit(FxKind.Echo.id, echo < 0.01f, 300f, 0.35f, 0.5f * echo, pingPong, 120f),
         unit(FxKind.Reverb.id, reverb < 0.01f, 0.3f + 0.65f * reverb, 0.5f, 0.55f * reverb, 1f, 1f, 12f),
     )
+}
+
+/** how far the tone of this layer was moved, in semitones */
+val Layer.tone: Float get() = audioEffects.firstOrNull { it.kind == FxKind.Pitch }?.let { it[FxKind.Pitch.params[0]] } ?: 0f
+
+fun Layer.withTone(semitones: Float): Layer {
+    val list = audioEffects
+    val at = list.indexOfFirst { it.kind == FxKind.Pitch }
+    val param = FxKind.Pitch.params[0]
+    return when {
+        at >= 0 -> updateAudioEffect(at) { it.with(param, semitones) }
+        abs(semitones) < 0.05f || !list.fits(FxKind.Pitch) -> this
+        else -> withAudioEffects(listOf(AudioFx.of(FxKind.Pitch, "amount" to semitones)) + list)
+    }
 }
 
 fun List<AudioFx>.fits(kind: FxKind): Boolean = sumOf { it.kind?.units ?: 0 } + kind.units <= MAX_AUDIO_FX
@@ -313,6 +402,55 @@ val AudioPresets: List<AudioPreset> by lazy { listOf(
     )),
     AudioPreset(R.string.audio_fx_noise_gate, listOf(
         AudioFx.of(FxKind.Gate, "threshold" to -45f, "attack" to 2f, "hold" to 80f, "release" to 150f, "range" to 60f),
+    )),
+    AudioPreset(R.string.audio_preset_vinyl, listOf(
+        AudioFx.of(FxKind.Vinyl, "wow" to 0.45f, "crackle" to 0.6f, "hiss" to 0.3f, "age" to 0.7f),
+        AudioFx.of(FxKind.Compressor, "threshold" to -22f, "ratio" to 3f, "makeup" to 4f),
+    )),
+    AudioPreset(R.string.audio_preset_lofi, listOf(
+        AudioFx.of(FxKind.LowPass, "freq" to 3800f, "slope" to 24f),
+        AudioFx.of(FxKind.Vinyl, "wow" to 0.35f, "crackle" to 0.3f, "hiss" to 0.25f, "age" to 0.35f),
+        AudioFx.of(FxKind.Reverb, "room" to 0.4f, "wet" to 0.18f),
+    )),
+    AudioPreset(R.string.audio_preset_8bit, listOf(
+        AudioFx.of(FxKind.Crusher, "bits" to 5f, "rate" to 8000f),
+    )),
+    AudioPreset(R.string.audio_preset_megaphone, listOf(
+        AudioFx.of(FxKind.HighPass, "freq" to 600f, "slope" to 24f),
+        AudioFx.of(FxKind.LowPass, "freq" to 3200f, "slope" to 24f),
+        AudioFx.of(FxKind.Distortion, "drive" to 26f, "tone" to 4000f, "level" to -8f),
+        AudioFx.of(FxKind.Echo, "time" to 90f, "feedback" to 0.15f, "level" to 0.2f),
+    )),
+    AudioPreset(R.string.audio_preset_next_room, listOf(
+        AudioFx.of(FxKind.LowPass, "freq" to 420f, "slope" to 24f),
+        AudioFx.of(FxKind.SubBass, "amount" to 0.35f, "freq" to 80f),
+        AudioFx.of(FxKind.Reverb, "room" to 0.35f, "wet" to 0.25f, "width" to 0.5f),
+    )),
+    AudioPreset(R.string.audio_preset_dream, listOf(
+        AudioFx.of(FxKind.Chorus, "rate" to 0.5f, "depth" to 0.7f),
+        AudioFx.of(FxKind.Reverb, "room" to 0.9f, "damping" to 0.35f, "wet" to 0.5f, "dry" to 0.75f, "preDelay" to 30f),
+        AudioFx.of(FxKind.Echo, "time" to 420f, "feedback" to 0.35f, "level" to 0.22f, "pingPong" to 1f),
+    )),
+    AudioPreset(R.string.audio_preset_robot, listOf(
+        AudioFx.of(FxKind.RingModulator, "freq" to 60f),
+        AudioFx.of(FxKind.Flanger, "rate" to 0.15f, "depth" to 0.8f, "feedback" to 0.7f),
+    )),
+    AudioPreset(R.string.audio_preset_karaoke, listOf(
+        AudioFx.of(FxKind.VocalCut, "amount" to 1f),
+    )),
+    AudioPreset(R.string.audio_preset_autotune, listOf(
+        AudioFx.of(FxKind.AutoTune, "scale" to 0f, "strength" to 1f, "speed" to 0.95f),
+        AudioFx.of(FxKind.Compressor, "threshold" to -20f, "ratio" to 4f, "makeup" to 5f),
+        AudioFx.of(FxKind.Reverb, "room" to 0.5f, "wet" to 0.2f),
+    )),
+    AudioPreset(R.string.audio_preset_loud_clear, listOf(
+        AudioFx.of(FxKind.DeEsser, "amount" to 0.5f),
+        AudioFx.of(FxKind.Exciter, "amount" to 0.35f),
+        AudioFx.of(FxKind.Loud, "gain" to 7f),
+    )),
+    AudioPreset(R.string.audio_preset_wide, listOf(
+        AudioFx.of(FxKind.Width, "width" to 2f),
+        AudioFx.of(FxKind.Chorus, "rate" to 0.3f, "depth" to 0.25f),
     )),
 ) }
 

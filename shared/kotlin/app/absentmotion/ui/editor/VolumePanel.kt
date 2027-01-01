@@ -1,5 +1,7 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.audio.tone
+import app.absentmotion.audio.withTone
 import app.absentmotion.editor.openEasing
 import app.absentmotion.ui.editor.panels.typeOnDoubleTap
 import app.absentmotion.platform.BackHandler
@@ -124,7 +126,7 @@ private fun VolumeMain(state: EditorState, layer: Layer, modifier: Modifier, ope
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().height(365.px).clip(BarShape).background(Am.TimelineBg)) {
+        Row(Modifier.fillMaxWidth().height(250.px).clip(BarShape).background(Am.TimelineBg)) {
             Column(Modifier.width(140.px).fillMaxHeight().padding(top = 11.px)) {
                 RecordingKeyframeButton(state, Modifier.fillMaxWidth().height(118.px), onClick = { state.toggleKeyframe() }) {
                     PanelIcon(if (layer.onKeyframe(GainRef)) PanelIcons.KeyframeRemove else PanelIcons.Keyframe, Am.OnDark, description = stringResource(if (layer.onKeyframe(GainRef)) R.string.a11y_remove_keyframe else R.string.a11y_add_keyframe))
@@ -151,6 +153,12 @@ private fun VolumeMain(state: EditorState, layer: Layer, modifier: Modifier, ope
                         Text(MeterBallistics.decibels(layer.gain, 1) + " dB", color = Am.OnDark.copy(alpha = 0.6f), fontSize = 10.sp, maxLines = 1)
                     }
                 }
+            }
+        }
+        val tone = layer.tone
+        Box(Modifier.padding(top = 6.dp).fillMaxWidth().clip(BarShape).background(Am.TimelineBg)) {
+            ParamSlider(state, stringResource(R.string.audio_param_pitch), tone.coerceIn(-12f, 12f), -12f, 12f, false, String.format(java.util.Locale.US, "%+.1f st", tone), { it }, { it }, "st") { v ->
+                state.editSelected("tone") { it.withTone(if (kotlin.math.abs(v) < 0.35f) 0f else (v * 2).roundToInt() / 2f) }
             }
         }
     }

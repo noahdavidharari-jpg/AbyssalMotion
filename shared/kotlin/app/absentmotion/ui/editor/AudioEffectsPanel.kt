@@ -1,5 +1,7 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.i18n.AppText
+import kotlin.math.roundToInt
 import app.absentmotion.ui.editor.panels.typeOnDoubleTap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -232,7 +234,7 @@ private fun EffectDetail(state: EditorState, index: Int, fx: AudioFx, cards: Car
 }
 
 @Composable
-private fun ParamSlider(
+internal fun ParamSlider(
     state: EditorState, label: String, value: Float, min: Float, max: Float, log: Boolean, text: String,
     toTyped: (Float) -> Float, fromTyped: (Float) -> Float, unit: String = "", keyOn: Boolean? = null, onKey: (() -> Unit)? = null, set: (Float) -> Unit,
 ) {
@@ -306,6 +308,9 @@ private fun display(param: FxParam, v: Float): String = when (param.unit) {
     "Hz" -> if (v >= 1000) String.format(Locale.US, if (v >= 10_000) "%.1f kHz" else "%.2f kHz", v / 1000) else String.format(Locale.US, if (v < 20) "%.1f Hz" else "%.0f Hz", v)
     "dB" -> String.format(Locale.US, "%.1f dB", v)
     "st" -> String.format(Locale.US, "%+.1f st", v)
+    "note" -> AppText.get(R.string.note_names).split(',').let { it.getOrElse(v.roundToInt()) { "" } }
+    "bit" -> String.format(Locale.US, "%.0f bits", v)
+    "x" -> String.format(Locale.US, "%.0fx", v)
     "ms" -> String.format(Locale.US, if (v < 10) "%.1f ms" else "%.0f ms", v)
     "%" -> percent(v)
     ":1" -> String.format(Locale.US, "%.1f:1", v)

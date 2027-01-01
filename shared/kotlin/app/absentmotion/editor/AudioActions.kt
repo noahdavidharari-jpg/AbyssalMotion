@@ -10,7 +10,6 @@ import app.absentmotion.model.MediaDeclaration
 import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.formatFloats
-import app.absentmotion.model.remapped
 
 internal suspend fun EditorState.addRecording(context: Context, media: MediaDeclaration, skipMs: Int = 0, at: Int = frame): Boolean {
     val kept = keepCopy(context, media, always = true)
@@ -38,13 +37,13 @@ fun EditorState.addAudio(media: MediaDeclaration, skipMs: Int = 0, at: Int = lan
 }
 
 fun Layer.extractedAudio(id: Long): Layer? {
-    val fill = mediaFill?.takeIf { it.video && !remapped } ?: return null
+    val fill = mediaFill?.takeIf { it.video } ?: return null
     val attrs = linkedMapOf("id" to "$id")
     for (key in listOf("label", "startTime", "endTime")) node[key]?.let { attrs[key] = it }
     attrs["src"] = fill.uri
     for (key in listOf("inTime", "outTime", "loop", "loopIn", "speed", "keepPitch", "pitchMethod")) node[key]?.let { attrs[key] = it }
     attrs["mediaFillMode"] = "fill"
-    return Layer(XmlNode("audio", attrs, node.children.filter { it.name == "speedMap" || it.name == "gain" && !it.mutes || it.name == AUDIO_FX_TAG }))
+    return Layer(XmlNode("audio", attrs, node.children.filter { it.name == "speedMap" || it.name == "timeRemap" || it.name == "gain" && !it.mutes || it.name == AUDIO_FX_TAG }))
 }
 
 private fun Scene.muted(id: Long): Scene = update(id) { it.copy(node = it.node.withChild("gain", XmlNode("gain", mapOf("value" to formatFloats(floatArrayOf(0f)))))) }

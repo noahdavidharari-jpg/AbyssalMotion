@@ -51,7 +51,7 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
             parent.node.copy(children = parent.node.children.filter { it.name == "frame" || it.name == "speedMap" }).writeXml(this)
         }
         gainLayer.node.copy(children = gainLayer.node.children.filter {
-            it.name == "gain" || it.name == "speedMap" || it.name == AUDIO_FX_TAG
+            it.name == "gain" || it.name == "speedMap" || it.name == "timeRemap" || it.name == AUDIO_FX_TAG
         }).writeXml(this)
     }
 
@@ -63,13 +63,15 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
 
     fun overlapsAudio(from: Double, until: Double): Boolean = until > audioStart && from < audioEnd && audioStart < audioEnd
 
-    val inMs = layer.loopStart?.toDouble() ?: layer.node["inTime"]?.finiteDouble() ?: 0.0
-    private val declaredOutMs = layer.node["outTime"]?.finiteDouble()
+    /** the clip follows a curve of its own, which may stop, run back or jump anywhere in the file */
+    private val remapped = layer.remapped
+    val inMs = if (remapped) 0.0 else layer.loopStart?.toDouble() ?: layer.node["inTime"]?.finiteDouble() ?: 0.0
+    private val declaredOutMs = if (remapped) null else layer.node["outTime"]?.finiteDouble()
     @Volatile private var sourceEndMs = durationMs
     val outMs: Double get() = declaredOutMs ?: sourceEndMs
 
     fun resolveDuration(durationUs: Long) { if (durationUs > 0) sourceEndMs = durationUs / 1000.0 }
-    val loop = layer.node["loop"] == "true"
+    val loop = !remapped && layer.node["loop"] == "true"
     val keepPitch = layer.keepPitch
     val fx = layer.audioEffects.spec()
     private val effects = layer.audioEffects
@@ -81,6 +83,21 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
     private val timing = layer.videoTiming
     private val gainLayer = layer
     private val length = (layer.endTime - layer.startTime).coerceAtLeast(1).toFloat()
+
+    /** the part of the file a remapped clip visits, kept whole in memory because it may be read in any direction */
+    val whole: Pair<Double, Double>? by lazy {
+        if (!remapped) null else {
+            val spots = (0..240).map { timing.mediaMs(length * it / 240.0) }
+            val low = kotlin.math.floor((spots.min() - 2000) / 5000).coerceAtLeast(0.0) * 5000
+            val high = ceil((spots.max() + 2000) / 5000) * 5000
+            if (high - low <= WHOLE_MS) low to high else null
+        }
+    }
+
+    /** sound that nearly stops fades out instead of humming on one sample */
+    private fun moving(step: Double, dt: Double): Float =
+        if (!remapped) 1f else (abs(step) / dt / 0.06).coerceIn(0.0, 1.0).let { it * it * (3 - 2 * it) }.toFloat()
+
     private val gainKeys = layer.element(GainRef)?.takeIf { it.isKeyframed }
 
     private fun localT(projectMs: Double): Float = (((track?.timeAt(projectMs, false, false)?.ms ?: projectMs) - gainLayer.startTime) / length).toFloat()
@@ -137,8 +154,9 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
         if (samples < to - from) to = from + samples.toInt()
         keyCut(t0, dt, from, to - 1)?.let { to = it }
         val b = t0 + to * dt
-        return Span(from, to, pos, step, gainAt(a), gainAt(b), a - startMs, (endMs - startMs).toDouble(),
-            inMedia = pos >= inMs && pos < outMs, gains = gainCurve(a, to - from, to - from, dt))
+        val move = moving(step, dt)
+        return Span(from, to, pos, step, gainAt(a) * move, gainAt(b) * move, a - startMs, (endMs - startMs).toDouble(),
+            inMedia = pos >= inMs && pos < outMs, gains = gainCurve(a, to - from, to - from, dt)?.also { g -> if (move < 1f) for (i in g.indices) g[i] *= move })
     }
 
     private fun nestedSpan(t0: Double, n: Int, dt: Double, after: Int): Span? {
@@ -151,7 +169,7 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
         val local = source.timeAt(at, true, false)!!
         val raw = timing.mediaMs(local.ms - gainLayer.startTime)
         val pos = wrap(raw)
-        val step = timing.speed(local.ms - gainLayer.startTime) * local.rate * dt
+        val step = timing.pace(local.ms - gainLayer.startTime) * local.rate * dt
         val inMedia = pos >= inMs && pos < outMs && local.rate > 0
         var to = from + 1
         while (to < n) {
@@ -162,8 +180,9 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
             to++
         }
         keyCut(t0, dt, from, to - 1)?.let { to = it }
-        return Span(from, to, pos, step, gainAt(at), gainAt(t0 + (to - 1) * dt),
-            local.ms - gainLayer.startTime, length.toDouble(), inMedia, gainCurve(at, to - from, to - from - 1, dt))
+        val move = moving(step, dt)
+        return Span(from, to, pos, step, gainAt(at) * move, gainAt(t0 + (to - 1) * dt) * move,
+            local.ms - gainLayer.startTime, length.toDouble(), inMedia, gainCurve(at, to - from, to - from - 1, dt)?.also { g -> if (move < 1f) for (i in g.indices) g[i] *= move })
     }
 
     private fun gainCurve(start: Double, count: Int, last: Int, dt: Double): FloatArray? {
@@ -181,6 +200,7 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
 
     companion object {
         const val GAIN_STEP = 64
+        private const val WHOLE_MS = 180_000.0
 
         fun of(scene: Scene, wait: Boolean = true): List<AudioClip> {
             val used = HashSet<Long>()
@@ -193,7 +213,7 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
                 val key = unique(instance)
                 val blipKey = unique(instance or (1L shl 62))
                 listOfNotNull(
-                    if (uri == null || layer.hidden || layer.remapped || layer.element(GainRef)?.mutes == true || media?.node?.get("audio") == "none") null
+                    if (uri == null || layer.hidden || layer.element(GainRef)?.mutes == true || media?.node?.get("audio") == "none") null
                     else AudioClip(layer, uri, track.takeIf { it.parents.isNotEmpty() }, media?.duration?.takeIf { it > 0 }?.div(1000.0) ?: Double.POSITIVE_INFINITY, key),
                     TextBlips.clip(layer, track.takeIf { it.parents.isNotEmpty() }, wait, blipKey),
                 )

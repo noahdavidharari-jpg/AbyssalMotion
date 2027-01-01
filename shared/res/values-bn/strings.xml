@@ -317,9 +317,9 @@
     <string name="settings_level_high">বেশি</string>
     <string name="settings_level_ultra">আল্ট্রা</string>
     <string name="settings_preview_auto">অটো</string>
-    <string name="settings_preview_full">পূর্ণ</string>
-    <string name="settings_preview_half">অর্ধেক</string>
-    <string name="settings_preview_quarter">এক-চতুর্থাংশ</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">থিম ফাইল ইমপোর্ট করুন…</string>
     <string name="settings_theme_read_failed">এই ফাইলটি পড়া যায়নি</string>
     <string name="settings_theme_open_failed">এই ফাইলটি খোলা যায়নি</string>
@@ -1917,7 +1917,6 @@
     <string name="speed_normal">স্বাভাবিক</string>
     <string name="speed_curve">কার্ভ</string>
     <string name="speed_remap">রিম্যাপ</string>
-    <string name="remap_about">প্রতিটি পয়েন্টে ক্লিপের কোন মুহূর্ত দেখা যাবে তা বেছে নিন। গতি বাড়াতে, স্থির করতে বা উল্টো চালাতে কীফ্রেম যোগ করুন। টাইম রিম্যাপ চালু থাকলে ক্লিপের অডিও মিউট থাকে।</string>
     <string name="remap_turn_on">টাইম রিম্যাপ চালু করুন</string>
     <string name="remap_clip_time">ক্লিপের সময়</string>
     <string name="remap_reverse">উল্টো করুন</string>

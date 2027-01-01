@@ -104,7 +104,7 @@ internal class OfflineMix(
                 val count = span.to - span.from
                 val pos0 = span.pos * rate / 1000.0
                 val step = span.step * rate / 1000.0
-                if (bounded) require(step in 0.0..256.0 && step * count <= 262144)
+                if (bounded) require(kotlin.math.abs(step) in 0.0..256.0 && kotlin.math.abs(step) * count <= 262144)
                 voice.begin(pos0, step, count, if (clip.keepPitch) dt * rate / 1000.0 else 0.0, clip.shiftAt(t0))
                 if (voice.jump) { source.window(voice.ghostBase, voice.ghostSize, voice.ghostWindow()); voice.ghostOk = true }
                 source.window(voice.base, voice.size, voice.win)
@@ -218,7 +218,8 @@ internal class OfflineSource(private val uri: String, open: (String) -> PcmSourc
         if (rate > 0) decoding(Unit) { d ->
             val from = maxOf(base, 0L)
             if (from < start || from > end + 2L * rate) {
-                start = maxOf(from - 256, 0L); end = start; eof = false
+                // a clip that runs backwards asks for a little earlier every time: fetch a good piece at once
+                start = maxOf(from - if (from < start && end > start) 24_000 else 256, 0L); end = start; eof = false
                 d.seek((start * 1_000_000L / rate))
             }
             while (end < base + frames && !eof) { val c = d.next(); if (c == null) eof = true else append(c) }

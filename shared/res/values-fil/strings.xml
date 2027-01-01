@@ -317,9 +317,9 @@
     <string name="settings_level_high">Mataas</string>
     <string name="settings_level_ultra">Ultra</string>
     <string name="settings_preview_auto">Auto</string>
-    <string name="settings_preview_full">Buo</string>
-    <string name="settings_preview_half">Kalahati</string>
-    <string name="settings_preview_quarter">Sangkaapat</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">Mag-import ng file ng tema…</string>
     <string name="settings_theme_read_failed">Hindi mabasa ang file na ito</string>
     <string name="settings_theme_open_failed">Hindi mabuksan ang file na ito</string>
@@ -1917,7 +1917,6 @@
     <string name="speed_normal">Normal</string>
     <string name="speed_curve">Curve</string>
     <string name="speed_remap">Remap</string>
-    <string name="remap_about">Piliin kung aling sandali ng clip ang ipapakita sa bawat punto. Magdagdag ng mga keyframe para bilisan, i-freeze o baligtarin ang pag-play nito. Naka-mute ang tunog ng clip habang naka-on ang Time Remap.</string>
     <string name="remap_turn_on">I-on ang Time Remap</string>
     <string name="remap_clip_time">Oras sa clip</string>
     <string name="remap_reverse">Baligtarin</string>

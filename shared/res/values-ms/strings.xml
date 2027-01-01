@@ -316,9 +316,9 @@
     <string name="settings_level_high">Tinggi</string>
     <string name="settings_level_ultra">Ultra</string>
     <string name="settings_preview_auto">Auto</string>
-    <string name="settings_preview_full">Penuh</string>
-    <string name="settings_preview_half">Separuh</string>
-    <string name="settings_preview_quarter">Suku</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">Import fail tema…</string>
     <string name="settings_theme_read_failed">Tidak dapat membaca fail ini</string>
     <string name="settings_theme_open_failed">Tidak dapat membuka fail ini</string>
@@ -1891,7 +1891,6 @@
     <string name="speed_normal">Biasa</string>
     <string name="speed_curve">Lengkung</string>
     <string name="speed_remap">Peta semula</string>
-    <string name="remap_about">Pilih detik klip yang dipaparkan pada setiap titik masa. Tambah bingkai kunci untuk mempercepat, membekukan atau memainkan klip secara terbalik. Bunyi klip disenyapkan semasa pemetaan semula masa dihidupkan.</string>
     <string name="remap_turn_on">Hidupkan pemetaan semula masa</string>
     <string name="remap_clip_time">Masa klip</string>
     <string name="remap_reverse">Terbalikkan</string>

@@ -319,9 +319,9 @@
     <string name="settings_level_high">Wysoka</string>
     <string name="settings_level_ultra">Ultra</string>
     <string name="settings_preview_auto">Auto</string>
-    <string name="settings_preview_full">Pełna</string>
-    <string name="settings_preview_half">Połowa</string>
-    <string name="settings_preview_quarter">Ćwierć</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">Importuj plik motywu…</string>
     <string name="settings_theme_read_failed">Nie udało się odczytać pliku</string>
     <string name="settings_theme_open_failed">Nie udało się otworzyć pliku</string>
@@ -1969,7 +1969,6 @@
     <string name="speed_normal">Normalna</string>
     <string name="speed_curve">Krzywa</string>
     <string name="speed_remap">Mapowanie czasu</string>
-    <string name="remap_about">Wybierz, jaki moment klipu ma być widoczny w danym punkcie. Dodaj klatki kluczowe, aby przyspieszyć, zatrzymać lub odtworzyć klip wstecz. Dźwięk klipu jest wyciszony, gdy mapowanie czasu jest włączone.</string>
     <string name="remap_turn_on">Włącz mapowanie czasu</string>
     <string name="remap_clip_time">Czas klipu</string>
     <string name="remap_reverse">Odwróć</string>

@@ -20,6 +20,31 @@ val Layer.studioFile: String? get() = node[STUDIO_FILE]
 val Layer.studioScene: String? get() = node[StudioScene]
 val Layer.studioPart: String? get() = node[StudioPart]
 
+/** an object of a 3D scene that is no longer where the modeller put it */
+val Layer.strayed: Boolean get() = studioScene != null && node[StudioAt]?.studioNumbers() != null && node.studioPlace() != node[StudioAt]
+
+/** every object of this 3D scene back where the modeller put it */
+fun Scene.withStudioPlaces(scene: String?): Scene = withLayers(layers.map { layer ->
+    val numbers = layer.node[StudioAt]?.studioNumbers()
+    if (scene == null || layer.studioScene != scene || numbers == null || !layer.strayed) return@map layer
+    var at = 0
+    val parts = PlaceNames.map { name -> numbers.copyOfRange(at, at + Plain.getValue(name).size).also { at += it.size } }
+    val old = layer.node.child("transform") ?: XmlNode("transform")
+    val transform = PlaceNames.foldIndexed(old) { i, t, name ->
+        if (t.child(name) == null && parts[i].contentEquals(Plain.getValue(name))) t
+        else t.withChild(name, XmlNode(name, mapOf("value" to formatFloats(parts[i]))))
+    }
+    fun plain(node: XmlNode, v: Float) = node.copy(children = node.children.filterNot { it.name == "kf" }).with("value", formatFloats(floatArrayOf(v)))
+    val children = layer.node.withChild("transform", transform).children.map { child ->
+        when {
+            child.name == "property" && child["name"] == "size" -> plain(child, numbers[8])
+            child.name == "fov" || child.name == "property" && child["name"] == "intensity" && layer.kind == "light" -> plain(child, numbers[9])
+            else -> child
+        }
+    }
+    layer.copy(node = layer.node.copy(children = children))
+})
+
 private val PlaceNames = listOf("location", "rotation", "tilt", "scale")
 private val Plain = mapOf("location" to floatArrayOf(0f, 0f, 0f), "rotation" to floatArrayOf(0f), "tilt" to floatArrayOf(0f, 0f), "scale" to floatArrayOf(1f, 1f))
 

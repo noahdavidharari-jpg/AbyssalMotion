@@ -122,6 +122,13 @@ class VideoTiming(layer: Layer) {
         if (remap == null) return itemAt(mediaMs) - itemAt(origin)
         return (0..400).map { span * it / 400 }.minBy { abs(remapped(it)!! - mediaMs) }
     }
+    /** like [speed], but below zero while a remapped clip runs backwards */
+    fun pace(localMs: Double): Float {
+        if (remap == null) return speed(localMs)
+        val at = localMs.coerceIn(1.0, maxOf(1.0, span - 1))
+        return ((remapped(at + 1)!! - remapped(at - 1)!!) / 2).toFloat()
+    }
+
     fun speed(localMs: Double): Float {
         if (remap != null) {
             val at = localMs.coerceIn(1.0, maxOf(1.0, span - 1))

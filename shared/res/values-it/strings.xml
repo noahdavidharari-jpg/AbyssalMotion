@@ -318,9 +318,9 @@
     <string name="settings_level_high">Alto</string>
     <string name="settings_level_ultra">Ultra</string>
     <string name="settings_preview_auto">Auto</string>
-    <string name="settings_preview_full">Intera</string>
-    <string name="settings_preview_half">Metà</string>
-    <string name="settings_preview_quarter">Un quarto</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">Importa file tema…</string>
     <string name="settings_theme_read_failed">Impossibile leggere questo file</string>
     <string name="settings_theme_open_failed">Impossibile aprire questo file</string>
@@ -1943,7 +1943,6 @@
     <string name="speed_normal">Normale</string>
     <string name="speed_curve">Curva</string>
     <string name="speed_remap">Rimappatura</string>
-    <string name="remap_about">Scegli quale momento della clip mostrare in ogni punto. Aggiungi keyframe per accelerarla, bloccarla o riprodurla al contrario. L’audio della clip è disattivato mentre la rimappatura temporale è attiva.</string>
     <string name="remap_turn_on">Attiva rimappatura temporale</string>
     <string name="remap_clip_time">Tempo della clip</string>
     <string name="remap_reverse">Inverti</string>

@@ -317,9 +317,9 @@
     <string name="settings_level_high">Hoch</string>
     <string name="settings_level_ultra">Ultra</string>
     <string name="settings_preview_auto">Auto</string>
-    <string name="settings_preview_full">Voll</string>
-    <string name="settings_preview_half">Halb</string>
-    <string name="settings_preview_quarter">Viertel</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">Designdatei importieren…</string>
     <string name="settings_theme_read_failed">Diese Datei konnte nicht gelesen werden</string>
     <string name="settings_theme_open_failed">Diese Datei konnte nicht geöffnet werden</string>
@@ -1917,7 +1917,6 @@
     <string name="speed_normal">Normal</string>
     <string name="speed_curve">Kurve</string>
     <string name="speed_remap">Zeit neu zuordnen</string>
-    <string name="remap_about">Wähle aus, welcher Moment des Clips an jeder Stelle angezeigt wird. Füge Keyframes hinzu, um ihn zu beschleunigen, einzufrieren oder rückwärts abzuspielen. Der Ton des Clips ist stummgeschaltet, solange die Zeitneuzuordnung aktiv ist.</string>
     <string name="remap_turn_on">Zeitneuzuordnung aktivieren</string>
     <string name="remap_clip_time">Clipzeit</string>
     <string name="remap_reverse">Umkehren</string>

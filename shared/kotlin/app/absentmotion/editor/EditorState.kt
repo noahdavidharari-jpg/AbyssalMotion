@@ -578,6 +578,10 @@ class EditorState(
     var loopOpen by mutableStateOf(false)
 
     var solidOpen by mutableStateOf(false)
+    /** which sheet for sound is open: "silence" or "duck" */
+    var soundTool by mutableStateOf<String?>(null)
+    var studioHintShown = false
+    var studioHint by mutableIntStateOf(0)
 
     var beatMarkersOpen by mutableStateOf(false)
 

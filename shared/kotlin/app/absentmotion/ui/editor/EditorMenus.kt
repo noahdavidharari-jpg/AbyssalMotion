@@ -60,7 +60,6 @@ import app.absentmotion.editor.MultiSelect
 import app.absentmotion.editor.openCrop
 import app.absentmotion.model.tracksTimeline
 import app.absentmotion.model.withTracksTimeline
-import app.absentmotion.model.remapped
 import app.absentmotion.model.outlineShape
 import app.absentmotion.editor.hasEmptyGaps
 import app.absentmotion.editor.setRangeIn
@@ -276,7 +275,7 @@ internal fun LayerMenu(state: EditorState, position: PopupPositionProvider = Rig
             }
         }
         if (video != null) {
-            MenuRow(stringResource(R.string.menu_extract_audio), enabled = state.selectedLayer?.remapped != true) {
+            MenuRow(stringResource(R.string.menu_extract_audio)) {
                 scope.launch { state.askExtractAudio(context) }
                 onDismiss()
             }

@@ -5,10 +5,12 @@
 #include <vector>
 
 #include "audio_dsp.h"
+#include "audio_more.h"
 
 namespace {
 
-enum Kind { Eq = 0, LowPass = 1, HighPass = 2, Reverb = 3, Echo = 4, Compressor = 5, Gate = 6, Limiter = 7, Pitch = 8, Vibrato = 9, RingModulator = 10, Rotate8D = 11, Harmony = 12, Distortion = 13 };
+enum Kind { Eq = 0, LowPass = 1, HighPass = 2, Reverb = 3, Echo = 4, Compressor = 5, Gate = 6, Limiter = 7, Pitch = 8, Vibrato = 9, RingModulator = 10, Rotate8D = 11, Harmony = 12, Distortion = 13,
+            Chorus = 14, Flanger = 15, Phaser = 16, Tremolo = 17, Crusher = 18, Width = 19, VocalCut = 20, Wah = 21, Vinyl = 22, Stutter = 23, Exciter = 24, SubBass = 25, Loud = 26, AutoTune = 27, DeEsser = 28 };
 
 int paramCount(int kind) {
     switch (kind) {
@@ -25,6 +27,21 @@ int paramCount(int kind) {
     case Rotate8D: return 3;
     case Harmony: return 4;
     case Distortion: return 3;
+    case Chorus: return 3;
+    case Flanger: return 3;
+    case Phaser: return 3;
+    case Tremolo: return 4;
+    case Crusher: return 2;
+    case Width: return 1;
+    case VocalCut: return 2;
+    case Wah: return 3;
+    case Vinyl: return 4;
+    case Stutter: return 2;
+    case Exciter: return 2;
+    case SubBass: return 2;
+    case Loud: return 2;
+    case AutoTune: return 4;
+    case DeEsser: return 2;
     default: return -1;
     }
 }
@@ -44,6 +61,21 @@ struct Unit {
     std::unique_ptr<dsp::Rotate8D> rotate;
     std::unique_ptr<dsp::Harmony> harmony;
     std::unique_ptr<dsp::Distortion> distortion;
+    std::unique_ptr<dsp::Chorus> chorus;
+    std::unique_ptr<dsp::Flanger> flanger;
+    std::unique_ptr<dsp::Phaser> phaser;
+    std::unique_ptr<dsp::Tremolo> tremolo;
+    std::unique_ptr<dsp::Crusher> crusher;
+    std::unique_ptr<dsp::Width> width;
+    std::unique_ptr<dsp::VocalCut> vocalCut;
+    std::unique_ptr<dsp::Wah> wah;
+    std::unique_ptr<dsp::Vinyl> vinyl;
+    std::unique_ptr<dsp::Stutter> stutter;
+    std::unique_ptr<dsp::Exciter> exciter;
+    std::unique_ptr<dsp::SubBass> subBass;
+    std::unique_ptr<dsp::Loud> loud;
+    std::unique_ptr<dsp::AutoTune> autoTune;
+    std::unique_ptr<dsp::DeEsser> deEsser;
 };
 
 struct Rack {
@@ -76,6 +108,21 @@ bool attach(Rack& rack, Unit& unit) {
     case Rotate8D: unit.rotate = std::make_unique<dsp::Rotate8D>(); return rack.chain.add(*unit.rotate);
     case Harmony: unit.harmony = std::make_unique<dsp::Harmony>(); return rack.chain.add(*unit.harmony);
     case Distortion: unit.distortion = std::make_unique<dsp::Distortion>(); return rack.chain.add(*unit.distortion);
+    case Chorus: unit.chorus = std::make_unique<dsp::Chorus>(); return rack.chain.add(*unit.chorus);
+    case Flanger: unit.flanger = std::make_unique<dsp::Flanger>(); return rack.chain.add(*unit.flanger);
+    case Phaser: unit.phaser = std::make_unique<dsp::Phaser>(); return rack.chain.add(*unit.phaser);
+    case Tremolo: unit.tremolo = std::make_unique<dsp::Tremolo>(); return rack.chain.add(*unit.tremolo);
+    case Crusher: unit.crusher = std::make_unique<dsp::Crusher>(); return rack.chain.add(*unit.crusher);
+    case Width: unit.width = std::make_unique<dsp::Width>(); return rack.chain.add(*unit.width);
+    case VocalCut: unit.vocalCut = std::make_unique<dsp::VocalCut>(); return rack.chain.add(*unit.vocalCut);
+    case Wah: unit.wah = std::make_unique<dsp::Wah>(); return rack.chain.add(*unit.wah);
+    case Vinyl: unit.vinyl = std::make_unique<dsp::Vinyl>(); return rack.chain.add(*unit.vinyl);
+    case Stutter: unit.stutter = std::make_unique<dsp::Stutter>(); return rack.chain.add(*unit.stutter);
+    case Exciter: unit.exciter = std::make_unique<dsp::Exciter>(); return rack.chain.add(*unit.exciter);
+    case SubBass: unit.subBass = std::make_unique<dsp::SubBass>(); return rack.chain.add(*unit.subBass);
+    case Loud: unit.loud = std::make_unique<dsp::Loud>(); return rack.chain.add(*unit.loud);
+    case AutoTune: unit.autoTune = std::make_unique<dsp::AutoTune>(); return rack.chain.add(*unit.autoTune);
+    case DeEsser: unit.deEsser = std::make_unique<dsp::DeEsser>(); return rack.chain.add(*unit.deEsser);
     default: return false;
     }
 }
@@ -150,6 +197,81 @@ void apply(Unit& unit, const float* p) {
         unit.distortion->params.toneHz = p[1];
         unit.distortion->params.levelDb = p[2];
         break;
+    case Chorus: {
+        auto& q = unit.chorus->params;
+        q.rateHz = p[0]; q.depth = p[1]; q.width = p[2];
+        break;
+    }
+    case Flanger: {
+        auto& q = unit.flanger->params;
+        q.rateHz = p[0]; q.depth = p[1]; q.feedback = p[2];
+        break;
+    }
+    case Phaser: {
+        auto& q = unit.phaser->params;
+        q.rateHz = p[0]; q.depth = p[1]; q.feedback = p[2];
+        break;
+    }
+    case Tremolo: {
+        auto& q = unit.tremolo->params;
+        q.rateHz = p[0]; q.depth = p[1]; q.chopped = p[2] >= 0.5f; q.sides = p[3] >= 0.5f;
+        break;
+    }
+    case Crusher: {
+        auto& q = unit.crusher->params;
+        q.bits = p[0]; q.rateHz = p[1];
+        break;
+    }
+    case Width: {
+        auto& q = unit.width->params;
+        q.width = p[0];
+        break;
+    }
+    case VocalCut: {
+        auto& q = unit.vocalCut->params;
+        q.amount = p[0]; q.bassHz = p[1];
+        break;
+    }
+    case Wah: {
+        auto& q = unit.wah->params;
+        q.rateHz = p[0]; q.depth = p[1]; q.resonance = p[2];
+        break;
+    }
+    case Vinyl: {
+        auto& q = unit.vinyl->params;
+        q.wow = p[0]; q.crackle = p[1]; q.hiss = p[2]; q.age = p[3];
+        break;
+    }
+    case Stutter: {
+        auto& q = unit.stutter->params;
+        q.sliceMs = p[0]; q.repeats = p[1];
+        break;
+    }
+    case Exciter: {
+        auto& q = unit.exciter->params;
+        q.amount = p[0]; q.frequencyHz = p[1];
+        break;
+    }
+    case SubBass: {
+        auto& q = unit.subBass->params;
+        q.amount = p[0]; q.frequencyHz = p[1];
+        break;
+    }
+    case Loud: {
+        auto& q = unit.loud->params;
+        q.gainDb = p[0]; q.ceilingDb = p[1];
+        break;
+    }
+    case AutoTune: {
+        auto& q = unit.autoTune->params;
+        q.key = static_cast<int>(p[0] + 0.5f); q.scale = static_cast<int>(p[1] + 0.5f); q.strength = p[2]; q.speed = p[3];
+        break;
+    }
+    case DeEsser: {
+        auto& q = unit.deEsser->params;
+        q.amount = p[0]; q.frequencyHz = p[1];
+        break;
+    }
     default: break;
     }
 }

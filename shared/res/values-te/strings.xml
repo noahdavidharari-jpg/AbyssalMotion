@@ -317,9 +317,9 @@
     <string name="settings_level_high">ఎక్కువ</string>
     <string name="settings_level_ultra">అల్ట్రా</string>
     <string name="settings_preview_auto">ఆటో</string>
-    <string name="settings_preview_full">పూర్తి</string>
-    <string name="settings_preview_half">సగం</string>
-    <string name="settings_preview_quarter">పావు</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">థీమ్ ఫైల్ ఇంపోర్ట్…</string>
     <string name="settings_theme_read_failed">ఈ ఫైల్ చదవలేకపోయాం</string>
     <string name="settings_theme_open_failed">ఈ ఫైల్ తెరవలేకపోయాం</string>
@@ -1917,7 +1917,6 @@
     <string name="speed_normal">నార్మల్</string>
     <string name="speed_curve">కర్వ్</string>
     <string name="speed_remap">రీమ్యాప్</string>
-    <string name="remap_about">ప్రతి చోట క్లిప్‌లోని ఏ క్షణం కనిపించాలో ఎంచుకోండి. వేగం పెంచడానికి, ఆపడానికి, వెనక్కి ప్లే చేయడానికి కీఫ్రేమ్‌లు పెట్టండి. టైమ్ రీమ్యాప్ ఆన్‌లో ఉన్నప్పుడు క్లిప్ సౌండ్ మ్యూట్ అవుతుంది.</string>
     <string name="remap_turn_on">టైమ్ రీమ్యాప్ ఆన్ చేయి</string>
     <string name="remap_clip_time">క్లిప్ సమయం</string>
     <string name="remap_reverse">రివర్స్</string>

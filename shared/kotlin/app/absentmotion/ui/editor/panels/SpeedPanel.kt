@@ -1,5 +1,7 @@
 package app.absentmotion.ui.editor.panels
 
+import app.absentmotion.editor.SongStyle
+import app.absentmotion.editor.applySongStyle
 import app.absentmotion.audio.keepPitch
 import app.absentmotion.audio.pitchMethod
 import app.absentmotion.audio.pitchMethodValue
@@ -138,7 +140,7 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
     val scope = rememberCoroutineScope()
     val ai = remember(state, context, scope) { AiTools(context.applicationContext, state, scope) }
     val video = layer.mediaFill?.video == true
-    var tab by remember(layer.id) { mutableIntStateOf(if (layer.remapped && video) 2 else if (layer.shapedByCurve) 1 else 0) }
+    var tab by remember(layer.id) { mutableIntStateOf(if (layer.remapped) 2 else if (layer.shapedByCurve) 1 else 0) }
     var editing by remember(layer.id) { mutableStateOf<List<CurvePoint>?>(null) }
     val target = when {
         layer.remapped -> KeyTarget(RemapRef, "0.000000")
@@ -155,11 +157,11 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
         val base = editing
         if (base != null) SpeedCurveEditor(state, layer, ai, base, { editing = null }, Modifier.fillMaxSize())
         else Column(Modifier.fillMaxSize()) {
-            val locked = layer.remapped && video
+            val locked = layer.remapped
             if (locked && tab != 2) SideEffect { tab = 2 }
             Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                SpeedTabs(tab, if (video) 3 else 2, Modifier.align(Alignment.Center), locked) { tab = it }
-                if (locked) SmoothButton(layer.aiMarks.any { it.kind == AiKind.Smooth }, ai.running == null, Modifier.align(Alignment.CenterEnd)) { ai.askSmooth() }
+                SpeedTabs(tab, 3, Modifier.align(Alignment.Center), locked) { tab = it }
+                if (locked && video) SmoothButton(layer.aiMarks.any { it.kind == AiKind.Smooth }, ai.running == null, Modifier.align(Alignment.CenterEnd)) { ai.askSmooth() }
             }
             Swap(tab, Modifier.fillMaxWidth().weight(1f), rise = 0.dp) {
                 when (tab) {
@@ -216,7 +218,7 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
     val length = (layer.endTime - layer.startTime).coerceAtLeast(0)
     val local = (state.sampleMs - layer.startTime).coerceIn(0, length)
     val seconds = remember(layer.node, local) { (VideoTiming(layer).mediaMs(local.toDouble()) / 1000).toFloat() }
-    val clip = ((layer.mediaFill?.let { state.scene.media(it.uri)?.duration } ?: 0L) / 1_000_000f).coerceAtLeast(0f)
+    val clip = ((layer.soundUri?.let { state.scene.media(it)?.duration } ?: 0L) / 1_000_000f).coerceAtLeast(0f)
     val longest = clip.coerceAtLeast(seconds)
     val label = stringResource(R.string.remap_clip_time)
     val remap = layer.node.child("timeRemap") ?: return
@@ -239,11 +241,12 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
                 Alignment.CenterEnd,
             ) { Text(formatFixed(seconds, 2) + "s", color = Am.OnDark, fontSize = 13.sp, maxLines = 1) }
         }
-        Row(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 15.dp), Arrangement.spacedBy(6.dp)) {
-            if (chosen != null) RampChip(stringResource(R.string.speed_curve_delete_point), chosen in 1 until keys.lastIndex, modifier = Modifier.weight(1f), narrow = true) {
+        Row(Modifier.fillMaxWidth().height(32.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 15.dp), Arrangement.spacedBy(6.dp)) {
+            ToneChip(state, layer)
+            if (chosen != null) RampChip(stringResource(R.string.speed_curve_delete_point), chosen in 1 until keys.lastIndex) {
                 picked = -1
                 state.setRemapKeys(keys.filterIndexed { i, _ -> i != chosen })
-            } else RampChip(stringResource(R.string.speed_curve_add_point), playhead != null && keys.none { abs(it.t - playhead) < CURVE_GAP }, modifier = Modifier.weight(1f), narrow = true) {
+            } else RampChip(stringResource(R.string.speed_curve_add_point), playhead != null && keys.none { abs(it.t - playhead) < CURVE_GAP }) {
                 if (playhead != null) {
                     val at = keys.indexOfFirst { it.t > playhead }.takeIf { it >= 0 } ?: keys.size
                     state.setRemapKeys(keys.take(at) + Keyframe(playhead, formatNumber(seconds), keys.getOrNull(at)?.e) + keys.drop(at))
@@ -251,8 +254,9 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
                 }
             }
             for (preset in RemapPreset.entries) RemapPresetButton(preset) { picked = -1; state.setRemapKeys(preset.keys(clip.takeIf { it > 0f } ?: top)) }
-            RampChip(stringResource(R.string.remap_reverse), true, modifier = Modifier.weight(1f), narrow = true) { state.reverseRemap() }
-            RampChip(stringResource(R.string.remap_turn_off), true, modifier = Modifier.weight(1f), narrow = true) { state.turnOffRemap() }
+            RampChip(stringResource(R.string.remap_reverse), true) { state.reverseRemap() }
+            MethodChip(state, layer)
+            RampChip(stringResource(R.string.remap_turn_off), true) { state.turnOffRemap() }
         }
     }
 }
@@ -406,12 +410,11 @@ private fun NormalSpeed(state: EditorState, layer: Layer, ai: AiTools, modifier:
         }
         StretchRow(state, layer, Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(34.dp * fit))
         if (timed) Row(Modifier.fillMaxWidth().height(34.dp * fit).horizontalScroll(rememberScrollState()).padding(horizontal = 15.dp), Arrangement.spacedBy(6.dp)) {
-            RampChip(stringResource(R.string.speed_reverse), video, layer.reverseMark != null) { state.playing = false; ai.apply(AiAction.Reverse) }
+            ToneChip(state, layer)
+            if (layer.mediaFill?.video == true) RampChip(stringResource(R.string.speed_reverse), video, layer.reverseMark != null) { state.playing = false; ai.apply(AiAction.Reverse) }
+            else for (style in SongStyle.entries) RampChip(stringResource(style.label), true) { state.applySongStyle(style) }
             RampChip(stringResource(R.string.speed_freeze_frame), inside, typed = true) { state.askNumber(secondsLabel, 2f, if (PlatformFeatures.desktop) "s" else "", 0.1f, 30f, confirm = true) { state.freezeFrame(it) } }
-            RampChip(stringResource(R.string.speed_keep_pitch), layer.soundUri != null, layer.keepPitch) {
-                state.editSelected { it.copy(node = it.node.with("keepPitch", if (it.keepPitch) null else "true")) }
-            }
-            RampChip(stringResource(R.string.smooth_clip), video, layer.aiMarks.any { it.kind == AiKind.Smooth }) { ai.askSmooth() }
+            if (layer.mediaFill?.video == true) RampChip(stringResource(R.string.smooth_clip), video, layer.aiMarks.any { it.kind == AiKind.Smooth }) { ai.askSmooth() }
             MethodChip(state, layer)
         }
     }
@@ -419,6 +422,21 @@ private fun NormalSpeed(state: EditorState, layer: Layer, ai: AiTools, modifier:
 }
 
 internal fun speedRowFit(height: Float): Float = ((height - 38f) / 152f).coerceIn(0.6f, 1f)
+
+/** whether the tone of the sound goes up and down with the speed, or stays as it was recorded */
+@Composable
+private fun ToneChip(state: EditorState, layer: Layer) {
+    val sound = layer.soundUri != null
+    Row(Modifier.fillMaxHeight().alpha(if (sound) 1f else 0.35f).clip(RoundedCornerShape(4.dp)).background(Am.Button)) {
+        for (keep in listOf(false, true)) {
+            val on = layer.keepPitch == keep
+            Box(Modifier.fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(if (on) Am.Accent else Am.Button).semantics { selected = on }
+                .clickable(enabled = sound && !on, role = Role.Tab) { state.editSelected { it.copy(node = it.node.with("keepPitch", if (keep) "true" else null)) } }.padding(horizontal = 10.dp), Alignment.Center) {
+                Text(stringResource(if (keep) R.string.speed_tone_stays else R.string.speed_tone_follows), color = if (on) Am.OnAccent else Am.OnDark, fontSize = 12.sp, maxLines = 1)
+            }
+        }
+    }
+}
 
 @Composable
 private fun MethodChip(state: EditorState, layer: Layer) {

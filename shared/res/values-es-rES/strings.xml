@@ -318,9 +318,9 @@
     <string name="settings_level_high">Alta</string>
     <string name="settings_level_ultra">Ultra</string>
     <string name="settings_preview_auto">Auto</string>
-    <string name="settings_preview_full">Completa</string>
-    <string name="settings_preview_half">Mitad</string>
-    <string name="settings_preview_quarter">Cuarta parte</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">Importar archivo de tema…</string>
     <string name="settings_theme_read_failed">No se ha podido leer este archivo</string>
     <string name="settings_theme_open_failed">No se ha podido abrir este archivo</string>
@@ -1943,7 +1943,6 @@
     <string name="speed_normal">Normal</string>
     <string name="speed_curve">Curva</string>
     <string name="speed_remap">Remapeo</string>
-    <string name="remap_about">Elige qué momento del clip se muestra en cada punto. Añade fotogramas clave para acelerarlo, congelarlo o reproducirlo hacia atrás. El sonido del clip se silencia mientras el remapeo de tiempo está activado.</string>
     <string name="remap_turn_on">Activar remapeo de tiempo</string>
     <string name="remap_clip_time">Tiempo del clip</string>
     <string name="remap_reverse">Invertir</string>

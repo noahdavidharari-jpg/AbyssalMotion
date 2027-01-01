@@ -317,9 +317,9 @@
     <string name="settings_level_high">அதிகம்</string>
     <string name="settings_level_ultra">அல்ட்ரா</string>
     <string name="settings_preview_auto">ஆட்டோ</string>
-    <string name="settings_preview_full">முழு</string>
-    <string name="settings_preview_half">பாதி</string>
-    <string name="settings_preview_quarter">கால்</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">தீம் ஃபைல் இம்போர்ட்…</string>
     <string name="settings_theme_read_failed">ஃபைலைப் படிக்க முடியவில்லை</string>
     <string name="settings_theme_open_failed">ஃபைலைத் திறக்க முடியவில்லை</string>
@@ -1917,7 +1917,6 @@
     <string name="speed_normal">நார்மல்</string>
     <string name="speed_curve">கர்வ்</string>
     <string name="speed_remap">ரீமேப்</string>
-    <string name="remap_about">ஒவ்வொரு புள்ளியிலும் கிளிப்பின் எந்தத் தருணம் தெரிய வேண்டும் எனத் தேர்வு செய்யவும். வேகமாக்க, நிறுத்த அல்லது பின்னோக்கி ஓட்ட கீஃப்ரேம் சேர்க்கவும். டைம் ரீமேப் ஆன் இருக்கும்போது கிளிப் ஒலி மியூட் ஆகும்.</string>
     <string name="remap_turn_on">டைம் ரீமேப் ஆன் செய்</string>
     <string name="remap_clip_time">கிளிப் நேரம்</string>
     <string name="remap_reverse">ரிவர்ஸ்</string>

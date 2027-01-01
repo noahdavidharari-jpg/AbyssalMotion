@@ -1,5 +1,8 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.model.studioPart
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.offset
 import app.absentmotion.editor.SpaceDrag
@@ -494,6 +497,9 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
             }
         }
     }
+    val hintContext = LocalContext.current
+    val studioHintText = stringResource(R.string.studio_hint)
+    LaunchedEffect(state.studioHint) { if (state.studioHint > 0) android.widget.Toast.makeText(hintContext, studioHintText, android.widget.Toast.LENGTH_LONG).show() }
     var touching by remember { mutableStateOf(false) }
     val touchWatch = Modifier.pointerInput(Unit) {
         awaitPointerEventScope { while (true) touching = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed } }
@@ -518,10 +524,11 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
                 SpaceTools(state, scope)
             }
             else CanvasZoomHud(state, Modifier.align(Alignment.TopStart))
+            PreviewQualityChip(state, Modifier.align(Alignment.TopEnd))
         }
         if (state.drawing == null && !editingText) {
             RenderPreviewNotes(state, Modifier.align(Alignment.TopCenter))
-            PreRenderBadge(facts.cachedPlaying, Modifier.align(Alignment.TopEnd))
+            PreRenderBadge(facts.cachedPlaying, Modifier.align(Alignment.TopEnd).padding(top = 34.dp))
         }
         Presence(state.cameraTip && !LocalWide.current) { CameraTip(state, Modifier.align(Alignment.BottomEnd).presence()) }
         EyedropperLoupe(state, Modifier.fillMaxSize())
@@ -647,6 +654,7 @@ internal suspend fun PointerInputScope.previewGestures(model: PreviewModel, scop
         var snapShown = Offset.Zero
         var spaceTravel = Offset.Zero
         var looking = false
+        val parked = startLayer?.studioPart != null && eye == null && state.livePanel == EditorPanel.Tools && !canvasGesture && !state.playing
         var moved = false
         var held = Offset.Zero
         var cancelled = false
@@ -667,6 +675,10 @@ internal suspend fun PointerInputScope.previewGestures(model: PreviewModel, scop
                 }
                 if (moved && startLayer != null && state.selectedId != startLayer.id) {
                     held = Offset.Zero
+                } else if (moved && parked) {
+                    // an object of a 3D scene only moves from its own page: a slip of the finger used to pull it out of the scene
+                    held = Offset.Zero
+                    if (!state.studioHintShown) { state.studioHintShown = true; state.studioHint++ }
                 } else if (moved && looking) {
                     gesture = HIDDEN
                     val by = pan + held
@@ -933,6 +945,34 @@ private fun SpaceToolButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
     Box(Modifier.size(32.dp).alpha(if (enabled) 1f else 0.4f).clickable(enabled = enabled, onClick = action), Alignment.Center) {
         Icon(icon, name, Modifier.size(18.dp), tint = if (on) Am.Accent else Color.White)
         HoldName(name)
+    }
+}
+
+/** how much of the full picture the preview draws; less makes heavy projects lighter to work on, and never changes the exported video */
+@Composable
+private fun PreviewQualityChip(state: EditorState, modifier: Modifier) {
+    var open by remember { mutableStateOf(false) }
+    val quality = state.settings.previewQuality
+    val light = quality != PreviewQuality.Full && quality != PreviewQuality.Auto
+    val name = stringResource(R.string.preview_quality)
+    val shape = RoundedCornerShape(13.dp)
+    Box(modifier.padding(10.dp)) {
+        Row(
+            Modifier.height(26.dp).clip(shape).background(Color(0xA6081420)).border(1.dp, if (light) Am.Accent.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.16f), shape)
+                .semantics { contentDescription = name }.clickable(role = androidx.compose.ui.semantics.Role.Button) { open = true }.padding(horizontal = 9.dp),
+            Arrangement.spacedBy(5.dp), Alignment.CenterVertically,
+        ) {
+            Canvas(Modifier.size(9.dp)) {
+                val cell = size.width / 2
+                for (i in 0..3) drawRect(if (light && i % 3 != 0) Am.Accent.copy(alpha = 0.35f) else if (light) Am.Accent else Color.White, Offset(i % 2 * cell, i / 2 * cell), Size(cell * 0.86f, cell * 0.86f))
+            }
+            Text(stringResource(quality.label), color = if (light) Am.AccentLit else Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        }
+        app.absentmotion.ui.theme.Presence(open) {
+            MenuPopup(DropOrRise, { open = false }) {
+                for (option in PreviewQuality.entries) MenuRow(stringResource(option.label), subText = option.about?.let { stringResource(it) }, trailing = if (option == quality) PanelIcons.Check else null) { open = false; state.settings.previewQuality = option }
+            }
+        }
     }
 }
 

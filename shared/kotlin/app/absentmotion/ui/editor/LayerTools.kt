@@ -1,5 +1,9 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.editor.withSoundFade
+import app.absentmotion.model.strayed
+import app.absentmotion.model.studioScene
+import app.absentmotion.model.withStudioPlaces
 import app.absentmotion.ui.editor.panels.textScale
 import androidx.compose.ui.unit.em
 import app.absentmotion.editor.openEasing
@@ -178,9 +182,11 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     val scope = rememberCoroutineScope()
     val ai = remember(state, context, scope) { app.absentmotion.ai.AiTools(context.applicationContext, state, scope) }
     if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
-    androidx.compose.runtime.LaunchedEffect(state.selectedId) { state.loopOpen = false; state.solidOpen = false }
+    androidx.compose.runtime.LaunchedEffect(state.selectedId) { state.loopOpen = false; state.solidOpen = false; state.soundTool = null }
     if (state.loopOpen) still?.let { LoopSheet(state, it) { state.loopOpen = false } }
     if (state.solidOpen) still?.let { SolidSheet(state, it) { state.solidOpen = false } }
+    if (state.soundTool == "silence") still?.let { SilenceSheet(state, it) { state.soundTool = null } }
+    if (state.soundTool == "duck") still?.let { DuckSheet(state, it) { state.soundTool = null } }
     if (properties) {
         ElementProperties(state, { properties = false }, modifier)
         return
@@ -364,8 +370,8 @@ internal fun LeadTool(icon: ImageVector, name: String, about: String, modifier: 
     ) {
         Box(Modifier.size(33.dp).background(Am.Accent, androidx.compose.foundation.shape.CircleShape), Alignment.Center) { androidx.compose.material3.Icon(icon, null, Modifier.size(20.dp), tint = Am.OnAccent) }
         Column(Modifier.weight(1f)) {
-            Text(name, color = Am.OnDark, fontSize = 12.5.sp, lineHeight = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(about, color = Am.OnDarkDim, fontSize = 9.5.sp, lineHeight = 11.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(name, color = Am.OnDark, fontSize = 12.5.sp, lineHeight = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(about, Modifier.padding(top = 1.dp), color = Am.OnDarkDim, fontSize = 9.sp, lineHeight = 10.5.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }
@@ -473,6 +479,11 @@ internal fun moreTools(state: EditorState, still: app.absentmotion.model.Layer?,
         if (app.absentmotion.platform.PlatformFeatures.ai && still?.mediaFill != null) Tile(AiTools) { openEffectBrowser(state, "ai") } else null,
         if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(CaptionTools) { state.playing = false; acts.captions() } else null,
         if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(ReverseTool, enabled = !reversing, active = still.reverseMark != null) { state.playing = false; acts.reverse() } else null,
+        if (video || kind == "audio") Tile(SilenceTool) { state.playing = false; state.soundTool = "silence" } else null,
+        if (video || kind == "audio") Tile(DuckTool) { state.playing = false; state.soundTool = "duck" } else null,
+        if (video || kind == "audio") Tile(FadeInTool) { state.editSelected { it.withSoundFade(true) } } else null,
+        if (video || kind == "audio") Tile(FadeOutTool) { state.editSelected { it.withSoundFade(false) } } else null,
+        if (still?.strayed == true) Tile(StudioBackTool) { state.edit { it.withStudioPlaces(still.studioScene) } } else null,
         if (video) Tile(BeatMarkersTool) { state.playing = false; state.beatMarkersOpen = true } else null,
         if (video) Tile(BeatLinkTool, active = still.beatLinks.isNotEmpty()) { state.playing = false; state.beatLinkOpen = true } else null,
         if (video) Tile(ScreenshotTool, enabled = !shooting) { state.playing = false; acts.screenshot() } else null,
@@ -505,6 +516,11 @@ private val CaptionTools = Tool(R.string.auto_captions, ChromeIcons.Captions, 19
 private val AiTools = Tool(R.string.ai, PanelIcons.Bot, 19.4f)
 private val BeatMarkersTool = Tool(R.string.beat_markers_title, AudioIcons.BeatMarker, 19.4f)
 private val BeatLinkTool = Tool(R.string.beat_link, AudioIcons.Beat, 19.4f)
+private val SilenceTool = Tool(R.string.silence_title, PanelIcons.Split, 19.4f)
+private val DuckTool = Tool(R.string.duck_title, AudioIcons.Speaker, 19.4f)
+private val FadeInTool = Tool(R.string.sound_fade_in, PanelIcons.FadeIn, 19.4f)
+private val FadeOutTool = Tool(R.string.sound_fade_out, PanelIcons.FadeOut, 19.4f)
+private val StudioBackTool = Tool(R.string.studio_back, ChromeIcons.Undo, 19.4f)
 private val LoopTool = Tool(R.string.loop, PanelIcons.Animate, 19.4f)
 private fun EditorState.openLayerEffect(id: String) {
     val layer = selected ?: return
@@ -572,10 +588,10 @@ internal fun ToolButton(tool: Tool, modifier: Modifier, enabled: Boolean = true,
             .then(if (enabled) Modifier.combinedClickable(press, LocalIndication.current, onLongClick = onLongClick, onClick = onClick) else Modifier),
     ) {
         menu?.invoke()
-        PanelIcon(tool.icon, if (active) Am.Accent else if (main) Am.AccentLit else Am.OnDark, Modifier.align(Alignment.TopCenter).offset(y = (tool.iconY - 12f).dp))
+        PanelIcon(tool.icon, if (active) Am.Accent else if (main) Am.AccentLit else Am.OnDark, Modifier.align(Alignment.TopCenter).offset(y = if (deskLayout) (tool.iconY - 12f).dp else 6.dp))
         val scale = textScale
         Text(
-            tool.text ?: stringResource(tool.label), Modifier.align(Alignment.TopCenter).offset(y = 32.dp).fillMaxWidth().height(if (deskLayout) 30.dp else if (scale > 1f) 26.dp else 24.dp).padding(horizontal = if (scale > 1f) 2.dp else 4.dp)
+            tool.text ?: stringResource(tool.label), Modifier.align(Alignment.TopCenter).offset(y = if (deskLayout) 32.dp else 30.dp).fillMaxWidth().height(if (deskLayout) 30.dp else 25.dp).padding(horizontal = if (scale > 1f) 2.dp else 4.dp)
                 .wrapContentHeight(Alignment.CenterVertically),
             color = ToolLabel, fontSize = if (deskLayout) 12.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
             lineHeight = if (scale > 1f) 1.15.em else if (deskLayout) 14.sp else 11.5.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,

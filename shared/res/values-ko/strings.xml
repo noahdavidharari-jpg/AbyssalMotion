@@ -316,9 +316,9 @@
     <string name="settings_level_high">높음</string>
     <string name="settings_level_ultra">최고</string>
     <string name="settings_preview_auto">자동</string>
-    <string name="settings_preview_full">전체</string>
-    <string name="settings_preview_half">절반</string>
-    <string name="settings_preview_quarter">1/4</string>
+    <string name="settings_preview_full">100%</string>
+    <string name="settings_preview_half">50%</string>
+    <string name="settings_preview_quarter">25%</string>
     <string name="settings_import_theme">테마 파일 가져오기…</string>
     <string name="settings_theme_read_failed">파일을 읽을 수 없습니다</string>
     <string name="settings_theme_open_failed">파일을 열 수 없습니다</string>
@@ -1891,7 +1891,6 @@
     <string name="speed_normal">일반</string>
     <string name="speed_curve">곡선</string>
     <string name="speed_remap">재매핑</string>
-    <string name="remap_about">각 시점에 표시할 클립의 순간을 선택하세요. 키프레임을 추가해 속도를 높이거나 화면을 멈추고, 역방향으로 재생할 수 있습니다. 시간 재매핑이 켜져 있는 동안 클립의 소리는 음소거됩니다.</string>
     <string name="remap_turn_on">시간 재매핑 켜기</string>
     <string name="remap_clip_time">클립 시간</string>
     <string name="remap_reverse">역방향</string>
