@@ -135,7 +135,9 @@ jobs:
       - name: Take the pictures
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          python3 tools/telas/fotos.py || true
+          pip install --break-system-packages -q pillow; sleep 45
+          python3 tools/telas/fotos.py > saida.txt 2>&1 || true
+          cp saida.txt fotos/ || true
           tail -30 emulator.log > fotos/emulator.txt || true
       - name: Keep the pictures
         run: |

@@ -15,7 +15,8 @@ def foto(name):
     global n
     n += 1; raw = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout
     p = f'{OUT}/{n:02d}-{name}'; open(p + '.png', 'wb').write(raw)
-    subprocess.run(['convert', p + '.png', '-resize', '720x', '-quality', '82', p + '.jpg']); os.remove(p + '.png') if os.path.exists(p + '.jpg') else None
+    from PIL import Image
+    im = Image.open(p + '.png').convert('RGB'); im.resize((720, im.height * 720 // im.width), Image.LANCZOS).save(p + '.jpg', quality=84); os.remove(p + '.png')
     say('foto', name)
 def tree():
     for _ in range(3):
@@ -35,7 +36,9 @@ def swipe(y0=1700, y1=500, x=540): sh(f'input swipe {x} {y0} {x} {y1} 300'); tim
 def start(*extra, wait=4): sh(f'am start -W -n {APP}/app.absentmotion.MainActivity ' + ' '.join(extra)); time.sleep(wait)
 def page(p, *extra, wait=2.5): sh(f'am start -n {APP}/app.absentmotion.MainActivity --activity-single-top --es page {p} ' + ' '.join(extra)); time.sleep(wait)
 def alive(what):
-    pid = sh(f'pidof {APP}').strip(); say(what, 'vivo' if pid else 'FECHOU'); return bool(pid)
+    pid = sh(f'pidof {APP}').strip(); say(what, 'vivo' if pid else 'FECHOU')
+    if not pid: say(adb('logcat', '-d', '-b', 'crash', '-t', '120')[-6000:])
+    return bool(pid)
 def words(): say('textos:', ' | '.join(x for e in tree().iter('node') for x in [(e.get('text') or e.get('content-desc') or '').strip()] if x)[:1500])
 exec(open(f'{HERE}/roteiro.py').read())
 open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in sh('logcat -d', 90).splitlines() if re.search(r'AM[A-Z][a-z]|AndroidRuntime|DEBUG  |libc  |lowmemory|lmkd|ActivityManager: (Process|Killing)', l))[-200000:])

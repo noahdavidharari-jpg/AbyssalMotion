@@ -19,7 +19,7 @@ big = '<scene title="Pesada" width="1080" height="1920" fps="30" totalTime="6000
   f'<light id="91" startTime="0" endTime="6000" type="directional" shadows="true"><transform><location value="540,400,-500"/><tilt value="-40,30"/></transform><property name="color" type="color" value="#ffb0c8ff"/></light></scene>'
 open('big.xml', 'w').write(big)
 for f in ('demo.xml', 'big.xml', f'{HERE}/video.mp4', f'{HERE}/foto.jpg'): adb('push', f, FILES + '/')
-start('--es onboarding done', wait=12); foto('abertura'); words()
+start('--es onboarding done', wait=12); alive('abertura'); foto('abertura'); words()
 for w in ('OK', 'Entendi', 'Continuar', 'Fechar'): tap(w)
 foto('inicio'); words()
 for t in ('Ferramentas', 'Modelos', 'Comunidade', 'Presets', 'Elementos'):
