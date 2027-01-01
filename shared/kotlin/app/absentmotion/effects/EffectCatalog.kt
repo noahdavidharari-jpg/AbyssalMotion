@@ -203,7 +203,7 @@ private fun packEffects(pack: JSONObject): List<EffectDefinition> {
 }
 
 /** names and settings of the packs' effects in another language: one short entry per effect, and the settings by their English word */
-internal class PackWords(json: JSONObject) {
+class PackWords(json: JSONObject) {
     private val effects = json.optJSONObject("effects") ?: JSONObject()
     private val words = json.optJSONObject("words") ?: JSONObject()
 
