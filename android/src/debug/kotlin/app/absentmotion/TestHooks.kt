@@ -59,6 +59,31 @@ internal object TestHooks {
         if (intent.getBooleanExtra("losegpu", false)) {
             activity.window.decorView.postDelayed({ activity.engine.simulateGpuLoss = true; state.frame = frame }, 2000)
         } else if (intent.hasExtra("frame")) state.frame = frame
+        open(activity, intent)
+    }
+
+    /** opens a page of the editor for a picture of it */
+    private fun open(activity: MainActivity, intent: Intent) {
+        val state = activity.editor ?: return
+        val page = intent.getStringExtra("page") ?: return
+        state.addOpen = false; state.cameraOpen = false; state.captionsOpen = false; state.historyOpen = false; state.presetsOpen = false
+        state.mediaBrowserOpen = false; state.onlineOpen = null; state.effectBrowserOpen = false; state.exportOpen = false
+        if (intent.hasExtra("select")) state.selectedId = intent.getLongExtra("select", 0L).takeIf { it > 0 }
+        intent.getStringExtra("panel")?.let { state.panel = app.absentmotion.editor.EditorPanel.valueOf(it) }
+        if (intent.hasExtra("effect")) state.effectIndex = intent.getIntExtra("effect", 0)
+        when (page) {
+            "add" -> state.addOpen = true
+            "camera" -> state.cameraOpen = true
+            "captions" -> state.captionsOpen = true
+            "history" -> state.historyOpen = true
+            "presets" -> state.presetsOpen = true
+            "media" -> state.mediaBrowserOpen = true
+            "online" -> state.onlineOpen = ""
+            "effects" -> state.effectBrowserOpen = true
+            "export" -> state.exportOpen = true
+            "play" -> state.playing = true
+            "studio" -> app.absentmotion.StudioActivity.open(activity)
+        }
     }
 
     private fun holdDecoder(activity: MainActivity, path: String, after: Long, ms: Long) {

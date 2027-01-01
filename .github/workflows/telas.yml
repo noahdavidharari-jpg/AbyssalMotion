@@ -1,0 +1,145 @@
+name: Telas do app
+
+# opens a test build in a virtual phone and keeps pictures of its pages in the branch telas-fotos
+on:
+  push:
+    branches: [telas]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telas
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_DIR: /opt/ccache
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 700M
+      GRADLE_USER_HOME: /opt/gradle-home
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 zstd python3 build-essential clang lld ccache ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Name what is built
+        id: what
+        run: |
+          git config --global --add safe.directory '*'
+          echo "key=$(git ls-tree -r HEAD -- android shared third_party build.gradle.kts gradle settings.gradle.kts version.properties | sha256sum | cut -c1-40)" >> "$GITHUB_OUTPUT"
+      - name: Look for this same app
+        id: app
+        uses: actions/cache@v4
+        with:
+          path: out
+          key: telas-apk-${{ steps.what.outputs.key }}
+      - name: Install the Android SDK
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Look for a saved Skia
+        if: steps.app.outputs.cache-hit != 'true'
+        id: skia
+        uses: actions/cache/restore@v4
+        with:
+          path: third_party/skia
+          key: skia-x64-${{ hashFiles('tools/build_skia.sh', 'tools/skia-args.gn', 'tools/skia_sync.py', 'tools/build_gn.sh', 'tools/skia-patches/**') }}
+      - name: Build Skia
+        if: steps.app.outputs.cache-hit != 'true' && steps.skia.outputs.cache-hit != 'true'
+        run: tools/build_skia.sh x64
+      - name: Save Skia for the next build
+        if: steps.app.outputs.cache-hit != 'true' && steps.skia.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: third_party/skia
+          key: ${{ steps.skia.outputs.cache-primary-key }}
+      - name: Look for the parts of the last build
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /opt/ccache
+            /opt/gradle-home/caches
+            /opt/gradle-home/wrapper
+          key: telas-parts-${{ github.run_id }}
+          restore-keys: telas-parts-
+      - name: Build the app
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          ./gradlew -PamAbi=x86_64 :app:assembleFossDebug --no-daemon --build-cache --stacktrace
+          mkdir -p out && cp android/build/outputs/apk/foss/debug/*.apk out/app.apk && ls -lh out
+      - name: Keep the parts for the next build
+        if: steps.app.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /opt/ccache
+            /opt/gradle-home/caches
+            /opt/gradle-home/wrapper
+          key: telas-parts-${{ github.run_id }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: app
+          path: out/app.apk
+          compression-level: 0
+          retention-days: 2
+
+  fotos:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+      - name: Start the phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$S/sdkmanager" --licenses > /dev/null || true
+          "$S/sdkmanager" --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
+          echo no | "$S/avdmanager" create avd -n fone -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+          printf 'hw.ramSize=6144\nhw.cpu.ncore=4\nvm.heapSize=512\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/fone.avd/config.ini
+          nohup "$ANDROID_HOME/emulator/emulator" -avd fone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -change-locale pt-BR > emulator.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          for i in $(seq 1 120); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.sdk
+      - name: Take the pictures
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 tools/telas/fotos.py || true
+          tail -30 emulator.log > fotos/emulator.txt || true
+      - name: Keep the pictures
+        run: |
+          cd fotos
+          git init -q -b telas-fotos
+          git add -A
+          git -c user.name=telas -c user.email=noreply@anthropic.com commit -qm "Telas $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" telas-fotos
