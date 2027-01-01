@@ -304,6 +304,7 @@ internal object TestHooks {
         if (intent.hasExtra("lowmemory")) intent.getBooleanExtra("lowmemory", false).let { low -> activity.memoryLow = { low } }
         intent.getStringExtra("crash")?.let { kind -> activity.window.decorView.postDelayed({ crash(activity, kind) }, 2000) }
         if (intent.getBooleanExtra("audiolog", false)) engine.audio?.log = true
+        intent.getStringExtra("quality")?.let { activity.settings.previewQuality = app.absentmotion.library.PreviewQuality.valueOf(it) }
         if (intent.hasExtra("previewCopies")) activity.settings.previewCopies = intent.getBooleanExtra("previewCopies", true)
         if (intent.hasExtra("mediaFfamp")) activity.settings.ffamp = intent.getBooleanExtra("mediaFfamp", false)
         if (intent.getBooleanExtra("effectcheck", false)) scope.launch {
