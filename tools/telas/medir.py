@@ -5,7 +5,9 @@ src = open(f'{HERE}/roteiro.py').read(); ns = dict(globals()); i, j = src.index(
 for f in os.listdir(f'{HERE}/camp'): adb('push', f'{HERE}/camp/{f}', FILES + '/', t=200)
 start('--es onboarding done', wait=12)
 for w in ('Continuar', 'Agora não'): tap(w)
-for name in ('camp', 'big', 'demo'):
+flat = re.sub(r'<model.*?</model>', '', demo, flags=re.S)
+open('plano.xml', 'w').write(flat); adb('push', 'plano.xml', FILES + '/')
+for name in ('camp', 'big', 'demo', 'plano'):
     for q in ('Full', 'Half', 'Quarter', 'Sixth'):
         sh('logcat -c'); sh(f'am force-stop {APP}')
         start(f'--es xml {FILES}/{name}.xml --es quality {q} --ei bench 6 --ez benchlive true', wait=35)
