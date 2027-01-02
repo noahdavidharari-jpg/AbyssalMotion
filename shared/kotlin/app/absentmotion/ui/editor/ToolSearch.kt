@@ -58,7 +58,7 @@ import app.absentmotion.editor.trimEnd
 import app.absentmotion.editor.trimStart
 import app.absentmotion.model.speedable
 import app.absentmotion.ui.editor.panels.dimmed
-import app.absentmotion.model.mediaFill
+import app.absentmotion.ui.adaptive.deskLayout
 import app.absentmotion.platform.sheetDialogProperties
 import app.absentmotion.ui.editor.effects.blockedCategory
 import app.absentmotion.ui.editor.effects.usable

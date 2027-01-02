@@ -201,6 +201,7 @@ import app.absentmotion.model.TimelineTracks
 import app.absentmotion.model.tracksTimeline
 import app.absentmotion.i18n.AppText
 import app.absentmotion.model.Layer
+import app.absentmotion.model.effects
 import app.absentmotion.model.isRoom
 import app.absentmotion.model.videoTiming
 import androidx.compose.foundation.background

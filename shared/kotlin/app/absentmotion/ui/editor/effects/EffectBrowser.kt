@@ -78,6 +78,7 @@ import app.absentmotion.effects.ModelEffects3d
 import app.absentmotion.effects.PresetFavouriteStore
 import app.absentmotion.effects.recommendedEffects
 import app.absentmotion.ui.editor.rightClick
+import app.absentmotion.model.EXPLODE_ID
 import app.absentmotion.model.Layer
 import app.absentmotion.model.addEffect
 import app.absentmotion.model.canAnimate

@@ -28,6 +28,7 @@ for t in ('Ferramentas', 'Modelos', 'Comunidade', 'Presets', 'Elementos'):
 start(f'--es xml {FILES}/demo.xml --ei frame 60', wait=14); alive('demo'); foto('editor'); words()
 for i, nome in ((1, 'video'), (3, 'texto'), (4, 'forma'), (5, 'modelo')):
     page('none', f'--el select {i} --es panel Tools'); foto('camada-' + nome); swipe(2150, 1500); foto('camada-' + nome + '-2')
+page('none', '--el select 4 --es panel Tools'); tap('Buscar ferramenta', 4); foto('busca'); sh('input tap 540 560'); time.sleep(1); sh('input text brilho'); time.sleep(4); foto('busca-brilho'); sh('input keyevent 4'); sh('input keyevent 4'); time.sleep(2)
 for p, i in (('Grade', 1), ('MoveTransform', 1), ('Speed', 1), ('Effects', 2), ('ColorFill', 4), ('BorderShadow', 4), ('Blending', 1), ('EditText', 3), ('Model', 5), ('Crop', 1)):
     page('none', f'--el select {i} --es panel {p}'); foto('painel-' + p)
 page('none', '--el select 2 --es panel Effects --ei effect 0'); foto('painel-efeito')
@@ -49,6 +50,8 @@ if os.path.isdir(f'{HERE}/camp'):
     for f in os.listdir(f'{HERE}/camp'): adb('push', f'{HERE}/camp/{f}', FILES + '/', t=200)
     start(f'--es xml {FILES}/demo.xml --ei frame 60', wait=12)
     page('import', f'--es file file://{FILES}/truck.glb', wait=14); alive('importar'); foto('modelo-pasta'); words(); say(sh('logcat -d -s AMTest AMMedia | tail -12'))
+    page('none', '--es panel Tools', wait=3); tap('Explodir partes', 6); foto('explodir'); words()
+    start(f'--es xml {FILES}/demo.xml --ei frame 60', wait=12); page('import', f'--es file file://{FILES}/truck.glb', wait=14)
     page('enter', wait=8); foto('modelo-pasta-dentro'); words()
     sh('input tap 540 620'); time.sleep(3); foto('modelo-pasta-parte')
     start(f'--es xml {FILES}/camp.xml --ei frame 40', wait=45); alive('acampamento'); foto('acampamento')
