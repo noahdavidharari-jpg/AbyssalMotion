@@ -1,0 +1,601 @@
+<scene title="x" width="720" height="720" exportWidth="720" exportHeight="720" precompose="dynamicResolution" bgcolor="#ff827e72" totalTime="8000" fps="24" depthOrder="true" amver="1002592" ffver="106" am="app.absentmotion" amplatform="android" retime="freeze" retimeAdaptFPS="false" depthSort="piece" modifiedTime="1798836208200">
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f1_Terreno.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f2_Chao_de_terra.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f3_Lago.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f4_Pedras_da_fogueira.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f5_Lenha.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f7_Barraca.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f8_Varetas_e_cordas.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f9_Tronco_de_sentar.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f10_Tronco_de_sentar_2.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f11_Caixote.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f12_Lanterna.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/f19_Manta_xadrez.glb" />
+  <media uri="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" />
+  <model id="68899349" label="Terreno" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o16sr" src="file:/sdcard/Android/data/app.abyssalmotion/files/f1_Terreno.glb" look="real" studioAt="355.359985,183.279999,10.640000,0.000000,0.000000,0.000000,1.000000,1.000000,2921.250000,1.000000">
+    <transform>
+      <location value="355.359985,183.279999,10.640000" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="2921.250000" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899350" label="Chão de terra" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o2uf8" src="file:/sdcard/Android/data/app.abyssalmotion/files/f2_Chao_de_terra.glb" look="real" noShadow="true" studioAt="355.359985,403.910004,10.640000,0.000000,0.000000,0.000000,1.000000,1.000000,242.759995,1.000000">
+    <transform>
+      <location value="355.359985,403.910004,10.640000" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="242.759995" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899351" label="Lago" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o322f" src="file:/sdcard/Android/data/app.abyssalmotion/files/f3_Lago.glb" look="real" noShadow="true" studioAt="-73.790001,421.470001,582.830017,0.000000,0.000000,0.000000,1.000000,1.000000,525.979980,1.000000">
+    <transform>
+      <location value="-73.790001,421.470001,582.830017" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="525.979980" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+    <property name="mat.0.moveX" type="float">
+      <kf t="0.000000" v="0.000000" />
+      <kf t="0.994750" v="-0.079580" />
+    </property>
+    <property name="mat.0.moveY" type="float">
+      <kf t="0.000000" v="0.000000" />
+      <kf t="0.994750" v="-0.047750" />
+    </property>
+  </model>
+  <model id="68899352" label="Pedras da fogueira" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o4lnn" src="file:/sdcard/Android/data/app.abyssalmotion/files/f4_Pedras_da_fogueira.glb" look="real" studioAt="355.660004,399.070007,9.420000,0.000000,0.000000,0.000000,1.000000,1.000000,59.200001,1.000000">
+    <transform>
+      <location value="355.660004,399.070007,9.420000" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="59.200001" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899353" label="Lenha" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o5iik" src="file:/sdcard/Android/data/app.abyssalmotion/files/f5_Lenha.glb" look="real" studioAt="355.359985,388.850006,10.590000,0.000000,0.000000,0.000000,1.000000,1.000000,26.360001,1.000000">
+    <transform>
+      <location value="355.359985,388.850006,10.590000" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="26.360001" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899355" label="Barraca" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o71em" src="file:/sdcard/Android/data/app.abyssalmotion/files/f7_Barraca.glb" look="real" studioAt="182.100006,364.820007,-21.850000,-180.000000,-180.000000,79.389000,1.000000,1.000000,111.150002,1.000000">
+    <transform>
+      <location value="182.100006,364.820007,-21.850000" />
+      <rotation value="-180.000000" />
+      <tilt value="-180.000000,79.389000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="111.150002" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899356" label="Varetas e cordas" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o8xpd" src="file:/sdcard/Android/data/app.abyssalmotion/files/f8_Varetas_e_cordas.glb" look="real" studioAt="172.229996,364.010010,-23.700001,-180.000000,-180.000000,79.389000,1.000000,1.000000,140.559998,1.000000">
+    <transform>
+      <location value="172.229996,364.010010,-23.700001" />
+      <rotation value="-180.000000" />
+      <tilt value="-180.000000,79.389000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="140.559998" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899357" label="Tronco de sentar" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o9tf7" src="file:/sdcard/Android/data/app.abyssalmotion/files/f9_Tronco_de_sentar.glb" look="real" studioAt="455.529999,394.029999,87.900002,0.000000,0.000000,51.566002,1.000000,1.000000,49.950001,1.000000">
+    <transform>
+      <location value="455.529999,394.029999,87.900002" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,51.566002" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="49.950001" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899358" label="Tronco de sentar 2" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="oauwz" src="file:/sdcard/Android/data/app.abyssalmotion/files/f10_Tronco_de_sentar_2.glb" look="real" studioAt="283.859985,394.029999,-100.970001,0.000000,0.000000,-20.054001,1.000000,1.000000,49.950001,1.000000">
+    <transform>
+      <location value="283.859985,394.029999,-100.970001" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,-20.054001" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="49.950001" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899359" label="Caixote" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="obkc6" src="file:/sdcard/Android/data/app.abyssalmotion/files/f11_Caixote.glb" look="real" studioAt="238.059998,392.279999,-112.379997,0.000000,0.000000,17.188999,1.000000,1.000000,23.160000,1.000000">
+    <transform>
+      <location value="238.059998,392.279999,-112.379997" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,17.188999" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="23.160000" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899360" label="Lanterna" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="oc7dr" src="file:/sdcard/Android/data/app.abyssalmotion/files/f12_Lanterna.glb" look="real" studioAt="238.059998,371.970001,-112.379997,0.000000,0.000000,0.000000,1.000000,1.000000,9.090000,1.000000">
+    <transform>
+      <location value="238.059998,371.970001,-112.379997" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="9.090000" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <model id="68899367" label="Manta xadrez" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="osie7" src="file:/sdcard/Android/data/app.abyssalmotion/files/f19_Manta_xadrez.glb" look="real" studioAt="454.350006,392.989990,88.709999,0.000000,0.000000,51.566002,1.000000,1.000000,39.970001,1.000000">
+    <transform>
+      <location value="454.350006,392.989990,88.709999" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,51.566002" />
+      <scale value="1.000000,1.000000" />
+    </transform>
+    <property name="size" type="float" value="39.970001" />
+    <property name="lightAngle" type="float" value="135.000000" />
+    <property name="ambient" type="float" value="0.350000" />
+    <property name="intensity" type="float" value="1.000000" />
+    <property name="spin" type="float" value="0.000000" />
+  </model>
+  <light id="68899375" label="Luz da lanterna" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o14yu9" type="point" studioTint="#ffffb85c" studioAt="k863788c4">
+    <transform>
+      <location value="238.059998,372.829987,-112.379997" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+    </transform>
+    <property name="color" type="color" value="#ffffb85c" />
+    <property name="intensity" type="float">
+      <kf t="0.000000" v="2.558000" />
+      <kf t="0.010375" v="2.482000" />
+      <kf t="0.015625" v="2.398000" />
+      <kf t="0.020875" v="2.487000" />
+      <kf t="0.026000" v="2.518000" />
+      <kf t="0.036500" v="2.533000" />
+      <kf t="0.041625" v="2.521000" />
+      <kf t="0.046875" v="2.389000" />
+      <kf t="0.052125" v="2.333000" />
+      <kf t="0.057250" v="2.326000" />
+      <kf t="0.062500" v="2.286000" />
+      <kf t="0.067750" v="2.272000" />
+      <kf t="0.072875" v="2.341000" />
+      <kf t="0.083375" v="2.409000" />
+      <kf t="0.088500" v="2.326000" />
+      <kf t="0.099000" v="2.216000" />
+      <kf t="0.104125" v="2.207000" />
+      <kf t="0.109375" v="2.284000" />
+      <kf t="0.114625" v="2.278000" />
+      <kf t="0.119750" v="2.352000" />
+      <kf t="0.125000" v="2.363000" />
+      <kf t="0.130250" v="2.400000" />
+      <kf t="0.151000" v="2.215000" />
+      <kf t="0.156250" v="2.318000" />
+      <kf t="0.171875" v="2.324000" />
+      <kf t="0.177125" v="2.363000" />
+      <kf t="0.182250" v="2.371000" />
+      <kf t="0.187500" v="2.336000" />
+      <kf t="0.192750" v="2.338000" />
+      <kf t="0.197875" v="2.393000" />
+      <kf t="0.208375" v="2.389000" />
+      <kf t="0.213500" v="2.407000" />
+      <kf t="0.218750" v="2.380000" />
+      <kf t="0.224000" v="2.242000" />
+      <kf t="0.229125" v="2.228000" />
+      <kf t="0.234375" v="2.178000" />
+      <kf t="0.239625" v="2.257000" />
+      <kf t="0.260375" v="2.437000" />
+      <kf t="0.265625" v="2.405000" />
+      <kf t="0.276000" v="2.485000" />
+      <kf t="0.286500" v="2.369000" />
+      <kf t="0.291625" v="2.380000" />
+      <kf t="0.296875" v="2.461000" />
+      <kf t="0.307250" v="2.390000" />
+      <kf t="0.317750" v="2.446000" />
+      <kf t="0.322875" v="2.427000" />
+      <kf t="0.328125" v="2.348000" />
+      <kf t="0.333375" v="2.236000" />
+      <kf t="0.338500" v="2.365000" />
+      <kf t="0.343750" v="2.382000" />
+      <kf t="0.349000" v="2.438000" />
+      <kf t="0.359375" v="2.369000" />
+      <kf t="0.364625" v="2.277000" />
+      <kf t="0.375000" v="2.347000" />
+      <kf t="0.380250" v="2.276000" />
+      <kf t="0.385375" v="2.292000" />
+      <kf t="0.390625" v="2.397000" />
+      <kf t="0.401000" v="2.260000" />
+      <kf t="0.406250" v="2.374000" />
+      <kf t="0.416625" v="2.349000" />
+      <kf t="0.421875" v="2.288000" />
+      <kf t="0.432250" v="2.215000" />
+      <kf t="0.442750" v="2.177000" />
+      <kf t="0.447875" v="2.314000" />
+      <kf t="0.453125" v="2.313000" />
+      <kf t="0.463500" v="2.258000" />
+      <kf t="0.468750" v="2.325000" />
+      <kf t="0.479125" v="2.504000" />
+      <kf t="0.494750" v="2.410000" />
+      <kf t="0.500000" v="2.355000" />
+      <kf t="0.510375" v="2.380000" />
+      <kf t="0.515625" v="2.262000" />
+      <kf t="0.520875" v="2.290000" />
+      <kf t="0.526000" v="2.347000" />
+      <kf t="0.531250" v="2.363000" />
+      <kf t="0.536500" v="2.400000" />
+      <kf t="0.541625" v="2.461000" />
+      <kf t="0.546875" v="2.473000" />
+      <kf t="0.552125" v="2.441000" />
+      <kf t="0.557250" v="2.318000" />
+      <kf t="0.562500" v="2.355000" />
+      <kf t="0.572875" v="2.325000" />
+      <kf t="0.583375" v="2.361000" />
+      <kf t="0.588500" v="2.313000" />
+      <kf t="0.593750" v="2.288000" />
+      <kf t="0.599000" v="2.405000" />
+      <kf t="0.604125" v="2.308000" />
+      <kf t="0.609375" v="2.276000" />
+      <kf t="0.614625" v="2.355000" />
+      <kf t="0.619750" v="2.293000" />
+      <kf t="0.625000" v="2.334000" />
+      <kf t="0.630250" v="2.269000" />
+      <kf t="0.635375" v="2.246000" />
+      <kf t="0.640625" v="2.244000" />
+      <kf t="0.645875" v="2.252000" />
+      <kf t="0.651000" v="2.325000" />
+      <kf t="0.656250" v="2.496000" />
+      <kf t="0.661500" v="2.499000" />
+      <kf t="0.666625" v="2.525000" />
+      <kf t="0.671875" v="2.368000" />
+      <kf t="0.677125" v="2.323000" />
+      <kf t="0.682250" v="2.314000" />
+      <kf t="0.692750" v="2.399000" />
+      <kf t="0.697875" v="2.376000" />
+      <kf t="0.703125" v="2.399000" />
+      <kf t="0.713500" v="2.314000" />
+      <kf t="0.724000" v="2.371000" />
+      <kf t="0.729125" v="2.365000" />
+      <kf t="0.734375" v="2.388000" />
+      <kf t="0.739625" v="2.351000" />
+      <kf t="0.744750" v="2.422000" />
+      <kf t="0.750000" v="2.464000" />
+      <kf t="0.755250" v="2.414000" />
+      <kf t="0.760375" v="2.332000" />
+      <kf t="0.765625" v="2.333000" />
+      <kf t="0.776000" v="2.248000" />
+      <kf t="0.781250" v="2.363000" />
+      <kf t="0.791625" v="2.493000" />
+      <kf t="0.802125" v="2.369000" />
+      <kf t="0.807250" v="2.337000" />
+      <kf t="0.812500" v="2.351000" />
+      <kf t="0.822875" v="2.338000" />
+      <kf t="0.828125" v="2.246000" />
+      <kf t="0.833375" v="2.223000" />
+      <kf t="0.838500" v="2.232000" />
+      <kf t="0.849000" v="2.172000" />
+      <kf t="0.859375" v="2.246000" />
+      <kf t="0.864625" v="2.364000" />
+      <kf t="0.869750" v="2.452000" />
+      <kf t="0.875000" v="2.475000" />
+      <kf t="0.880250" v="2.454000" />
+      <kf t="0.885375" v="2.366000" />
+      <kf t="0.890625" v="2.213000" />
+      <kf t="0.895875" v="2.250000" />
+      <kf t="0.901000" v="2.232000" />
+      <kf t="0.906250" v="2.447000" />
+      <kf t="0.911500" v="2.434000" />
+      <kf t="0.916625" v="2.379000" />
+      <kf t="0.921875" v="2.365000" />
+      <kf t="0.927125" v="2.320000" />
+      <kf t="0.932250" v="2.384000" />
+      <kf t="0.937500" v="2.390000" />
+      <kf t="0.942750" v="2.469000" />
+      <kf t="0.947875" v="2.435000" />
+      <kf t="0.953125" v="2.507000" />
+      <kf t="0.968750" v="2.453000" />
+      <kf t="0.974000" v="2.499000" />
+      <kf t="0.979125" v="2.395000" />
+      <kf t="0.984375" v="2.358000" />
+      <kf t="0.989625" v="2.348000" />
+      <kf t="0.994750" v="2.375000" />
+    </property>
+    <property name="falloff" type="float" value="100.000000" />
+    <property name="shadowStrength" type="float" value="0.850000" />
+    <property name="shadowSoftness" type="float" value="10.000000" />
+  </light>
+  <light id="68899376" label="Luz da fogueira" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o13n15" type="point" shadows="true" studioTint="#ffff8236" studioAt="kb5833d8c">
+    <transform>
+      <location value="355.359985,372.829987,10.640000" />
+      <rotation value="0.000000" />
+      <tilt value="0.000000,0.000000" />
+    </transform>
+    <property name="color" type="color" value="#ffff8236" />
+    <property name="intensity" type="float">
+      <kf t="0.000000" v="4.000000" />
+      <kf t="0.005250" v="3.579000" />
+      <kf t="0.010375" v="3.389000" />
+      <kf t="0.015625" v="3.259000" />
+      <kf t="0.020875" v="3.827000" />
+      <kf t="0.026000" v="3.751000" />
+      <kf t="0.031250" v="3.739000" />
+      <kf t="0.036500" v="3.482000" />
+      <kf t="0.041625" v="2.597000" />
+      <kf t="0.046875" v="2.600000" />
+      <kf t="0.052125" v="2.327000" />
+      <kf t="0.057250" v="2.314000" />
+      <kf t="0.062500" v="2.866000" />
+      <kf t="0.067750" v="2.975000" />
+      <kf t="0.072875" v="2.665000" />
+      <kf t="0.078125" v="2.291000" />
+      <kf t="0.083375" v="1.791000" />
+      <kf t="0.088500" v="2.033000" />
+      <kf t="0.093750" v="2.223000" />
+      <kf t="0.099000" v="2.650000" />
+      <kf t="0.104125" v="2.798000" />
+      <kf t="0.109375" v="3.025000" />
+      <kf t="0.114625" v="2.606000" />
+      <kf t="0.119750" v="2.300000" />
+      <kf t="0.125000" v="1.868000" />
+      <kf t="0.130250" v="2.522000" />
+      <kf t="0.135375" v="2.431000" />
+      <kf t="0.140625" v="2.440000" />
+      <kf t="0.145875" v="2.752000" />
+      <kf t="0.151000" v="2.868000" />
+      <kf t="0.156250" v="2.633000" />
+      <kf t="0.161500" v="2.692000" />
+      <kf t="0.166625" v="2.918000" />
+      <kf t="0.171875" v="2.905000" />
+      <kf t="0.177125" v="3.024000" />
+      <kf t="0.182250" v="2.905000" />
+      <kf t="0.187500" v="2.062000" />
+      <kf t="0.192750" v="1.880000" />
+      <kf t="0.197875" v="1.994000" />
+      <kf t="0.203125" v="2.247000" />
+      <kf t="0.208375" v="2.703000" />
+      <kf t="0.218750" v="3.199000" />
+      <kf t="0.224000" v="3.138000" />
+      <kf t="0.229125" v="3.571000" />
+      <kf t="0.234375" v="3.162000" />
+      <kf t="0.239625" v="2.791000" />
+      <kf t="0.244750" v="3.115000" />
+      <kf t="0.250000" v="3.469000" />
+      <kf t="0.255250" v="3.007000" />
+      <kf t="0.260375" v="3.160000" />
+      <kf t="0.265625" v="3.283000" />
+      <kf t="0.270875" v="3.046000" />
+      <kf t="0.276000" v="2.205000" />
+      <kf t="0.281250" v="2.642000" />
+      <kf t="0.286500" v="2.917000" />
+      <kf t="0.291625" v="3.153000" />
+      <kf t="0.296875" v="3.126000" />
+      <kf t="0.302125" v="2.458000" />
+      <kf t="0.307250" v="2.475000" />
+      <kf t="0.312500" v="2.701000" />
+      <kf t="0.317750" v="2.038000" />
+      <kf t="0.322875" v="2.731000" />
+      <kf t="0.328125" v="3.174000" />
+      <kf t="0.333375" v="2.035000" />
+      <kf t="0.338500" v="2.867000" />
+      <kf t="0.343750" v="2.570000" />
+      <kf t="0.349000" v="2.616000" />
+      <kf t="0.354125" v="2.228000" />
+      <kf t="0.359375" v="1.913000" />
+      <kf t="0.364625" v="1.762000" />
+      <kf t="0.369750" v="1.767000" />
+      <kf t="0.375000" v="2.496000" />
+      <kf t="0.385375" v="2.241000" />
+      <kf t="0.390625" v="2.567000" />
+      <kf t="0.395875" v="3.287000" />
+      <kf t="0.401000" v="3.693000" />
+      <kf t="0.406250" v="3.352000" />
+      <kf t="0.411500" v="3.103000" />
+      <kf t="0.416625" v="2.751000" />
+      <kf t="0.421875" v="2.908000" />
+      <kf t="0.427125" v="2.681000" />
+      <kf t="0.432250" v="2.380000" />
+      <kf t="0.437500" v="2.602000" />
+      <kf t="0.442750" v="2.802000" />
+      <kf t="0.447875" v="3.109000" />
+      <kf t="0.453125" v="3.441000" />
+      <kf t="0.458375" v="3.438000" />
+      <kf t="0.463500" v="2.616000" />
+      <kf t="0.468750" v="2.751000" />
+      <kf t="0.474000" v="2.661000" />
+      <kf t="0.479125" v="2.543000" />
+      <kf t="0.484375" v="2.838000" />
+      <kf t="0.494750" v="2.341000" />
+      <kf t="0.500000" v="3.026000" />
+      <kf t="0.505250" v="2.146000" />
+      <kf t="0.510375" v="2.605000" />
+      <kf t="0.515625" v="2.408000" />
+      <kf t="0.520875" v="2.622000" />
+      <kf t="0.526000" v="2.187000" />
+      <kf t="0.531250" v="2.062000" />
+      <kf t="0.536500" v="2.139000" />
+      <kf t="0.541625" v="2.382000" />
+      <kf t="0.546875" v="3.617000" />
+      <kf t="0.552125" v="3.573000" />
+      <kf t="0.557250" v="3.461000" />
+      <kf t="0.562500" v="2.471000" />
+      <kf t="0.567750" v="2.506000" />
+      <kf t="0.572875" v="2.719000" />
+      <kf t="0.578125" v="3.007000" />
+      <kf t="0.583375" v="3.160000" />
+      <kf t="0.593750" v="2.436000" />
+      <kf t="0.599000" v="2.668000" />
+      <kf t="0.604125" v="2.859000" />
+      <kf t="0.614625" v="2.742000" />
+      <kf t="0.619750" v="2.982000" />
+      <kf t="0.625000" v="3.419000" />
+      <kf t="0.630250" v="2.922000" />
+      <kf t="0.635375" v="2.652000" />
+      <kf t="0.640625" v="2.815000" />
+      <kf t="0.645875" v="2.032000" />
+      <kf t="0.651000" v="2.802000" />
+      <kf t="0.656250" v="3.313000" />
+      <kf t="0.661500" v="3.527000" />
+      <kf t="0.666625" v="2.979000" />
+      <kf t="0.671875" v="2.681000" />
+      <kf t="0.677125" v="2.725000" />
+      <kf t="0.682250" v="2.690000" />
+      <kf t="0.687500" v="2.286000" />
+      <kf t="0.692750" v="1.928000" />
+      <kf t="0.697875" v="1.963000" />
+      <kf t="0.703125" v="1.860000" />
+      <kf t="0.708375" v="1.600000" />
+      <kf t="0.713500" v="2.202000" />
+      <kf t="0.718750" v="2.502000" />
+      <kf t="0.724000" v="3.228000" />
+      <kf t="0.729125" v="3.491000" />
+      <kf t="0.734375" v="3.197000" />
+      <kf t="0.739625" v="2.442000" />
+      <kf t="0.744750" v="2.049000" />
+      <kf t="0.750000" v="2.028000" />
+      <kf t="0.755250" v="3.319000" />
+      <kf t="0.765625" v="2.855000" />
+      <kf t="0.770875" v="2.904000" />
+      <kf t="0.776000" v="2.906000" />
+      <kf t="0.781250" v="2.968000" />
+      <kf t="0.786500" v="3.459000" />
+      <kf t="0.791625" v="3.305000" />
+      <kf t="0.796875" v="3.746000" />
+      <kf t="0.802125" v="3.436000" />
+      <kf t="0.807250" v="3.352000" />
+      <kf t="0.812500" v="3.641000" />
+      <kf t="0.817750" v="2.535000" />
+      <kf t="0.822875" v="2.735000" />
+      <kf t="0.828125" v="2.669000" />
+      <kf t="0.833375" v="3.566000" />
+      <kf t="0.838500" v="3.203000" />
+      <kf t="0.843750" v="2.975000" />
+      <kf t="0.849000" v="2.993000" />
+      <kf t="0.854125" v="2.398000" />
+      <kf t="0.864625" v="2.804000" />
+      <kf t="0.869750" v="2.730000" />
+      <kf t="0.875000" v="2.543000" />
+      <kf t="0.880250" v="2.115000" />
+      <kf t="0.885375" v="1.651000" />
+      <kf t="0.890625" v="2.053000" />
+      <kf t="0.895875" v="2.225000" />
+      <kf t="0.901000" v="2.178000" />
+      <kf t="0.911500" v="2.649000" />
+      <kf t="0.916625" v="2.967000" />
+      <kf t="0.921875" v="2.902000" />
+      <kf t="0.927125" v="2.614000" />
+      <kf t="0.932250" v="2.209000" />
+      <kf t="0.937500" v="2.877000" />
+      <kf t="0.942750" v="3.030000" />
+      <kf t="0.947875" v="2.602000" />
+      <kf t="0.953125" v="2.365000" />
+      <kf t="0.958375" v="2.800000" />
+      <kf t="0.963500" v="2.910000" />
+      <kf t="0.968750" v="3.071000" />
+      <kf t="0.974000" v="2.914000" />
+      <kf t="0.979125" v="2.269000" />
+      <kf t="0.984375" v="2.016000" />
+      <kf t="0.989625" v="1.794000" />
+      <kf t="0.994750" v="1.531000" />
+    </property>
+    <property name="falloff" type="float" value="67.413101" />
+    <property name="shadowStrength" type="float" value="0.850000" />
+    <property name="shadowSoftness" type="float" value="10.000000" />
+  </light>
+  <light id="68899377" label="Sol" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o121ea" type="directional" shadows="true" studioTint="#ffffb27a" studioAt="-96.220001,364.399994,74.099998,-180.000000,-175.000000,-82.000000,1.000000,1.000000,1.000000,0.735000">
+    <transform>
+      <location value="-96.220001,364.399994,74.099998" />
+      <rotation value="-180.000000" />
+      <tilt value="-175.000000,-82.000000" />
+    </transform>
+    <property name="color" type="color" value="#ffffb27a" />
+    <property name="intensity" type="float" value="0.735000" />
+    <property name="shadowStrength" type="float" value="0.850000" />
+    <property name="shadowSoftness" type="float" value="10.000000" />
+  </light>
+  <camera id="68899380" label="Câmera" startTime="0" endTime="8000" studio="file:/sdcard/Android/data/app.abyssalmotion/files/cena.cena3d" studioScene="mydgmgn9ycr3wj" studioPart="o166vq" type="perspective" studioAt="kdb6c294c">
+    <transform>
+      <location>
+        <kf t="0.000000" v="767.340027,315.609985,-470.010010" />
+        <kf t="0.057250" v="765.909973,315.750000,-469.459991" />
+        <kf t="0.088500" v="764.010010,315.929993,-468.730011" />
+        <kf t="0.119750" v="761.390015,316.179993,-467.720001" />
+        <kf t="0.182250" v="754.179993,316.880005,-464.950012" />
+        <kf t="0.250000" v="743.869995,317.869995,-460.980011" />
+        <kf t="0.307250" v="733.520020,318.859985,-457.000000" />
+        <kf t="0.375000" v="719.859985,320.179993,-451.739990" />
+        <kf t="0.578125" v="675.000000,324.489990,-434.489990" />
+        <kf t="0.651000" v="659.580017,325.970001,-428.559998" />
+        <kf t="0.724000" v="645.640015,327.309998,-423.200012" />
+        <kf t="0.786500" v="635.409973,328.299988,-419.260010" />
+        <kf t="0.843750" v="627.820007,329.029999,-416.339996" />
+        <kf t="0.895875" v="622.690002,329.519989,-414.369995" />
+        <kf t="0.947875" v="619.530029,329.820007,-413.160004" />
+        <kf t="0.994750" v="618.570007,329.920013,-412.790009" />
+      </location>
+      <rotation value="0.000000" />
+      <tilt>
+        <kf t="0.000000" v="4.082000,40.914001" />
+        <kf t="0.062500" v="4.078000,40.842999" />
+        <kf t="0.125000" v="4.067000,40.638000" />
+        <kf t="0.192750" v="4.046000,40.284000" />
+        <kf t="0.260375" v="4.019000,39.806000" />
+        <kf t="0.333375" v="3.982000,39.172001" />
+        <kf t="0.416625" v="3.931000,38.323002" />
+        <kf t="0.494750" v="3.878000,37.436001" />
+        <kf t="0.687500" v="3.735000,35.140999" />
+        <kf t="0.786500" v="3.669000,34.105999" />
+        <kf t="0.843750" v="3.638000,33.625000" />
+        <kf t="0.895875" v="3.616000,33.293999" />
+        <kf t="0.947875" v="3.602000,33.087002" />
+        <kf t="0.994750" v="3.598000,33.023998" />
+      </tilt>
+    </transform>
+    <fov value="36.000000" />
+    <focus-blur enabled="false">
+      <strength value="0.500000" />
+      <depth-of-field value="47.000999" />
+      <distance value="470.010010" />
+    </focus-blur>
+    <fog enabled="true">
+      <color value="#ff827e72" />
+      <near-z value="841.500000" />
+      <far-z value="5385.399902" />
+    </fog>
+  </camera>
+</scene>
