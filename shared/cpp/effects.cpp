@@ -2471,7 +2471,8 @@ std::string EffectRuntime::load(const std::string& xml) {
         d.timed = id == "absent.volumetricclouds";
         if (pieces3d::IsEffect(id) || scenes3d::IsEffect(id)) NoteOrientedEffect(id);
     } else {
-        d.shrinks = added;
+        // effects that are not known to take their settings at another size are drawn smaller with the coordinates they expect
+        d.shrinks = added || !ZoomSafe().count(id);
         const auto compile = [added, &d](const char* text, sk_sp<SkRuntimeEffect>* out) {
             auto result = SkRuntimeEffect::MakeForShader(SkString(text));
             if (!result.effect && std::strstr(text, "sample")) {

@@ -1706,7 +1706,7 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
         SetFastShutterBlur(!fAccurateBlur);
         SetPreviewSettle(fAccurateBlur ? &settle : nullptr);
         SetSpaceView(fSpaceView);
-        SetSmallEffects(fMoving);
+        SetSmallEffects(fMoving || (view.pixelDivisor > 1 && !fAccurateBlur));
         SetShownMedia(follow ? &fShownMedia : nullptr);
         const float fix = view.madeFor > 0 && std::abs(target->width - view.madeFor) > 1 ? (float)target->width / view.madeFor : 1.0f;
         PreviewOptions fitted = view;
