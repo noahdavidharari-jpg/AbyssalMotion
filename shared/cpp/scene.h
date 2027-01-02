@@ -270,6 +270,9 @@ struct Layer {
     Camera camera;
     std::string lightType;
     bool castsShadows = false, throwsShadow = true, shadowOnly = false, foggy = true;
+    bool nudged = false;  // pushed away from its place by a group that comes apart
+    SkV3 nudge{0, 0, 0};
+    float nudgeTurn = 0;
     bool roomy = false;  // a group whose layers stand in the 3D space around it, and the layers that came out of one
     int sprites = 0;
     std::vector<std::pair<int, uint32_t>> tints;
@@ -556,6 +559,7 @@ struct Shifted {
 struct LayerEffects;
 bool SelectionQuad(const Scene& scene, const Layer& layer, double timeMs, SkPoint corners[4], const LayerEffects* effects = nullptr);
 bool ContentIconBounds(const Layer& layer, SkRect* bounds);
+bool DrawSolidIcon(SkCanvas* canvas, const Layer& layer, int size, const MediaPictures& pictures);
 void DrawContentIcon(SkCanvas* canvas, const Layer& layer, const MediaPictures& pictures);
 void DrawLayerList(SkCanvas* canvas, const Scene& scene, const std::vector<Layer>& layers, double timeMs, const MediaPictures& pictures);
 

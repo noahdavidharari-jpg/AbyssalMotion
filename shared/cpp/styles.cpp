@@ -281,6 +281,11 @@ Placement OwnAt(const Layer& l, double timeMs) {
     const float tx = l.tilt.get(0, t, 0), ty = l.tilt.get(1, t, 0);
     if (tx != 0 || ty != 0) p.tilt = Tilted(tx, ty);
     ApplyMotion(l, timeMs, &p);
+    if (l.nudged) {
+        p.location += {l.nudge.x, l.nudge.y};
+        p.z += l.nudge.z;
+        p.rotation += l.nudgeTurn;
+    }
     return p;
 }
 
@@ -785,6 +790,50 @@ double DrawnTime(const Layer& group, double timeMs) {
     return NestedTime(group, std::max((double)group.startTime, std::min(timeMs, (double)group.endTime)));
 }
 
+// what is in a group, with each part moved away from the middle of them all when the group comes apart
+const std::vector<Layer>& PartsOf(const Layer& group, double timeMs, std::vector<Layer>* storage) {
+    const std::vector<Layer>& inner = group.inner();
+    const auto found = std::find_if(group.effects.begin(), group.effects.end(), [](const LayerEffect& e) { return !e.hidden && e.id == "absent.explodeparts"; });
+    if (found == group.effects.end() || inner.empty()) return inner;
+    const LayerEffect& e = *found;
+    const float t = group.localTime(timeMs);
+    const float distance = Setting(e, "distance", t, 0.8f), turn = Setting(e, "turn", t, 0), uneven = std::clamp(Setting(e, "uneven", t, 0), 0.0f, 1.0f);
+    const float progress = std::clamp(Setting(e, "progress", t, 1), 0.0f, 1.0f), order = std::clamp(Setting(e, "order", t, 0), 0.0f, 0.95f);
+    const SkV3 along = {Setting(e, "across", t, 1), Setting(e, "upright", t, 1), Setting(e, "deep", t, 1)};
+    if (progress == 0 || (distance == 0 && turn == 0)) return inner;
+    struct Part { size_t at; SkV3 place; float far; };
+    std::vector<Part> parts;
+    SkV3 low{INFINITY, INFINITY, INFINITY}, high{-INFINITY, -INFINITY, -INFINITY};
+    for (size_t i = 0; i < inner.size(); i++) {
+        const Layer& c = inner[i];
+        if (c.parent || c.kind == "camera" || c.kind == "light" || c.kind == "audio") continue;
+        const SkV3 place{c.location.get(0, 0, 0), c.location.get(1, 0, 0), c.location.get(2, 0, 0)};
+        low = {std::min(low.x, place.x), std::min(low.y, place.y), std::min(low.z, place.z)};
+        high = {std::max(high.x, place.x), std::max(high.y, place.y), std::max(high.z, place.z)};
+        parts.push_back({i, place, 0});
+    }
+    if (parts.size() < 2) return inner;
+    const SkV3 middle = (low + high) * 0.5f;
+    for (Part& p : parts) p.far = (p.place - middle).length();
+    std::stable_sort(parts.begin(), parts.end(), [](const Part& a, const Part& b) { return a.far > b.far; });
+    *storage = inner;
+    for (size_t r = 0; r < parts.size(); r++) {
+        const Part& part = parts[r];
+        Layer& c = (*storage)[part.at];
+        const float wait = order * (float)r / (float)(parts.size() - 1);
+        float gone = std::clamp((progress - wait) / (1 - order), 0.0f, 1.0f);
+        if (order > 0) gone = gone * gone * (3 - 2 * gone);
+        const uint32_t dice = (uint32_t)((uint64_t)c.id * 0x9E3779B97F4A7C15ull >> 32);
+        const float chance = (float)(dice & 0xffff) / 65535.0f * 2 - 1, other = (float)(dice >> 16) / 65535.0f * 2 - 1;
+        const float pushed = gone * distance * (1 + uneven * 0.9f * chance);
+        const SkV3 way = part.place - middle;
+        c.nudged = true;
+        c.nudge = {way.x * along.x * pushed, way.y * along.y * pushed, way.z * along.z * pushed};
+        c.nudgeTurn = gone * turn * (uneven > 0 ? 1 - uneven + uneven * other : 1);
+    }
+    return *storage;
+}
+
 void DrawGroup(SkCanvas* canvas, const Layer& l, double timeMs, const MediaPictures& pictures) {
     canvas->translate(-l.innerWidth / 2.0f, -l.innerHeight / 2.0f);
     const int64_t only = gPage && gPage->group == l.id ? gPage->page : 0;
@@ -813,6 +862,8 @@ void DrawGroup(SkCanvas* canvas, const Layer& l, double timeMs, const MediaPictu
         }
         ~Context() { gScene = previous; gGroupDepth--; SetGlowPart(part); }
     } context(l);
+    std::vector<Layer> apart;
+    const std::vector<Layer>& parts = PartsOf(l, timeMs, &apart);
     const bool cutsBelow = std::any_of(l.inner().begin(), l.inner().end(), [](const Layer& c) { return CutsBelow(c); });
     const bool fillBg = !(cutsBelow && context.previous && context.previous->bgColor == l.innerBackground);
     if (l.fixedPrecompose && l.innerWidth > 0 && l.innerHeight > 0) {
@@ -821,7 +872,7 @@ void DrawGroup(SkCanvas* canvas, const Layer& l, double timeMs, const MediaPictu
         const auto paint = [&](SkCanvas* c) {
             if (fit < 1) c->scale((float)size.width() / l.innerWidth, (float)size.height() / l.innerHeight);
             if (fillBg) c->drawColor((SkColor)l.innerBackground);
-            DrawList(c, l.inner(), l.innerWidth, l.innerHeight, false, inner, pictures, only);
+            DrawList(c, parts, l.innerWidth, l.innerHeight, false, inner, pictures, only);
         };
         sk_sp<SkImage> image;
         if (auto surface = canvas->makeSurface(SkImageInfo::MakeN32Premul(size.width(), size.height()))) {
@@ -849,7 +900,7 @@ void DrawGroup(SkCanvas* canvas, const Layer& l, double timeMs, const MediaPictu
         background.setColor((SkColor)l.innerBackground);
         canvas->drawRect(SkRect::MakeWH((float)l.innerWidth, (float)l.innerHeight), background);
     }
-    DrawList(canvas, l.inner(), l.innerWidth, l.innerHeight, false, inner, pictures, only);
+    DrawList(canvas, parts, l.innerWidth, l.innerHeight, false, inner, pictures, only);
     if (framed) canvas->restore();
 }
 
@@ -1955,6 +2006,7 @@ static bool StillGroup(const std::vector<Layer>& siblings, const Layer& l, doubl
 }
 
 bool Steady(const std::vector<Layer>& siblings, const Layer& l, double from, double to, bool group = false) {
+    if (l.nudged) return false;
     if (!group && ((l.kind != "shape" && l.kind != "text") || l.keyedPoints || TextAnimated(l) || l.sprite)) return false;
     if (!SteadyPlacement(siblings, l, from, to, 0)) return false;
     const float a = l.localTime(from), b = l.localTime(to);
@@ -2043,8 +2095,9 @@ static float DrawnReach(const Layer& l, double timeMs, bool tilted = false) {
     const float cast = ShadowOn(l) ? std::hypot(l.shadow.offset.get(0, t, 3), l.shadow.offset.get(1, t, 3)) + std::max(l.shadow.size.get(0, t, 4), 0.0f) * 1.5f : 0;
     float inside = 0;
     const double inner = l.kind == "embedScene" ? DrawnTime(l, timeMs) : -1;
-    std::vector<Layer> passed;
-    const std::vector<Layer>& layers = inner >= 0 && InheritEffects(l.inner(), &passed) ? passed : l.inner();
+    std::vector<Layer> passed, apart;
+    const std::vector<Layer>& parts = PartsOf(l, timeMs, &apart);
+    const std::vector<Layer>& layers = inner >= 0 && InheritEffects(parts, &passed) ? passed : parts;
     if (inner >= 0) for (const Layer& c : layers) {
         ShutterBlur own;
         if (!c.activeAt(inner) || c.kind == "nullobj" || c.kind == "audio" || c.kind == "camera" || c.kind == "light") continue;
@@ -3316,8 +3369,10 @@ static bool ContainsOne(const std::vector<Layer>& siblings, const Layer& l, doub
     const SkPoint inner = {local.fX + l.innerWidth / 2.0f, local.fY + l.innerHeight / 2.0f};
     const double innerTime = NestedTime(l, timeMs);
     if (innerTime >= 0 && (l.innerBackground >> 24) != 0 && SkRect::MakeWH(l.innerWidth, l.innerHeight).contains(inner.fX, inner.fY)) return true;
-    for (auto it = l.inner().rbegin(); innerTime >= 0 && it != l.inner().rend(); ++it) {
-        if (Contains(l.inner(), *it, innerTime, inner, l.innerWidth, l.innerHeight, masks)) return true;
+    std::vector<Layer> apart;
+    const std::vector<Layer>& parts = PartsOf(l, timeMs, &apart);
+    for (auto it = parts.rbegin(); innerTime >= 0 && it != parts.rend(); ++it) {
+        if (Contains(parts, *it, innerTime, inner, l.innerWidth, l.innerHeight, masks)) return true;
     }
     return false;
 }
@@ -3353,12 +3408,14 @@ static bool ContentRect(const Layer& l, double timeMs, const SkMatrix& matrix, S
     SkRect content = backed ? frame : SkRect::MakeEmpty();
     bool any = backed;
     SkRect child;
-    for (const Layer& c : l.inner()) {
+    std::vector<Layer> apart;
+    const std::vector<Layer>& parts = PartsOf(l, timeMs, &apart);
+    for (const Layer& c : parts) {
         if (innerTime < 0 || !c.activeAt(innerTime) || c.kind == "nullobj" || c.kind == "camera" || c.kind == "light") continue;
         if (inked && Unseen(c, innerTime)) continue;
         const bool tiled = drawn && gEffects && gEffects->wraps && gEffects->wraps(c);
-        if (!ContentRect(c, innerTime, SkMatrix::Concat(origin, SiblingMatrix(l.inner(), c, innerTime)), &child, drawn, cropped && !tiled, SIZE_MAX, inked)) continue;
-        if (tiled && !frame.contains(child) && !c.projected && DrawnOutset(c, c.localTime(innerTime)) == 0 && Effective(l.inner(), c, innerTime, 0).tilt == SkM44()) {
+        if (!ContentRect(c, innerTime, SkMatrix::Concat(origin, SiblingMatrix(parts, c, innerTime)), &child, drawn, cropped && !tiled, SIZE_MAX, inked)) continue;
+        if (tiled && !frame.contains(child) && !c.projected && DrawnOutset(c, c.localTime(innerTime)) == 0 && Effective(parts, c, innerTime, 0).tilt == SkM44()) {
             const auto last = std::find_if(c.effects.rbegin(), c.effects.rend(), [](const LayerEffect& e) { return !e.hidden; });
             if (last != c.effects.rend() && last->id == "absent.tiles") child = frame;
         }
@@ -3423,6 +3480,43 @@ SkRect WholeContent(const Layer& layer) {
         for (double at : times) all.join(SkMatrix::Concat(origin, SiblingMatrix(layer.inner(), c, at)).mapRect(own));
     }
     return all;
+}
+
+// a model, or a 3D folder, on its own and a little turned, as large as the square allows
+bool DrawSolidIcon(SkCanvas* canvas, const Layer& layer, int size, const MediaPictures& pictures) {
+    Scene scene;
+    scene.width = scene.height = 1000;
+    scene.depthOrder = scene.pieceOrder = true;
+    Layer shown = layer;
+    shown.startTime = 0;
+    shown.endTime = 1000;
+    shown.hidden = shown.clippingMask = false;
+    shown.parent = shown.pathLayer = 0;
+    shown.effects.clear();
+    shown.blending.clear();
+    shown.location.value = {500, 500, 0};
+    shown.tilt.value = {-18, 32};
+    scene.layers.push_back(std::move(shown));
+    const auto area = [&] {
+        std::vector<Layer> storage;
+        const std::vector<Layer>& list = OpenRooms(scene.layers, 0, &storage) ? storage : scene.layers;
+        SkRect all = SkRect::MakeEmpty();
+        for (const Layer& l : list) if (l.kind == "model") all.join(ModelBounds(Sighted(list, l, scene.width, scene.height, 0, true), 0));
+        return all;
+    };
+    for (int turn = 0; turn < 3; turn++) {
+        const SkRect all = area();
+        const float wide = std::max(all.width(), all.height());
+        if (!(wide > 0) || !std::isfinite(wide)) return false;
+        Layer& l = scene.layers.front();
+        const float fit = 920 / wide;
+        l.scale.value = {l.scale.get(0, 0, 1) * fit, l.scale.get(1, 0, 1) * fit};
+        l.location.value = {500 + (l.location.get(0, 0, 500) - all.centerX()) * fit, 500 + (l.location.get(1, 0, 500) - all.centerY()) * fit, 0};
+        if (std::fabs(fit - 1) < 0.02f) break;
+    }
+    canvas->scale(size / 1000.0f, size / 1000.0f);
+    DrawScene(canvas, scene, 0, pictures);
+    return true;
 }
 
 bool ContentIconBounds(const Layer& layer, SkRect* bounds) {
@@ -3575,7 +3669,7 @@ static bool OpensRoom(const std::vector<Layer>& layers, size_t i, double timeMs)
     if (!IsNormal(l.blending) || l.opacity.get(0, t, 1) < 0.999f || l.skew.get(0, t, 0) != 0 || l.skew.get(1, t, 0) != 0) return false;
     if (l.retiming.method != "off" || l.retiming.speed != 1 || !l.frame.empty() || !l.steps.empty() || (l.innerBackground >> 24)) return false;
     if ((l.stroke.present && l.stroke.enabled) || ShadowOn(l)) return false;
-    return std::all_of(l.effects.begin(), l.effects.end(), [](const LayerEffect& e) { return e.hidden; });
+    return std::all_of(l.effects.begin(), l.effects.end(), [](const LayerEffect& e) { return e.hidden || e.id == "absent.explodeparts"; });
 }
 
 static void OpenRoom(const Layer& l, double timeMs, int depth, std::vector<Layer>* out) {
@@ -3597,7 +3691,8 @@ static void OpenRoom(const Layer& l, double timeMs, int depth, std::vector<Layer
     out->push_back(std::move(stand));
     out->push_back(std::move(middle));
     const int shift = l.startTime - l.retiming.cut;
-    const std::vector<Layer>& inner = l.inner();
+    std::vector<Layer> apart;
+    const std::vector<Layer>& inner = PartsOf(l, timeMs, &apart);
     for (size_t i = 0; i < inner.size(); i++) {
         if (inner[i].kind == "camera") continue;
         Layer c = inner[i];

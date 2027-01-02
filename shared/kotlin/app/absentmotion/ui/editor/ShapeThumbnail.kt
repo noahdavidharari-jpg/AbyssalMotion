@@ -19,6 +19,7 @@ import app.absentmotion.model.Scene
 import app.absentmotion.model.ShapeDef
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.imageUris
+import app.absentmotion.model.modelUris
 import kotlinx.coroutines.flow.MutableStateFlow
 import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.Dispatchers
@@ -39,12 +40,14 @@ internal fun layerIcon(layer: Layer): androidx.compose.ui.graphics.vector.ImageV
 
 @Composable
 internal fun layerPicture(layer: Layer, engine: EngineThread): ImageBitmap? =
-    if (layer.mediaFill?.video == true) videoLayerPicture(layer) else rememberShapePicture(iconShape(layer), layer.fillColor or 0xFF000000.toInt(), engine)
+    if (layer.mediaFill?.video == true) videoLayerPicture(layer) else rememberShapePicture(iconShape(layer), if (layer.kind == "model") 0 else layer.fillColor or 0xFF000000.toInt(), engine)
 
 @Composable
 fun LayerThumbnail(layer: Layer, engine: EngineThread, modifier: Modifier = Modifier) {
+    val solid = if (layer.kind == "model") layerPicture(layer, engine) else null
     val icon = layerIcon(layer)
-    if (icon != null) androidx.compose.material3.Icon(icon, layer.label, modifier, tint = Am.OnDark.copy(alpha = 0.8f))
+    if (solid != null) Image(solid, contentDescription = layer.label, modifier = modifier)
+    else if (icon != null) androidx.compose.material3.Icon(icon, layer.label, modifier, tint = Am.OnDark.copy(alpha = 0.8f))
     else layerPicture(layer, engine)?.let { Image(it, contentDescription = layer.label, modifier = modifier) } ?: Box(modifier)
 }
 
@@ -70,7 +73,7 @@ private val iconShapes = HashMap<Long, Pair<XmlNode, XmlNode>>()
 private fun iconShape(layer: Layer): XmlNode {
     val cached = synchronized(iconShapes) { iconShapes[layer.id] }
     if (cached != null && cached.first === layer.node) return cached.second
-    val shape = XmlNode(layer.kind, layer.node.attrs.filterKeys { it in setOf("s", "outlineShape", "fillType", "fillImage", "fillVideo", "mediaFillMode", "mediaCrop", "id", "size", "font", "wrapWidth", "align") }, layer.node.children.filter { it.name !in UnseenInIcons })
+    val shape = XmlNode(layer.kind, layer.node.attrs.filterKeys { it in setOf("s", "outlineShape", "fillType", "fillImage", "fillVideo", "mediaFillMode", "mediaCrop", "id", "size", "font", "wrapWidth", "align", "room", "src", "look", "pose", "sprites") }, layer.node.children.filter { it.name !in UnseenInIcons })
     synchronized(iconShapes) { if (iconShapes.size >= 256) iconShapes.clear(); iconShapes[layer.id] = layer.node to shape }
     return shape
 }
@@ -84,6 +87,7 @@ private fun ShapeIcon(shape: XmlNode, color: Int, description: String, engine: E
 internal data class IconKey(val shape: XmlNode, val color: Int, val sources: String?, val text: String)
 
 internal const val GRID_FRAME_PX = 256
+private val ModelWaits = longArrayOf(800, 2000, 5000, 10000)
 
 @Composable
 internal fun rememberShapePicture(shape: XmlNode, color: Int, engine: EngineThread, px: Int = 96): ImageBitmap? {
@@ -97,10 +101,14 @@ internal fun rememberShapePicture(shape: XmlNode, color: Int, engine: EngineThre
     val shown by produceState<Stamped<IconKey, ImageBitmap>?>(null, key) {
         if (seed != null) return@produceState
         if (value != null) kotlinx.coroutines.delay(120)
-        val bitmap = withContext(Dispatchers.Default) {
-            val scene = XmlNode("scene", mapOf("width" to "1", "height" to "1"), listOf(shape))
-            engine.shapeIcon(scene, px, color)
-        }?.asImageBitmap()
+        val scene = XmlNode("scene", mapOf("width" to "1", "height" to "1"), listOf(shape))
+        var bitmap = withContext(Dispatchers.Default) { engine.shapeIcon(scene, px, color) }?.asImageBitmap()
+        // a model that is still being read has nothing to show yet
+        if (bitmap == null && scene.modelUris().isNotEmpty()) for (wait in ModelWaits) {
+            kotlinx.coroutines.delay(wait)
+            bitmap = withContext(Dispatchers.Default) { engine.shapeIcon(scene, px, color) }?.asImageBitmap() ?: continue
+            break
+        }
         val after = key.copy(sources = sourceIdentity(uris, engine.sources.value),
             text = if (text) engine.textIdentity(engine.fonts?.revision?.value ?: 0L) else "")
         if (bitmap != null && key.sources != null && after == key) icons[key] = bitmap

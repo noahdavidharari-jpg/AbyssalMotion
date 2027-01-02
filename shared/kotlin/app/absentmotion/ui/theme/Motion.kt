@@ -81,15 +81,19 @@ import kotlinx.coroutines.launch
 
 object Motion {
     const val FastMs = 150
-    const val EnterMs = 210
+    const val EnterMs = 280
     const val ExitMs = 150
 
-    val EaseOut = CubicBezierEasing(0f, 0f, 0.2f, 1f)
+    /** quick at first and long in settling, like something set down on water */
+    val EaseOut = CubicBezierEasing(0.12f, 0.8f, 0.24f, 1f)
     val EaseIn = CubicBezierEasing(0.4f, 0f, 1f, 1f)
 
     fun <T> enter() = tween<T>(EnterMs, easing = EaseOut)
     fun <T> exit() = tween<T>(ExitMs, easing = EaseIn)
     fun <T> fast() = tween<T>(FastMs, easing = EaseOut)
+
+    /** comes back a little past where it was */
+    fun <T> bounce() = androidx.compose.animation.core.spring<T>(dampingRatio = 0.52f, stiffness = 620f)
 }
 
 @Composable
@@ -135,7 +139,7 @@ fun Modifier.scrimClose(onClose: (() -> Unit)?): Modifier {
     return pointerInput(Unit) { detectTapGestures(onLongPress = {}) { if (Scrims.closes) close?.invoke() } }
 }
 
-const val WindowFadeMs = 140
+const val WindowFadeMs = 240
 
 private const val StillOpenMs = 250L
 
@@ -165,7 +169,11 @@ fun rememberWindowFade(onClose: () -> Unit): WindowFade {
     return fade
 }
 
-fun Modifier.windowFade(fade: WindowFade): Modifier = graphicsLayer { alpha = fade.alpha.value }
+fun Modifier.windowFade(fade: WindowFade): Modifier = graphicsLayer {
+    val shown = fade.alpha.value
+    alpha = (shown * 1.6f).coerceAtMost(1f)
+    translationY = (1f - shown) * 44.dp.toPx()
+}
 
 @Composable
 fun Modifier.windowFadeIn(): Modifier {
@@ -268,7 +276,7 @@ private class Board {
 fun Swap(
     key: Any?,
     modifier: Modifier = Modifier,
-    rise: Dp = 8.dp,
+    rise: Dp = 14.dp,
     animateFirst: Boolean = false,
     shift: Dp = 0.dp,
     content: @Composable BoxScope.() -> Unit,
@@ -457,7 +465,7 @@ fun Modifier.pressShape(source: InteractionSource, shape: Shape): Modifier = cli
 @Composable
 fun Modifier.pressScale(source: InteractionSource, pressed: Float = 0.93f): Modifier {
     val down by source.collectIsPressedAsState()
-    val s = animateFloatAsState(if (down) pressed else 1f, Motion.fast(), label = "press")
+    val s = animateFloatAsState(if (down) pressed else 1f, if (down) tween(70, easing = Motion.EaseOut) else Motion.bounce(), label = "press")
     return graphicsLayer {
         scaleX = s.value
         scaleY = s.value

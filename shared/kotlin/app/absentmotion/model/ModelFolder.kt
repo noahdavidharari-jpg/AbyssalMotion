@@ -5,6 +5,9 @@ import kotlin.math.ceil
 /** a 3D folder: what is in it stands in the space of the scene, and moves with the folder */
 const val GROUP_ROOM = "room"
 
+/** the effect that pulls the parts of a folder or a group away from each other */
+const val EXPLODE_ID = "absent.explodeparts"
+
 val Layer.isRoom: Boolean get() = kind == "embedScene" && node[GROUP_ROOM] == "true"
 
 /** one object of a model: its file, where its middle is and how far it reaches, and which materials of the whole it took along */

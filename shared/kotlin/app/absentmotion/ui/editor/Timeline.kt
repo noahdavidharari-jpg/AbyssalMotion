@@ -201,6 +201,7 @@ import app.absentmotion.model.TimelineTracks
 import app.absentmotion.model.tracksTimeline
 import app.absentmotion.i18n.AppText
 import app.absentmotion.model.Layer
+import app.absentmotion.model.isRoom
 import app.absentmotion.model.videoTiming
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
@@ -331,11 +332,33 @@ private val RetimeMarkColor get() = Am.Gold.copy(alpha = 0.67f)
 private val PillColor get() = Am.Button
 private val HeaderFill get() = Am.Button
 private val HeaderEdge get() = Am.Line
-private val BarStripe get() = Am.LayerBarStripe
-private val TextBar get() = Am.TextBar
-private val TextStripe get() = Am.TextBarStripe
+
+/** the colour of a bar, of the stripes over it and of the name written on it */
+internal class BarTint(val fill: Color, val stripe: Color, val light: Boolean = false)
+
 private val CameraBar = Color(0xFFC32F5B)
-private val CameraStripe = Color(0xFFC83D66)
+private val CameraTint = BarTint(CameraBar, Color(0xFFC83D66), light = true)
+private val ModelTint = BarTint(Color(0xFFFF9B7B), Color(0xFFF79072))
+private val RoomTint = BarTint(Color(0xFFE9795C), Color(0xFFE06E51))
+private val GroupTint = BarTint(Color(0xFFA99BF2), Color(0xFFA090EB))
+private val LightTint = BarTint(Color(0xFFF6D46B), Color(0xFFEFCB5E))
+private val DrawingTint = BarTint(Color(0xFF74D6A2), Color(0xFF6ACD98))
+private val MediaTint = BarTint(Color(0xFF5F9FE8), Color(0xFF5596E0))
+private val NullTint = BarTint(Color(0xFF93A8B8), Color(0xFF8A9FB0))
+private val AdjustTint = BarTint(Color(0xFFE58AC6), Color(0xFFDD80BD))
+
+/** each kind of layer has its own colour, so a long list of them can be read at a glance */
+internal fun barTint(layer: Layer): BarTint = when (layer.kind) {
+    "camera" -> CameraTint
+    "text" -> BarTint(Am.TextBar, Am.TextBarStripe)
+    "audio" -> BarTint(Am.AudioBar, Am.AudioBar, light = true)
+    "model" -> ModelTint
+    "light" -> LightTint
+    "drawing" -> DrawingTint
+    "nullobj" -> NullTint
+    "embedScene" -> if (layer.isRoom) RoomTint else GroupTint
+    else -> if (layer.mediaFill != null) MediaTint else if (layer.effects.any { it["id"] == "absent.backdrop" }) AdjustTint else BarTint(Am.LayerBar, Am.LayerBarStripe)
+}
 private val BarShadow get() = Am.PreviewBg
 private val GripColor get() = Am.Inactive
 private val HandleColor get() = Am.Inactive
@@ -413,7 +436,14 @@ fun Timeline(state: EditorState, modifier: Modifier = Modifier) {
     val outline = remember { Path() }
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val facts = timelineFacts(view)
-    LaunchedEffect(view, state.selectedId, state.revealCount) { if (deskLayout) view.revealRow() else view.revealSelected() }
+    LaunchedEffect(view, state.selectedId, state.revealCount, state.selectedId != null && view.lowPanel) {
+        if (deskLayout) view.revealRow()
+        else {
+            val from = view.scroll
+            view.revealSelected()
+            view.glideFrom(from)
+        }
+    }
     if (deskLayout) LaunchedEffect(view, view.layers.isEmpty()) { view.refit() }
     if (deskLayout) LaunchedEffect(view) {
         snapshotFlow { state.frame to state.playing }.collect { (_, playing) -> if (playing) view.pagePlayback() else view.revealPlayhead() }
@@ -1584,7 +1614,11 @@ internal class TimelineView(val state: EditorState, density: Density, private va
         else -> 0f
     }
 
-    private val panelTop: Float get() = (size.height - PanelHeight.px).let { if (state.frameGridShown && !state.easingOpen) minOf(it, GridTimeline.px) else it }
+    /** the panel below is the low list of tools, and not one of the panels that it opens */
+    val lowPanel: Boolean get() = !wide && !deskLayout && !rail && (state.panel == EditorPanel.Tools || state.panel == EditorPanel.EditText) && !state.volumeOpen && !state.addOpen && !MultiSelect.active &&
+        state.sourcePick == null && state.drawing !is app.absentmotion.editor.PointMode
+
+    private val panelTop: Float get() = (size.height - (if (lowPanel) ToolsHeight else PanelHeight).px).let { if (state.frameGridShown && !state.easingOpen) minOf(it, GridTimeline.px) else it }
 
     private val rowsBottom: Float
         get() = TimelineMath.rowsBottom(size.height.toFloat(), if (covered) panelTop else null, multiBar)
@@ -1698,6 +1732,11 @@ internal class TimelineView(val state: EditorState, density: Density, private va
         val row = rowOf(id) ?: return
         if (scrollBeforeSelect == null) scrollBeforeSelect = scrollPx
         scrollPx = TimelineMath.centredScroll(row, rowH, rulerH, rowsBottom)
+    }
+
+    suspend fun glideFrom(from: Float) {
+        val to = scroll
+        if (abs(from - to) > 1f) animate(from, to, animationSpec = Motion.enter()) { value, _ -> scrollPx = value }
     }
 
     fun isCovered(at: Offset): Boolean = (covered && at.y >= panelTop) || (multiBar > 0f && at.y >= size.height - multiBar)
@@ -2788,7 +2827,7 @@ private fun DrawScope.drawTracks(view: TimelineView, tracks: TimelineTracks, tim
             val left = time.x(layer.startTime.toFloat())
             val right = time.x(layer.endTime + 1f)
             if (right - left >= ThinClip.toPx()) paint(row, layer)
-            else if (still) drawRect(if (view.chosen(layer.id)) Am.SelectionBorder else if (layer.kind == "audio") Am.AudioBar else if (layer.kind == "text") TextBar else Am.LayerBar, Offset(left, view.shownTop(row, layer.id) + inset), Size(max(right - left, line / 2), rowH - 2 * inset))
+            else if (still) drawRect(if (view.chosen(layer.id)) Am.SelectionBorder else barTint(layer).fill, Offset(left, view.shownTop(row, layer.id) + inset), Size(max(right - left, line / 2), rowH - 2 * inset))
         }
         front?.let { paint(row, it) }
     }
@@ -3033,11 +3072,12 @@ private fun DrawScope.drawRow(
     }
     if (!track && layer.kind == "camera" && layer.id == scene.defaultCameraId) drawRect(CameraBar.copy(alpha = 0.1f), Offset(0f, top), Size(size.width, TrackHeight.toPx()))
     if (deskLayout && !track && chosen) drawRect(Color.Black, Offset(headerWidth, top), Size(size.width - headerWidth, TrackHeight.toPx()), alpha = SelectedRowShade)
+    val tint = barTint(layer)
     if (layer.kind == "audio") drawAudioBar(outline, layer, left, right, barTop, barBottom, time.pxPerMs)
-    else drawBar(outline, left, right, barTop, barBottom, stripe, picture, layer.startTime, time.pxPerMs, layer.kind == "text", layer.kind == "camera")
+    else drawBar(outline, left, right, barTop, barBottom, stripe, picture, layer.startTime, time.pxPerMs, tint)
     layer.labelColour?.let { drawTagCorner(outline, left, barTop, (barBottom - barTop) / 2, Color(it.start)) }
     val mediaLabel = picture != null
-    val labelStyle = if (mediaLabel || missing) styles.mediaLabel else if (layer.kind == "audio") styles.audioLabel else styles.label
+    val labelStyle = if (mediaLabel || missing || tint.light && layer.kind != "audio") styles.mediaLabel else if (layer.kind == "audio") styles.audioLabel else styles.label
     val labelLeft = if (deskLayout) max(left, headerWidth) else left
     if (missing || layer.kind != "audio" || app.absentmotion.library.TimelineRows.audioNames) drawLabel(layer.shownName(), measurer, if (missing && right > left) drawMissingBar(outline, left, right, barTop, barBottom, labelLeft) else labelLeft, right, barTop, barBottom, labelStyle, mediaLabel)
     drawOtherKeys(otherKeys, scene, time, left, right, centre, outline)
@@ -3136,7 +3176,7 @@ internal fun DrawScope.drawNoEntry(c: Offset, r: Float) {
     drawLine(Color.White, Offset(c.x - r * 1.2f, c.y + r * 1.2f), Offset(c.x + r * 1.2f, c.y - r * 1.2f), w, StrokeCap.Round)
 }
 
-private fun DrawScope.drawBar(outline: Path, left: Float, right: Float, top: Float, bottom: Float, stripe: Float, picture: StripPicture?, startTime: Int, pxPerMs: Float, text: Boolean = false, camera: Boolean = false) {
+private fun DrawScope.drawBar(outline: Path, left: Float, right: Float, top: Float, bottom: Float, stripe: Float, picture: StripPicture?, startTime: Int, pxPerMs: Float, tint: BarTint) {
     val radius = BarRadius.toPx()
     val from = max(left, -2 * radius)
     val to = min(right, size.width + 2 * radius)
@@ -3145,7 +3185,7 @@ private fun DrawScope.drawBar(outline: Path, left: Float, right: Float, top: Flo
     outline.rewind()
     outline.addRoundRect(RoundRect(from, top, to, bottom, CornerRadius(radius)))
     clipPath(outline) {
-        drawRect(if (camera) CameraBar else if (text) TextBar else Am.LayerBar, Offset(from, top), Size(to - from, bottom - top))
+        drawRect(tint.fill, Offset(from, top), Size(to - from, bottom - top))
         if (picture != null) {
             val tileHeight = (bottom - top).roundToInt().coerceAtLeast(1)
             val tileWidth = (tileHeight.toFloat() * picture.size.width / picture.size.height).roundToInt().coerceAtLeast(1)
@@ -3162,7 +3202,7 @@ private fun DrawScope.drawBar(outline: Path, left: Float, right: Float, top: Flo
         } else if (stripe >= 2f) {
             var x = left + stripe * (2 * floor((from - left) / (2 * stripe)) + 1)
             while (x < to) {
-                drawRect(if (camera) CameraStripe else if (text) TextStripe else BarStripe, Offset(x, top), Size(stripe, bottom - top))
+                drawRect(tint.stripe, Offset(x, top), Size(stripe, bottom - top))
                 x += 2 * stripe
             }
         }

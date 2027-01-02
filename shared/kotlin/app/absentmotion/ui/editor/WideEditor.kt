@@ -111,6 +111,9 @@ val PhoneHeight = 832.dp
 
 val PanelHeight = 200.dp
 
+/** the list of tools of a layer on a phone: low, so that a few rows of the timeline stay in sight above it */
+internal val ToolsHeight = if (deskLayout) PanelHeight else 164.dp
+
 private val SideWidth = 340.dp
 
 @Composable

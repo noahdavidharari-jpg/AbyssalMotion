@@ -16,7 +16,13 @@ import android.net.Uri
 import android.os.Environment
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.Color
+import app.absentmotion.platform.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -138,6 +144,7 @@ import app.absentmotion.ui.export.ExportIcons
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Motion
 import app.absentmotion.ui.theme.animatedColor
+import app.absentmotion.ui.theme.pressScale
 import app.absentmotion.ui.theme.scrimClose
 import app.absentmotion.ui.theme.windowFade
 import app.absentmotion.ui.theme.withUiFont
@@ -264,7 +271,7 @@ internal fun ToolsTab(modifier: Modifier, store: ProjectStore, settings: AppSett
     }
     val cardFor: @Composable (String, Modifier) -> Unit = { id, m ->
         val tool = toolInfo(id)
-        ToolCard(tool.icon, stringResource(tool.title), stringResource(tool.about), engine = engine.takeIf { id == "downloader" }, modifier = m) {
+        ToolCard(id, stringResource(tool.title), stringResource(tool.about), engine = engine.takeIf { id == "downloader" }, modifier = m) {
             when (id) {
                 "downloader" -> when {
                     engine is Engine.Getting -> Unit
@@ -282,14 +289,11 @@ internal fun ToolsTab(modifier: Modifier, store: ProjectStore, settings: AppSett
                 ToolsCustomizeButton({ onCustomizing(true) })
             }
         } else {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(18.dp))
         }
-        ToolCard(app.absentmotion.ui.editor.ChromeIcons.Modeller, stringResource(R.string.studio_title), stringResource(R.string.studio_about), engine = null, modifier = Modifier, lead = true) { app.absentmotion.StudioActivity.open(context) }
-        Spacer(Modifier.height(12.dp))
-        if (PlatformFeatures.desktop || LocalWide.current || app.absentmotion.ui.editor.LocalTablet.current) ToolGrid(order, cardFor)
-        else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            order.forEach { id -> key(id) { cardFor(id, Modifier) } }
-        }
+        LeadCard("studio", stringResource(R.string.studio_title), stringResource(R.string.studio_about)) { app.absentmotion.StudioActivity.open(context) }
+        Spacer(Modifier.height(14.dp))
+        ToolGrid(order, cardFor)
         if (more.isNotEmpty()) {
             Spacer(Modifier.height(if (order.isEmpty()) 0.dp else 12.dp))
             AddMoreTools { adding = true }
@@ -351,9 +355,7 @@ private fun AddToolsSheet(settings: AppSettings, onClose: () -> Unit) {
                 key(id) {
                     val tool = toolInfo(id)
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Am.Card).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(44.dp).background(Am.Navy, CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(tool.icon, null, Modifier.size(22.dp), tint = Am.OnNavy)
-                        }
+                        ToolCover(id, Modifier.size(76.dp, 50.dp).clip(RoundedCornerShape(12.dp)))
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(tool.title), color = Am.Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -369,12 +371,13 @@ private fun AddToolsSheet(settings: AppSettings, onClose: () -> Unit) {
     }
 }
 
+/** two across on a phone, more where there is room */
 @Composable
 private fun ToolGrid(order: List<String>, card: @Composable (String, Modifier) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
-    val columns = ((maxWidth + 16.dp) / 336.dp).toInt().coerceIn(1, 3)
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val columns = ((maxWidth + 12.dp) / 232.dp).toInt().coerceIn(2, 5)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         order.chunked(columns).forEach { row ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { id -> key(id) { card(id, Modifier.weight(1f).fillMaxHeight()) } }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -382,42 +385,65 @@ private fun ToolGrid(order: List<String>, card: @Composable (String, Modifier) -
     }
 }
 
+private val covers = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
+
+/** the picture of a tool, which fades in the first time that it is read */
+@Composable
+internal fun ToolCover(id: String, modifier: Modifier) {
+    val context = LocalContext.current
+    val cover by produceState(covers[id], id) {
+        if (value == null) value = withContext(Dispatchers.IO) {
+            runCatching { context.assets.open("tools/$id.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()?.also { covers[id] = it }
+        }
+    }
+    val shown = animateFloatAsState(if (cover != null) 1f else 0f, Motion.enter(), label = "cover")
+    Box(modifier.background(Am.HomePanel)) {
+        cover?.let { Image(it, null, Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }, contentScale = ContentScale.Crop) }
+    }
+}
+
+private val CardShape = RoundedCornerShape(20.dp)
+
 @Composable
 private fun ToolCard(
-    icon: ImageVector,
+    id: String,
     title: String,
     about: String,
     engine: Engine? = null,
     modifier: Modifier = Modifier,
-    lead: Boolean = false,
     onClick: () -> Unit,
 ) {
     val missing = engine == Engine.Missing || engine is Engine.Getting || engine is Engine.Failed
-    Row(
-        modifier.fillMaxWidth().heightIn(min = if (lead) 124.dp else 104.dp).clip(RoundedCornerShape(12.dp)).background(Am.Card)
-            .then(if (lead) Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Am.Accent.copy(alpha = 0.34f), Am.Accent.copy(alpha = 0.06f)))).border(1.5.dp, Am.Accent, RoundedCornerShape(12.dp)) else Modifier)
-            .deskPress(12.dp).clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(if (lead) 64.dp else 56.dp).alpha(if (missing) 0.45f else 1f).background(if (lead) Am.Accent else Am.Navy, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(if (lead) 34.dp else 28.dp), tint = if (lead) Am.OnAccent else Am.OnNavy)
+    val press = remember { MutableInteractionSource() }
+    Column(modifier.fillMaxWidth().pressScale(press, 0.97f).clip(CardShape).background(Am.Card).clickable(press, LocalIndication.current, onClick = onClick)) {
+        ToolCover(id, Modifier.fillMaxWidth().aspectRatio(1.6f).alpha(if (missing) 0.5f else 1f))
+        Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 12.dp)) {
+            Text(title, Modifier.alpha(if (missing) 0.6f else 1f), color = Am.Navy, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(3.dp))
+            if (missing) Text(
+                if (engine is Engine.Getting) stringResource(R.string.tools_download_progress, engine.percent)
+                else stringResource(R.string.tools_download_addon, (downloader.downloadBytes / (1024f * 1024f)).roundToInt()),
+                color = Am.Accent, fontSize = 12.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            ) else Text(about, color = Am.HomeDim, fontSize = 12.5.sp, lineHeight = 16.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, Modifier.alpha(if (missing) 0.45f else 1f), color = Am.Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(4.dp))
-            Box(Modifier.fillMaxWidth()) {
-                Text(about, if (missing) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier, color = Am.HomeDim, fontSize = 15.sp, lineHeight = 20.sp)
-                if (missing) Text(
-                    if (engine is Engine.Getting) stringResource(R.string.tools_download_progress, engine.percent)
-                    else stringResource(R.string.tools_download_addon, (downloader.downloadBytes / (1024f * 1024f)).roundToInt()),
-                    Modifier.matchParentSize(), color = Am.Accent, fontSize = 15.sp, lineHeight = 20.sp,
-                    fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+    }
+}
+
+/** the place that leads: its picture goes across the whole screen, with the words over it */
+@Composable
+private fun LeadCard(id: String, title: String, about: String, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    Box(Modifier.fillMaxWidth().height(172.dp).pressScale(press, 0.98f).clip(RoundedCornerShape(24.dp)).clickable(press, LocalIndication.current, onClick = onClick)) {
+        ToolCover(id, Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0xE6041420))))
+        Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Bottom) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(about, Modifier.padding(top = 2.dp), color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.size(42.dp).background(Am.Accent, CircleShape), contentAlignment = Alignment.Center) { Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.OnAccent) }
         }
-        Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp).alpha(if (missing) 0.45f else 1f), tint = Am.HomeMid)
     }
 }
 

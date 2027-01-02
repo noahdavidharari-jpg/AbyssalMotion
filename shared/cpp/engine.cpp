@@ -2182,6 +2182,16 @@ bool EngineImpl::shapeIcon(const std::string& xml, int size, uint32_t color, std
     if (!ParseScene(xml, &scene, &error) || scene.layers.empty()) return false;
     scene.layers.front().effects.clear();
     const Layer& layer = scene.layers.front();
+    if (layer.kind == "model" || layer.roomy) {
+        bool drawn = false;
+        SolidCare care;
+        care.models = 1;
+        care.brisk = true;
+        SetSolidCare(care);
+        const bool done = this->offscreen(size, size, true, [&](SkCanvas* canvas) { drawn = DrawSolidIcon(canvas, layer, size, this->pictures()); }, rgba);
+        SetSolidCare({});
+        return done && drawn;
+    }
     SkRect content;
     if (ContentIconBounds(layer, &content)) {
         if (content.isEmpty()) return false;

@@ -139,9 +139,10 @@ class MediaLibrary(context: Context, private val engine: EngineThread) {
         planned = plan
         if (quick) return
         for (uri in images) engine.publishSource(uri, pictureIdentity(loaded[uri]?.second, loaded[uri]?.third?.first, engine.instance))
-        val solids = scene.node.modelUris()
-        val budget = if (solids.isEmpty()) 0 else share(solids, scene.node)
-        val sharp = if (solids.size > 20) minOf(full, if (ModelDetail.light.value) 384 else 768) else if (solids.size > 8) minOf(full, if (ModelDetail.light.value) 512 else 1024) else if (ModelDetail.light.value) minOf(full, 1024) else if (solids.size > 3) minOf(full, 2048) else full
+        // a small picture of a model makes do with what the project already loaded
+        val solids = if (icon) scene.node.modelUris().filter { it !in models } else scene.node.modelUris()
+        val budget = if (solids.isEmpty()) 0 else if (icon) ICON_FACES else share(solids, scene.node)
+        val sharp = if (icon) minOf(full, 384) else if (solids.size > 20) minOf(full, if (ModelDetail.light.value) 384 else 768) else if (solids.size > 8) minOf(full, if (ModelDetail.light.value) 512 else 1024) else if (ModelDetail.light.value) minOf(full, 1024) else if (solids.size > 3) minOf(full, 2048) else full
         for ((place, uri) in solids.withIndex()) {
             val version = versionOf(modelSource(uri))
             if (models[uri]?.let { it.first == version && it.second == generation to sharp to budget } == true) continue
@@ -173,6 +174,7 @@ class MediaLibrary(context: Context, private val engine: EngineThread) {
 
     internal companion object {
         private const val HEAVY_FACES = 60_000L
+        private const val ICON_FACES = 12_000
 
         suspend fun <K, P : Any> loadPictures(uris: Iterable<String>, loaded: MutableMap<String, K>, key: suspend (String) -> K,
                                               decode: suspend (String) -> P?, forget: suspend (String) -> Unit = {},

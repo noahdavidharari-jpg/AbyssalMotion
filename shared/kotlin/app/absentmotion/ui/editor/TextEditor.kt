@@ -152,9 +152,9 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
     }
     val imeNow = if (embedded) 0.dp else with(density) { (imeInsets.getBottom(density) - navInsets.getBottom(density)).coerceAtLeast(0).toDp() }
     val screen = androidx.compose.ui.platform.LocalConfiguration.current
-    val wanted = if (isTablet(screen.smallestScreenWidthDp)) maxOf(280, screen.screenHeightDp * 2 / 5).dp else 280.dp
     BoxWithConstraints(if (embedded) Modifier.fillMaxSize().background(Am.Panel) else Modifier.fillMaxSize().background(Am.TopBar).systemBarsPadding().displayCutoutPadding()) {
         val beside = besidePreview(maxWidth, maxHeight)
+        val wanted = if (isTablet(screen.smallestScreenWidthDp)) maxOf(280, screen.screenHeightDp * 2 / 5).dp else phoneLower(maxHeight)
         val restPreview = maxHeight - 42.dp - 46.dp - lowerPanelHeight(maxHeight, wanted)
         val previewHeight = minOf(restPreview, maxHeight - 42.dp - 60.dp - imeNow).coerceAtLeast(0.dp)
         if (ui.browser && !embedded) {

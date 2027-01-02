@@ -1,0 +1,193 @@
+{
+ "id": "explodeparts",
+ "name": "Explode Parts",
+ "aliases": [
+  "Take Apart",
+  "Exploded View",
+  "Disassemble",
+  "Assemble",
+  "Parts"
+ ],
+ "category": "3d",
+ "since": "6.13.0",
+ "native": true,
+ "description": "Pulls the layers of a 3D folder or a group away from each other, as if the object came apart, and puts them together again. Animate Progress from 0 to 1 to take it apart, or from 1 to 0 to build it.",
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "distance",
+   "label": "Distance",
+   "type": "float",
+   "default": 0.8,
+   "min": -1,
+   "max": 50,
+   "step": 0.01,
+   "percent": true,
+   "slider": [
+    0,
+    4
+   ]
+  },
+  {
+   "id": "order",
+   "label": "One by One",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "across",
+   "label": "Sideways",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "percent": true,
+   "slider": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "upright",
+   "label": "Up and Down",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "percent": true,
+   "slider": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "deep",
+   "label": "Forwards and Back",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "percent": true,
+   "slider": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "turn",
+   "label": "Turn",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1
+  },
+  {
+   "id": "uneven",
+   "label": "Uneven",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "presets": [
+  {
+   "name": "Take Apart",
+   "params": {
+    "progress": [
+     [
+      0,
+      0,
+      "0.4,0,0.2,1"
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Build",
+   "params": {
+    "progress": [
+     [
+      0,
+      1,
+      "0.4,0,0.2,1"
+     ],
+     [
+      1.2,
+      0
+     ]
+    ],
+    "distance": 2
+   }
+  },
+  {
+   "name": "One by One",
+   "params": {
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "distance": 3,
+    "order": 0.85,
+    "turn": 40,
+    "uneven": 0.5
+   }
+  },
+  {
+   "name": "Exploded View",
+   "params": {
+    "distance": 1.2,
+    "across": 0,
+    "deep": 0
+   }
+  },
+  {
+   "name": "Burst",
+   "params": {
+    "progress": [
+     [
+      0,
+      0,
+      "0,0.7,0.2,1"
+     ],
+     [
+      0.7,
+      1
+     ]
+    ],
+    "distance": 6,
+    "turn": 160,
+    "uneven": 0.8
+   }
+  }
+ ]
+}

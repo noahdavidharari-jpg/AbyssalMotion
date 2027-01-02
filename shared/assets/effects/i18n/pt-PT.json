@@ -3373,6 +3373,49 @@
     }
    }
   },
+  "explodeparts": {
+   "aliases": [
+    "Desmontar",
+    "Montar",
+    "Vista explodida",
+    "Separar partes"
+   ],
+   "description": "Afasta as camadas de uma pasta 3D ou de um grupo umas das outras, como se o objeto se desmontasse, e junta de novo. Anime o Progresso de 0 a 1 para desmontar, ou de 1 a 0 para montar.",
+   "name": "Explodir partes",
+   "params": {
+    "progress": {
+     "label": "Progresso"
+    },
+    "distance": {
+     "label": "Distância"
+    },
+    "order": {
+     "label": "Uma por uma"
+    },
+    "across": {
+     "label": "Para os lados"
+    },
+    "upright": {
+     "label": "Para cima e para baixo"
+    },
+    "deep": {
+     "label": "Para frente e para trás"
+    },
+    "turn": {
+     "label": "Giro"
+    },
+    "uneven": {
+     "label": "Irregular"
+    }
+   },
+   "presets": {
+    "take-apart": "Desmontar",
+    "build": "Montar",
+    "one-by-one": "Montar uma por uma",
+    "exploded-view": "Vista explodida",
+    "burst": "Estouro"
+   }
+  },
   "exposure": {
    "aliases": [
     "Exposição"

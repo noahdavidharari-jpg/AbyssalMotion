@@ -1612,7 +1612,7 @@ private fun ThumbnailPicker(scene: Scene, engine: EngineThread, community: app.a
     val ready = shownMs == state.timeMs
     androidx.compose.ui.window.Dialog(onCancel, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Am.TopBar).systemBarsPadding()) {
-            val lower = app.absentmotion.ui.editor.lowerPanelHeight(maxHeight, 280.dp)
+            val lower = app.absentmotion.ui.editor.lowerPanelHeight(maxHeight, app.absentmotion.ui.editor.phoneLower(maxHeight))
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().height(48.dp).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(48.dp).clickable(onClick = onCancel), contentAlignment = Alignment.Center) {

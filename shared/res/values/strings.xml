@@ -4685,4 +4685,12 @@
     <string name="model_one_part">This model is a single part</string>
     <string name="model_open_folder">Open parts</string>
     <string name="model_open_folder_about">Work on each part of the model</string>
+    <string name="explode_parts">Explode parts</string>
+    <string name="tool_search">Search tools</string>
+    <string name="tool_search_hint">Search tools and effects</string>
+    <string name="tool_search_layer">This layer</string>
+    <string name="tool_search_add">Add</string>
+    <string name="tool_search_project">Project</string>
+    <string name="tool_search_effects">Effects</string>
+    <string name="tool_search_none">Nothing with “%1$s”</string>
 </resources>

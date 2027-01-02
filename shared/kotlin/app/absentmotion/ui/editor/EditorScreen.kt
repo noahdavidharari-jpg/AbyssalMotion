@@ -412,7 +412,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             SideEffect { state.bodyShown = true }
             val screen = LocalConfiguration.current
             val beside = besidePreview(maxWidth, available)
-            val base = if (isTablet(screen.smallestScreenWidthDp)) maxOf(280, screen.screenHeightDp * 2 / 5).dp else if (beside) maxOf(280.dp, available) else 280.dp
+            val base = if (isTablet(screen.smallestScreenWidthDp)) maxOf(280, screen.screenHeightDp * 2 / 5).dp else if (beside) maxOf(280.dp, available) else phoneLower(available)
             val grading = state.panel == EditorPanel.Grade && state.selectedId != null && !state.easingOpen && !beside
             val wanted by androidx.compose.animation.core.animateDpAsState(if (grading) maxOf(base, minOf(440.dp, available - EditorBars - GradePreview)) else if (state.frameGridShown && !state.easingOpen) maxOf(base, minOf(available / 2, available - EditorBars - MinPreview)) else base, tween(if (shown) 240 else 0, easing = Motion.EaseOut), label = "lower")
             val lower = when {
@@ -469,6 +469,9 @@ internal fun liftsForKeyboard(below: Boolean): Boolean {
 
 internal fun besidePreview(width: Dp, height: Dp): Boolean = width >= 560.dp && height < 480.dp && width > height
 
+/** a tall phone gives the timeline one more row */
+internal fun phoneLower(available: Dp): Dp = (available * 0.36f).coerceIn(280.dp, 306.dp)
+
 internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, maxOf(available - EditorBars - MinPreview, MinLower))
 
 private val EditorBars = 96.dp
@@ -521,7 +524,7 @@ internal fun LowerPanels(state: EditorState, addLibrary: AddLibrary, top: Boolea
                 AddPill(state, Modifier.align(Alignment.BottomCenter).tutorialTarget("add"))
             }
             state.volumeOpen && tools -> key(state.selectedId) { app.absentmotion.ui.editor.panels.PhoneFit(lower.height(PanelHeight).tutorialTarget("panel")) { VolumePanel(state, Modifier.fillMaxSize()) } }
-            tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top)
+            tools -> LayerTools(state, (if (top) lower else lower.height(ToolsHeight)).tutorialTarget("tools"), side = top)
             state.panel == EditorPanel.Grade && (rail || !state.easingOpen) -> key(state.selectedId) { app.absentmotion.ui.editor.panels.GradePanel(state, lower.fillMaxHeight().tutorialTarget("panel")) }
             nativeScale -> LayerPanel(state, lower.fillMaxHeight().tutorialTarget("panel"))
             else -> {

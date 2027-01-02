@@ -4697,4 +4697,12 @@
     <string name="model_one_part">Este modelo é uma peça só</string>
     <string name="model_open_folder">Abrir partes</string>
     <string name="model_open_folder_about">Mexa em cada peça do modelo</string>
+    <string name="explode_parts">Explodir partes</string>
+    <string name="tool_search">Procurar ferramenta</string>
+    <string name="tool_search_hint">Procurar ferramentas e efeitos</string>
+    <string name="tool_search_layer">Desta camada</string>
+    <string name="tool_search_add">Adicionar</string>
+    <string name="tool_search_project">Do projeto</string>
+    <string name="tool_search_effects">Efeitos</string>
+    <string name="tool_search_none">Nada com “%1$s”</string>
 </resources>

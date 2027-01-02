@@ -21,6 +21,17 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.13.0] - 2027-01-02
+
+### Added
+- Explode Parts: an effect that pulls the layers of a 3D folder or a group apart and puts them together again, with five presets.
+- A search for tools, things to add and effects in the tools of a layer.
+
+### Changed
+- Each kind of layer has its own colour on the timeline, and a 3D model shows its own picture.
+- The tools of a layer take less room on a phone, so about three rows of the timeline stay in sight.
+- The tools on the home screen are a grid with covers. Panels, sheets and buttons move more softly.
+
 ## [6.12.1] - 2027-01-01
 
 ### Changed
