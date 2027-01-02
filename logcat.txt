@@ -1,0 +1,505 @@
+01-02 02:49:49.563     0     0 I init    : Parsing file /system/etc/init/lmkd.rc...
+01-02 02:49:50.354     0     0 I init    : starting service 'lmkd'...
+01-02 02:49:50.355     0     0 I init    : Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+01-02 02:49:50.359     0     0 I init    : ... started service 'lmkd' has pid 155
+01-02 02:49:54.944     0     0 I init    : service 'lmkd' requested start, but it is already running (flags: 36)
+01-02 02:50:06.933   547   582 I ActivityManager: Connection with lmkd established
+01-02 02:50:06.933   155   155 I lowmemorykiller: lmkd data connection established
+01-02 02:50:15.215  1042  1042 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 02:50:15.219   547   982 I ActivityManager: Process WebViewLoader-x86_64 (pid 1042) has died: psvc PER 
+01-02 02:50:29.240   155   155 I lowmemorykiller: lmkd data connection dropped
+01-02 02:50:29.240   155   155 I lowmemorykiller: closing lmkd data connection
+01-02 02:50:29.770  3321  3321 I libc    : malloc_limit: Allocation limit enabled, max size 536870912 bytes
+01-02 02:50:29.803  3320  3320 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+01-02 02:50:29.808  3320  3320 I AndroidRuntime: Using default boot image
+01-02 02:50:29.808  3320  3320 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:50:29.808   157  3338 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.audio@7.1::IDevicesFactory/default": error code: 0x20
+01-02 02:50:29.818   157  3336 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.audio@7.1::IDevicesFactory/default": error code: 0x20
+01-02 02:50:29.833   157  3344 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.audio.effect@7.0::IEffectsFactory/default": error code: 0x20
+01-02 02:50:29.838   157  3345 W libc    : Unable to set property "ctl.interface_start" to "android.hardware.audio.effect@7.0::IEffectsFactory/default": error code: 0x20
+01-02 02:50:31.138   155   155 I lowmemorykiller: lmkd data connection established
+01-02 02:50:31.138  3386  3419 I ActivityManager: Connection with lmkd established
+01-02 02:50:32.113  3613  3613 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 02:50:32.124  3386  3570 I ActivityManager: Process WebViewLoader-x86_64 (pid 3613) has died: psvc PER 
+01-02 02:50:49.085  3386  3440 I ActivityManager: Killing 5848:com.android.intentresolver/u0a92 (adj 905): change com.android.intentresolver
+01-02 02:50:49.787  3386  3440 I ActivityManager: Killing 5924:com.android.nfc/1027 (adj 0): change com.android.nfc
+01-02 02:50:51.416  4518  5555 W libc    : Access denied finding property "ro.hardware.chipname"
+01-02 02:50:51.946  3386  3440 I ActivityManager: Killing 6116:com.google.android.gm/u0a147 (adj 0): change com.google.android.gm
+01-02 02:50:53.401  5476  5537 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:50:53.402  5476  5537 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:50:55.129  3386  3440 I ActivityManager: Killing 6485:com.google.android.settings.intelligence/u0a119 (adj 0): change com.google.android.settings.intelligence
+01-02 02:50:56.784  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:50:56.874  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:50:56.897  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:50:57.532  5476  5546 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:50:57.532  5476  5546 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:50:58.103  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:50:58.103  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:50:58.177  5476  5853 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:50:58.177  5476  5853 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:50:58.246  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:50:58.300  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:50:59.007  5476  5853 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:50:59.008  5476  5853 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:01.060  5476  5546 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:01.061  5476  5546 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:03.246  5476  5546 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:03.247  5476  5546 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:04.942  4518  5631 W libc    : Access denied finding property "ro.hardware.chipname"
+01-02 02:51:05.141  5476  6765 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:05.141  5476  6765 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:07.185  5476  6765 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:07.186  5476  6765 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:07.418  3806  4233 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:07.431  3806  4233 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:07.561  3806  4233 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:07.893  5476  6765 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:07.893  5476  6765 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:17.039  5476  6003 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:17.039  5476  6003 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:18.146  7399  7399 I AMMedia : Media reader: FFamp
+01-02 02:51:18.414  7399  7399 I AMStart : onCreate took 373 ms
+01-02 02:51:18.562  7399  7463 I AMEngine: engine ready: {"backend":"graphite","device":"SwiftShader Device (Subzero)","api":"1.3.0","driverVersion":20971520,"displayTiming":false,"deviceExtensions":["VK_KHR_swapchain","VK_ANDROID_external_memory_android_hardware_buffer","VK_EXT_queue_family_foreign","VK_EXT_load_store_op_none"]}
+01-02 02:51:19.699  7399  7399 I AMStart : first frame after 1659 ms
+01-02 02:51:25.440  7399  7399 I AMMedia : Media reader: FFamp
+01-02 02:51:25.492  7399  7399 I AMStart : onCreate took 143 ms
+01-02 02:51:25.627  7399  7613 I AMEngine: engine ready: {"backend":"graphite","device":"SwiftShader Device (Subzero)","api":"1.3.0","driverVersion":20971520,"displayTiming":false,"deviceExtensions":["VK_KHR_swapchain","VK_ANDROID_external_memory_android_hardware_buffer","VK_EXT_queue_family_foreign","VK_EXT_load_store_op_none"]}
+01-02 02:51:26.139  7399  7399 I AMStart : first frame after 790 ms
+01-02 02:51:27.094  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:27.115  3386  3440 I ActivityManager: Killing 6662:com.google.android.settings.intelligence/u0a119 (adj 0): change com.google.android.settings.intelligence
+01-02 02:51:27.155  3806  3832 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:27.184  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:27.399  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:27.419  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:27.688  3806  3832 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:27.781  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:27.788  3806  3865 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:28.728  3806  3832 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:28.731  3806  3832 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:28.749  3806  3832 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:28.799  3806  3832 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:28.809  3806  3832 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 02:51:32.847     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+01-02 02:51:32.857     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+01-02 02:51:32.861     0     0 I init    : starting service 'exec 27 (/system/bin/lmkd --reinit)'...
+01-02 02:51:32.870     0     0 I init    : ... started service 'exec 27 (/system/bin/lmkd --reinit)' has pid 7821
+01-02 02:51:32.664   155   155 I lowmemorykiller: lmkd data connection established
+01-02 02:51:32.710   155   155 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-02 02:51:32.710   155   155 I lowmemorykiller: Properties reinitilized
+01-02 02:51:32.710  7821  7821 I lowmemorykiller: lmkd updated properties successfully
+01-02 02:51:32.710   155   155 I lowmemorykiller: lmkd data connection dropped
+01-02 02:51:32.710   155   155 I lowmemorykiller: closing lmkd data connection
+01-02 02:51:32.938     0     0 I init    : Service 'exec 27 (/system/bin/lmkd --reinit)' (pid 7821) exited with status 0 oneshot service took 0.069000 seconds in background
+01-02 02:51:32.945     0     0 I init    : Sending signal 9 to service 'exec 27 (/system/bin/lmkd --reinit)' (pid 7821) process group...
+01-02 02:51:33.266  5476  5546 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:33.272  5476  5546 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:33.671  7839  7839 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:51:33.677  7839  7839 I AndroidRuntime: Using default boot image
+01-02 02:51:33.677  7839  7839 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:51:33.801  7839  7839 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:51:33.802  7839  7839 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:51:33.802  7839  7839 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:51:33.803  7839  7839 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:51:35.138  7839  7839 D AndroidRuntime: Shutting down VM
+01-02 02:51:35.599  3386  3469 I RescueParty: Starting to observe: [android], updated namespace: lmkd_native
+01-02 02:51:35.831     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+01-02 02:51:35.836     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+01-02 02:51:35.839     0     0 I init    : starting service 'exec 28 (/system/bin/lmkd --reinit)'...
+01-02 02:51:35.856     0     0 I init    : ... started service 'exec 28 (/system/bin/lmkd --reinit)' has pid 7870
+01-02 02:51:35.638   155   155 I lowmemorykiller: lmkd data connection established
+01-02 02:51:35.674   155   155 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-02 02:51:35.674   155   155 I lowmemorykiller: Properties reinitilized
+01-02 02:51:35.674  7870  7870 I lowmemorykiller: lmkd updated properties successfully
+01-02 02:51:35.674   155   155 I lowmemorykiller: lmkd data connection dropped
+01-02 02:51:35.674   155   155 I lowmemorykiller: closing lmkd data connection
+01-02 02:51:35.901     0     0 I init    : Service 'exec 28 (/system/bin/lmkd --reinit)' (pid 7870) exited with status 0 oneshot service took 0.058000 seconds in background
+01-02 02:51:35.904     0     0 I init    : Sending signal 9 to service 'exec 28 (/system/bin/lmkd --reinit)' (pid 7870) process group...
+01-02 02:51:36.164  7874  7874 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:51:36.168  7874  7874 I AndroidRuntime: Using default boot image
+01-02 02:51:36.168  7874  7874 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:51:36.298  7874  7874 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:51:36.298  7874  7874 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:51:36.298  7874  7874 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:51:36.299  7874  7874 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:51:37.071  3386  5240 I ActivityManager: Process com.google.android.gms (pid 4518) has died: fg  BFGS
+01-02 02:51:37.100  3386  5141 I ActivityManager: Process com.google.android.gms.persistent (pid 4137) has died: fg  BFGS
+01-02 02:51:37.381  3386  5240 I ActivityManager: Process com.google.android.gms.ui (pid 6827) has died: fg  SVC 
+01-02 02:51:37.473  7874  7874 D AndroidRuntime: Shutting down VM
+01-02 02:51:39.636  5476  6003 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:39.636  5476  6003 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:40.035  8219  8219 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:51:40.039  8219  8219 I AndroidRuntime: Using default boot image
+01-02 02:51:40.039  8219  8219 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:51:40.131  8219  8219 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:51:40.131  8219  8219 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:51:40.131  8219  8219 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:51:40.132  8219  8219 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:51:40.467  7399  7457 I AMStore : storage clean-up removed 0 unused files
+01-02 02:51:41.231  8219  8219 D AndroidRuntime: Shutting down VM
+01-02 02:51:44.284  8270  8270 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:51:44.289  8270  8270 I AndroidRuntime: Using default boot image
+01-02 02:51:44.290  8270  8270 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:51:44.397  8270  8270 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:51:44.397  8270  8270 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:51:44.397  8270  8270 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:51:44.398  8270  8270 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:51:45.611  8270  8270 D AndroidRuntime: Shutting down VM
+01-02 02:51:46.548  8295  8295 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:51:46.552  8295  8295 I AndroidRuntime: Using default boot image
+01-02 02:51:46.552  8295  8295 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:51:46.653  8295  8295 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:51:46.654  8295  8295 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:51:46.654  8295  8295 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:51:46.655  8295  8295 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:51:47.795  8295  8295 D AndroidRuntime: Shutting down VM
+01-02 02:51:48.150  8014  8314 W libc    : Access denied finding property "ro.hardware.chipname"
+01-02 02:51:48.178  5476  6765 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:48.178  5476  6765 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:48.769  5476  6765 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:51:48.769  5476  6765 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:51:54.619  8482  8482 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:51:54.623  8482  8482 I AndroidRuntime: Using default boot image
+01-02 02:51:54.623  8482  8482 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:51:54.720  8482  8482 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:51:54.720  8482  8482 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:51:54.720  8482  8482 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:51:54.722  8482  8482 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:51:55.874  8482  8482 D AndroidRuntime: Shutting down VM
+01-02 02:52:01.619  4473  8556 W CAMPeriodicRefresh: Refreshing not complete, unable to upload top contacts.
+01-02 02:52:02.457  8575  8575 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:52:02.464  8575  8575 I AndroidRuntime: Using default boot image
+01-02 02:52:02.464  8575  8575 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:52:02.664  8575  8575 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:52:02.664  8575  8575 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:52:02.664  8575  8575 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:52:02.668  8575  8575 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:52:03.987  8575  8575 D AndroidRuntime: Shutting down VM
+01-02 02:52:05.091  8625  8625 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:52:05.098  8625  8625 I AndroidRuntime: Using default boot image
+01-02 02:52:05.098  8625  8625 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:52:05.242  8625  8625 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:52:05.243  8625  8625 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:52:05.243  8625  8625 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:52:05.245  8625  8625 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:52:06.422  8625  8625 D AndroidRuntime: Shutting down VM
+01-02 02:52:07.495  8655  8655 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:52:07.507  8655  8655 I AndroidRuntime: Using default boot image
+01-02 02:52:07.507  8655  8655 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:52:07.677  8655  8655 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:52:07.677  8655  8655 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:52:07.677  8655  8655 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:52:07.678  8655  8655 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:52:08.884  8655  8655 D AndroidRuntime: Shutting down VM
+01-02 02:52:17.525  7399  7399 I AMStart : project test-demo loaded in 7338 ms
+01-02 02:52:17.732  7399  8696 I AMMedia : picture file:/sdcard/Android/data/app.abyssalmotion/files/foto.jpg 300x300 limit 4096
+01-02 02:52:17.860  7399  8713 I AMProxy : making a preview copy of file:/sdcard/Android/data/app.abyssalmotion/files/video.mp4 (720x900)
+01-02 02:52:18.420  7399  7613 I AMEngine: first frame buffer: 720x900 format 0x23 usage 0x400133
+01-02 02:52:18.772  7399  8696 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5502 triangles 0 pictures
+01-02 02:52:18.794  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:52:23.064  5476  6765 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:52:23.064  5476  6765 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:52:25.151  8879  8879 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:52:25.157  8879  8879 I AndroidRuntime: Using default boot image
+01-02 02:52:25.157  8879  8879 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:52:25.359  7399  7613 I AMEngine: graphics 115 MB, pictures 4 MB, cut 0
+01-02 02:52:25.359  8879  8879 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:52:25.359  8879  8879 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:52:25.360  8879  8879 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:52:25.361  8879  8879 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:52:25.365  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:52:27.282  8879  8879 D AndroidRuntime: Shutting down VM
+01-02 02:52:35.854  7399  8713 I AMProxy : preview copy of file:/sdcard/Android/data/app.abyssalmotion/files/video.mp4 ready in 17994 ms, 2102742 bytes
+01-02 02:52:39.969  8014  9211 W libc    : Access denied finding property "ro.hardware.chipname"
+01-02 02:52:40.796  5476  9226 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:52:40.796  5476  9226 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:53:01.902  9376  9376 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:53:01.910  9376  9376 I AndroidRuntime: Using default boot image
+01-02 02:53:01.910  9376  9376 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:53:02.069  9376  9376 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:53:02.069  9376  9376 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:53:02.069  9376  9376 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:53:02.072  9376  9376 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:53:03.392  9376  9376 D AndroidRuntime: Shutting down VM
+01-02 02:53:27.836  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:53:27.884  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:53:40.181  5476  8757 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:53:40.181  5476  8757 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:53:41.100  5476  9550 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:53:41.100  5476  9550 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:53:52.887  7399  7613 I AMEngine: attached 1080x1112, 3 images, transform 0x1, color space 0
+01-02 02:53:55.676  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:53:56.838  7399  7613 I AMEngine: graphics 63 MB, pictures 0 MB, cut 0
+01-02 02:53:58.215  7399  7613 I AMEngine: graphics 119 MB, pictures 4 MB, cut 0
+01-02 02:54:11.180  9656  9656 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:11.187  9656  9656 I AndroidRuntime: Using default boot image
+01-02 02:54:11.187  9656  9656 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:11.382  9656  9656 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:11.382  9656  9656 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:11.382  9656  9656 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:11.383  9656  9656 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:12.777  9656  9656 D AndroidRuntime: Shutting down VM
+01-02 02:54:13.695  9682  9682 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:13.699  9682  9682 I AndroidRuntime: Using default boot image
+01-02 02:54:13.699  9682  9682 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:13.780  9682  9682 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:13.780  9682  9682 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:13.780  9682  9682 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:13.781  9682  9682 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:14.902  9682  9682 D AndroidRuntime: Shutting down VM
+01-02 02:54:18.551  9722  9722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:18.555  9722  9722 I AndroidRuntime: Using default boot image
+01-02 02:54:18.555  9722  9722 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:18.643  9722  9722 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:18.643  9722  9722 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:18.643  9722  9722 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:18.644  9722  9722 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:19.766  9722  9722 D AndroidRuntime: Shutting down VM
+01-02 02:54:23.400  9759  9759 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:23.403  9759  9759 I AndroidRuntime: Using default boot image
+01-02 02:54:23.403  9759  9759 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:23.487  9759  9759 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:23.487  9759  9759 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:23.487  9759  9759 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:23.488  9759  9759 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:24.598  9759  9759 D AndroidRuntime: Shutting down VM
+01-02 02:54:28.259  9789  9789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:28.263  9789  9789 I AndroidRuntime: Using default boot image
+01-02 02:54:28.263  9789  9789 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:28.355  9789  9789 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:28.355  9789  9789 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:28.356  9789  9789 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:28.357  9789  9789 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:29.482  9789  9789 D AndroidRuntime: Shutting down VM
+01-02 02:54:30.389  9809  9809 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:30.392  9809  9809 I AndroidRuntime: Using default boot image
+01-02 02:54:30.392  9809  9809 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:30.471  9809  9809 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:30.471  9809  9809 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:30.471  9809  9809 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:30.472  9809  9809 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:31.570  9809  9809 D AndroidRuntime: Shutting down VM
+01-02 02:54:35.324  7399  7613 I AMEngine: attached 1080x1112, 3 images, transform 0x1, color space 0
+01-02 02:54:35.761  9845  9845 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:35.795  9845  9845 I AndroidRuntime: Using default boot image
+01-02 02:54:35.795  9845  9845 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:36.025  9845  9845 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:36.026  9845  9845 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:36.026  9845  9845 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:36.028  9845  9845 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:36.588  7399  7613 I AMEngine: graphics 70 MB, pictures 0 MB, cut 0
+01-02 02:54:37.599  9845  9845 D AndroidRuntime: Shutting down VM
+01-02 02:54:38.027  7399  7613 I AMEngine: attached 1080x1076, 3 images, transform 0x1, color space 0
+01-02 02:54:42.004  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:54:42.604  9906  9906 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:54:42.623  9906  9906 I AndroidRuntime: Using default boot image
+01-02 02:54:42.623  9906  9906 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:54:42.782  9906  9906 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:54:42.783  9906  9906 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:54:42.783  9906  9906 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:54:42.787  9906  9906 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:54:44.391  9906  9906 D AndroidRuntime: Shutting down VM
+01-02 02:54:46.677  7399  7613 I AMEngine: graphics 119 MB, pictures 4 MB, cut 0
+01-02 02:54:51.148  7399  7613 I AMEngine: attached 990x965, 3 images, transform 0x1, color space 0
+01-02 02:54:51.260  7399  7613 I AMEngine: graphics 7 MB, pictures 3 MB, cut 0
+01-02 02:54:51.639  7399  7613 I AMMedia : picture file:/sdcard/Android/data/app.abyssalmotion/files/foto.jpg 300x300 limit 1024
+01-02 02:54:52.530  7399  7613 I AMMedia : picture file:/sdcard/Android/data/app.abyssalmotion/files/foto.jpg 300x300 limit 1024
+01-02 02:54:52.744  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:54:52.798  7399  8696 I AMMedia : picture file:/sdcard/Android/data/app.abyssalmotion/files/foto.jpg 300x300 limit 4096
+01-02 02:54:53.516  7399  9887 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5502 triangles 0 pictures
+01-02 02:54:54.611  7399  7613 I AMEngine: graphics 110 MB, pictures 4 MB, cut 0
+01-02 02:55:01.916  7399  7399 I AMCache : cache freed at trim level 40
+01-02 02:55:02.473  7399  7613 I AMEngine: encoder buffer 1080x1920 format 0x1
+01-02 02:55:16.670 10048 10048 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:55:16.674 10048 10048 I AndroidRuntime: Using default boot image
+01-02 02:55:16.675 10048 10048 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:55:16.772 10048 10048 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:55:16.772 10048 10048 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:55:16.772 10048 10048 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:55:16.774 10048 10048 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:55:17.944 10048 10048 D AndroidRuntime: Shutting down VM
+01-02 02:55:25.974  7399  7399 I AMStart : project test-demo loaded in 1134 ms
+01-02 02:55:29.192  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:55:30.381  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:55:48.064  7399  7399 I AMStart : project test-demo loaded in 31 ms
+01-02 02:55:49.598  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:55:51.131  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:56:01.314 10202 10202 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:56:01.317 10202 10202 I AndroidRuntime: Using default boot image
+01-02 02:56:01.317 10202 10202 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:56:01.391 10202 10202 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:56:01.392 10202 10202 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:56:01.392 10202 10202 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:56:01.393 10202 10202 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:56:02.496 10202 10202 D AndroidRuntime: Shutting down VM
+01-02 02:56:03.458 10223 10223 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:56:03.462 10223 10223 I AndroidRuntime: Using default boot image
+01-02 02:56:03.462 10223 10223 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:56:03.540 10223 10223 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:56:03.540 10223 10223 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:56:03.540 10223 10223 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:56:03.541 10223 10223 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:56:04.656 10223 10223 D AndroidRuntime: Shutting down VM
+01-02 02:56:08.207 10257 10257 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:56:08.211 10257 10257 I AndroidRuntime: Using default boot image
+01-02 02:56:08.211 10257 10257 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:56:08.289 10257 10257 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:56:08.289 10257 10257 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:56:08.289 10257 10257 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:56:08.290 10257 10257 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:56:09.386 10257 10257 D AndroidRuntime: Shutting down VM
+01-02 02:56:11.823  5476 10301 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 02:56:11.823  5476 10301 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 02:56:11.989  3386  3469 I RescueParty: Starting to observe: [android], updated namespace: lmkd_native
+01-02 02:56:12.221     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+01-02 02:56:12.223     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+01-02 02:56:12.226     0     0 I init    : starting service 'exec 29 (/system/bin/lmkd --reinit)'...
+01-02 02:56:12.248     0     0 I init    : ... started service 'exec 29 (/system/bin/lmkd --reinit)' has pid 10309
+01-02 02:56:12.031   155   155 I lowmemorykiller: lmkd data connection established
+01-02 02:56:12.090   155   155 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-02 02:56:12.090   155   155 I lowmemorykiller: Properties reinitilized
+01-02 02:56:12.090 10309 10309 I lowmemorykiller: lmkd updated properties successfully
+01-02 02:56:12.090   155   155 I lowmemorykiller: lmkd data connection dropped
+01-02 02:56:12.090   155   155 I lowmemorykiller: closing lmkd data connection
+01-02 02:56:12.317     0     0 I init    : Service 'exec 29 (/system/bin/lmkd --reinit)' (pid 10309) exited with status 0 oneshot service took 0.088000 seconds in background
+01-02 02:56:12.320     0     0 I init    : Sending signal 9 to service 'exec 29 (/system/bin/lmkd --reinit)' (pid 10309) process group...
+01-02 02:56:19.380  7399  7399 I AMStart : project test-demo loaded in 158 ms
+01-02 02:56:21.334  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:56:22.806  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:56:32.143  7399  7399 I AMTest  : import: (Veio em 3 partes. Toque em Abrir partes para mexer em cada uma., 3624)
+01-02 02:56:32.981  7399  9476 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5502 triangles 0 pictures
+01-02 02:56:33.116  7399  7454 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858591888-1/parte1-Cesium_Milk_Truck.glb 2088 triangles 1 pictures
+01-02 02:56:34.032  7399  7454 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858591996-2/parte2-Wheels.glb 768 triangles 1 pictures
+01-02 02:56:34.123  7399  7613 I AMEngine: graphics 193 MB, pictures 47 MB, cut 0
+01-02 02:56:34.143  7399  9476 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858592076-3/parte3-Wheels_001.glb 768 triangles 1 pictures
+01-02 02:56:36.332  7399  7613 I AMEngine: graphics 244 MB, pictures 68 MB, cut 0
+01-02 02:56:45.938 10405 10405 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:56:45.942 10405 10405 I AndroidRuntime: Using default boot image
+01-02 02:56:45.942 10405 10405 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:56:46.027 10405 10405 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:56:46.027 10405 10405 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:56:46.027 10405 10405 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:56:46.028 10405 10405 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:56:47.145 10405 10405 D AndroidRuntime: Shutting down VM
+01-02 02:56:51.254 10436 10436 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:56:51.260 10436 10436 I AndroidRuntime: Using default boot image
+01-02 02:56:51.260 10436 10436 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:56:51.488 10436 10436 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:56:51.488 10436 10436 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:56:51.488 10436 10436 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:56:51.491 10436 10436 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:56:52.662 10436 10436 D AndroidRuntime: Shutting down VM
+01-02 02:57:00.299 10468 10468 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:57:00.303 10468 10468 I AndroidRuntime: Using default boot image
+01-02 02:57:00.303 10468 10468 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:57:00.384 10468 10468 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:57:00.384 10468 10468 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:57:00.384 10468 10468 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:57:00.385 10468 10468 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:57:01.487 10468 10468 D AndroidRuntime: Shutting down VM
+01-02 02:57:02.402  7399  7399 I AMStart : project test-demo loaded in 35 ms
+01-02 02:57:03.951  7399  9887 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5502 triangles 0 pictures
+01-02 02:57:04.002  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:57:05.697  7399  7613 I AMEngine: graphics 156 MB, pictures 4 MB, cut 0
+01-02 02:57:05.700  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:57:15.142  7399  7399 I AMTest  : import: (Veio em 3 partes. Toque em Abrir partes para mexer em cada uma., 3624)
+01-02 02:57:16.053  7399  9894 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5502 triangles 0 pictures
+01-02 02:57:16.127  7399  9894 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858634709-1/parte1-Cesium_Milk_Truck.glb 2088 triangles 1 pictures
+01-02 02:57:17.096  7399  9894 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858634762-2/parte2-Wheels.glb 768 triangles 1 pictures
+01-02 02:57:17.189  7399  7613 I AMEngine: graphics 209 MB, pictures 47 MB, cut 0
+01-02 02:57:17.202  7399  9894 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858634778-3/parte3-Wheels_001.glb 768 triangles 1 pictures
+01-02 02:57:28.442  7399  9898 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858634709-1/parte1-Cesium_Milk_Truck.glb 2088 triangles 1 pictures
+01-02 02:57:28.525  7399  7460 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858634762-2/parte2-Wheels.glb 768 triangles 1 pictures
+01-02 02:57:28.645  7399  7613 I AMEngine: graphics 260 MB, pictures 64 MB, cut 0
+01-02 02:57:28.661  7399  9898 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858634778-3/parte3-Wheels_001.glb 768 triangles 1 pictures
+01-02 02:57:28.784  7399  7613 I AMEngine: graphics 335 MB, pictures 64 MB, cut 0
+01-02 02:57:36.863 10533 10533 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 02:57:36.867 10533 10533 I AndroidRuntime: Using default boot image
+01-02 02:57:36.867 10533 10533 I AndroidRuntime: Leaving lock profiling enabled
+01-02 02:57:36.953 10533 10533 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 02:57:36.953 10533 10533 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 02:57:36.953 10533 10533 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 02:57:36.954 10533 10533 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 02:57:38.023 10533 10533 D AndroidRuntime: Shutting down VM
+01-02 02:57:42.626  7399  7399 I AMStart : project test-camp loaded in 224 ms
+01-02 02:57:44.210  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:57:45.292  7399  8696 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f1_Terreno.glb 49999 triangles 2 pictures
+01-02 02:57:45.379  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f2_Chao_de_terra.glb 3200 triangles 3 pictures
+01-02 02:57:45.448  7399  7613 I AMEngine: graphics 99 MB, pictures 27 MB, cut 0
+01-02 02:57:45.457  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f3_Lago.glb 2 triangles 1 pictures
+01-02 02:57:45.497  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f4_Pedras_da_fogueira.glb 12800 triangles 3 pictures
+01-02 02:57:45.573  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f5_Lenha.glb 408 triangles 3 pictures
+01-02 02:57:45.651  7399  9894 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f7_Barraca.glb 565 triangles 3 pictures
+01-02 02:57:45.673  7399  9894 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f8_Varetas_e_cordas.glb 204 triangles 0 pictures
+01-02 02:57:45.678  7399  9894 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f9_Tronco_de_sentar.glb 220 triangles 3 pictures
+01-02 02:57:45.709  7399  7613 I AMEngine: graphics 163 MB, pictures 74 MB, cut 0
+01-02 02:57:45.730  7399  9894 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f10_Tronco_de_sentar_2.glb 220 triangles 3 pictures
+01-02 02:57:45.782  7399  9894 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f11_Caixote.glb 12 triangles 3 pictures
+01-02 02:57:45.806  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f12_Lanterna.glb 126 triangles 0 pictures
+01-02 02:57:45.816  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/f19_Manta_xadrez.glb 1440 triangles 3 pictures
+01-02 02:57:46.791  7399  7613 I AMEngine: graphics 413 MB, pictures 109 MB, cut 0
+01-02 02:57:49.212  7399  7613 I AMEngine: graphics 497 MB, pictures 109 MB, cut 0
+01-02 02:57:50.881  7399  7613 I AMEngine: graphics 615 MB, pictures 109 MB, cut 0
+01-02 02:57:54.119  7399  7613 I AMEngine: graphics 451 MB, pictures 109 MB, cut 0
+01-02 02:57:55.966  7399  7613 I AMEngine: graphics 523 MB, pictures 109 MB, cut 0
+01-02 02:57:58.135  7399  7613 I AMEngine: graphics 469 MB, pictures 109 MB, cut 0
+01-02 02:57:59.900  7399  7613 I AMEngine: graphics 619 MB, pictures 109 MB, cut 0
+01-02 02:58:03.300  7399  7613 I AMEngine: graphics 447 MB, pictures 109 MB, cut 0
+01-02 02:58:03.303  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/camp.xml
+01-02 02:58:28.728  7399  7613 I AMEngine: graphics 523 MB, pictures 109 MB, cut 0
+01-02 02:58:32.688  7399  7613 I AMEngine: graphics 612 MB, pictures 109 MB, cut 0
+01-02 02:58:36.405  7399  7613 I AMEngine: graphics 455 MB, pictures 109 MB, cut 0
+01-02 02:58:37.466  7399  7613 I AMEngine: graphics 523 MB, pictures 109 MB, cut 0
+01-02 02:58:41.699  7399  7613 I AMEngine: graphics 612 MB, pictures 109 MB, cut 0
+01-02 02:58:45.023  7399  7613 I AMEngine: graphics 445 MB, pictures 109 MB, cut 0
+01-02 02:58:46.118  7399  7613 I AMEngine: graphics 553 MB, pictures 109 MB, cut 0
+01-02 02:58:48.414  7399  7613 I AMEngine: graphics 499 MB, pictures 109 MB, cut 0
+01-02 02:58:50.181  7399  7613 I AMEngine: graphics 617 MB, pictures 109 MB, cut 0
+01-02 02:58:51.455  7399  7399 I AMStart : project test-big loaded in 75 ms
+01-02 02:58:53.970  7399  7613 I AMEngine: graphics 442 MB, pictures 109 MB, cut 0
+01-02 02:58:53.970  7399  7613 E AMEngine: vkQueuePresentKHR failed (-1000000000)
+01-02 02:58:53.971  7399  7613 E AMEngine: preview rendering failed
+01-02 02:58:54.986  7399  7613 I AMEngine: attached 1080x1089, 3 images, transform 0x1, color space 0
+01-02 02:58:55.047  7399 10625 I AMMedia : 24 models with 192017 triangles: at most 5000 each
+01-02 02:58:55.077  7399 10625 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5000 triangles 0 pictures
+01-02 02:58:55.155  7399 10625 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/cat.glb 5000 triangles 0 pictures
+01-02 02:58:55.305  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/car.glb 5000 triangles 0 pictures
+01-02 02:58:55.398  7399 10625 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/castle.glb 5000 triangles 0 pictures
+01-02 02:58:55.410  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/bear.glb 4648 triangles 0 pictures
+01-02 02:58:55.505  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/bike.glb 5000 triangles 0 pictures
+01-02 02:58:55.565  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/boat.glb 5000 triangles 0 pictures
+01-02 02:58:55.697  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/bus.glb 5000 triangles 0 pictures
+01-02 02:58:55.746  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/campfire.glb 5000 triangles 0 pictures
+01-02 02:58:55.873  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/cake.glb 5000 triangles 0 pictures
+01-02 02:58:55.885  7399 10623 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/cactus.glb 3690 triangles 0 pictures
+01-02 02:58:56.031  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/bridge.glb 5000 triangles 0 pictures
+01-02 02:58:56.103  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/building.glb 5000 triangles 0 pictures
+01-02 02:58:56.271  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/burger.glb 5000 triangles 0 pictures
+01-02 02:58:56.333  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/cart.glb 5000 triangles 0 pictures
+01-02 02:58:56.343  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/chair.glb 2868 triangles 0 pictures
+01-02 02:58:56.440  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/chest.glb 5000 triangles 0 pictures
+01-02 02:58:56.529  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/clock.glb 5000 triangles 0 pictures
+01-02 02:58:56.535  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/cloud.glb 1562 triangles 0 pictures
+01-02 02:58:56.559  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/bed.glb 5000 triangles 0 pictures
+01-02 02:58:56.641  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/astronaut.glb 5000 triangles 0 pictures
+01-02 02:58:56.655  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/alien.glb 4242 triangles 0 pictures
+01-02 02:58:56.734  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/bee.glb 5000 triangles 0 pictures
+01-02 02:58:56.842  7399  7460 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/biplane.glb 5000 triangles 0 pictures
+01-02 02:58:58.775  7399  7613 I AMEngine: graphics 367 MB, pictures 0 MB, cut 0
+01-02 02:59:07.506  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/big.xml
+01-02 02:59:32.004  3386  4857 I ActivityManager: Process com.google.android.apps.wellbeing (pid 4319) has died: cch+95 CEM 
+01-02 02:59:32.154  7399 10624 I AMMedia : 24 models with 192017 triangles: at most 5000 each
+01-02 02:59:33.082  7399  7613 I AMEngine: graphics 503 MB, pictures 0 MB, cut 0
+01-02 02:59:35.251  7399  7613 I AMEngine: graphics 407 MB, pictures 0 MB, cut 0
+01-02 02:59:37.839  7399  7613 I AMEngine: graphics 515 MB, pictures 0 MB, cut 0
+01-02 02:59:40.006  7399  7613 I AMEngine: graphics 435 MB, pictures 0 MB, cut 0
+01-02 02:59:42.790  7399  7613 I AMEngine: graphics 513 MB, pictures 0 MB, cut 0
+01-02 02:59:46.845  7399 10625 I AMMedia : 24 models with 192017 triangles: at most 5000 each
+01-02 02:59:47.327  7399  7613 I AMEngine: graphics 429 MB, pictures 0 MB, cut 0
+01-02 02:59:52.047  7399  7613 I AMEngine: graphics 533 MB, pictures 0 MB, cut 0
+01-02 02:59:56.278  7399  7460 I AMMedia : 24 models with 192017 triangles: at most 5000 each
+01-02 02:59:56.821  7399  7613 I AMEngine: graphics 449 MB, pictures 0 MB, cut 0
+01-02 03:00:01.998  7399  7613 I AMEngine: graphics 530 MB, pictures 0 MB, cut 0
+01-02 03:00:04.251  7399  7613 I AMEngine: graphics 462 MB, pictures 0 MB, cut 0
+01-02 03:00:08.811  3386  3579 I ActivityManager: Process com.google.android.apps.messaging (pid 6801) has died: cch+5 CEM 
+01-02 03:00:08.982  7399  7460 I AMMedia : 24 models with 192017 triangles: at most 5000 each
+01-02 03:00:20.450  7399  7613 I AMEngine: graphics 522 MB, pictures 0 MB, cut 0

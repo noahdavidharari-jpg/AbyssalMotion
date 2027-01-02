@@ -1,0 +1,107 @@
+Performing Streamed Install
+Success
+abertura vivo
+foto abertura
+textos: Abyssal Motion 6.13.0 | O editor ficou mais fácil de ler, com mais espaço, e as pastas 3D agora se desmontam. | Linha do tempo | 3 | Uma cor para cada coisa | Texto, foto, desenho, luz, câmera, modelo 3D, pasta e bloco de ajuste têm cada um a sua cor. Antes era quase tudo verde-água. | A foto do modelo 3D | No começo da faixa aparece o próprio modelo, e não mais um desenho de cubo. | Mais faixas na tela | Com uma camada escolhida aparecia só uma faixa. Agora cabem cerca de três, porque o painel de ferramentas ficou mais baixo. | Novas funções | 2 | Explodir partes | Afasta as peças de uma pasta 3D ou de um grupo e junta de novo. Anime o Progresso para desmontar ou montar, tudo junto ou uma peça por vez. Vem com 5 prontos. | Busca de ferramentas | Continuar
+foto inicio
+textos: Abyssal Motion | Novidades | Pesquisar | Configurações avançadas | Configurações | Projetos | Recursos | Importar projeto (XML, .absproj) | Importar link ou código QR | Nenhum projeto ainda | Não há projetos aqui. Crie um para começar a animar. | Criar um projeto | Projetos | Predefinições | Modelos | Ferramentas | Novo projeto
+foto inicio-Ferramentas
+foto inicio-Ferramentas-2
+foto inicio-Modelos
+foto inicio-Modelos-2
+nao achei Comunidade
+nao achei Presets
+nao achei Elementos
+demo vivo
+foto editor
+textos: Sair para a lista de projetos | Meu edit | Configurações do projeto | Exportar e compartilhar | Exportar | Qualidade da pré-visualização | 100% | Modo de pré-visualização | Copiar e colar | Voltar | Reproduzir | Avançar | Desfazer | Refazer | Robo | Forma | Titulo | Foto | Clipe | Transição | Adicionar camada | Adicionar
+foto camada-video
+foto camada-video-2
+foto camada-texto
+foto camada-texto-2
+foto camada-forma
+foto camada-forma-2
+foto camada-modelo
+foto camada-modelo-2
+foto busca
+foto busca-brilho
+foto painel-Grade
+foto painel-MoveTransform
+foto painel-Speed
+foto painel-Effects
+foto painel-ColorFill
+foto painel-BorderShadow
+foto painel-Blending
+foto painel-EditText
+foto painel-Model
+foto painel-Crop
+foto painel-efeito
+foto pagina-add
+textos: Voltar | Efeitos | Zoom | Qualidade da pré-visualização | 100% | Modo de pré-visualização | Copiar e colar | Voltar | Reproduzir | Avançar | Desfazer | Refazer | Pincel livre | Ferramenta caneta | Texto | Legendas | Fechar | Forma | Mídia | Áudio | Objeto / Recurso | Modelo | Circle | Rounded Rectangle | Plus | Arc | Triangle | Callout | Pie | Polygon | Polygon Triangle | Polygon Pentagon | Polygon Octagon | Polygon Decagon | Multifoil | Multifoil 3 | Multifoil 6 | Multifoil 12 | Arrow | Quad
+foto add-Forma
+foto add-Áudio
+foto add-Objeto
+nao achei Elementos?
+foto add-Texto
+nao achei Desenho.*
+foto pagina-effects
+textos: Menu da camada | Fechar | Pesquisar | Cor e luz | Desenho e borda | Desfoque | Distorção/Deformação | Procedural | 3D | Movimento/Transformação | Repetição | Matte/Máscara/Chave | Opacidade/Visibilidade | Texto | Outros | Novos | Áudio | IA | Mais efeitos | Recomendados | Exposição / gama | Nitidez | Vinheta
+foto pagina-media
+foto pagina-presets
+foto pagina-history
+foto pagina-captions
+foto pagina-export
+foto tirar-silencios
+foto depois-dos-cortes
+foto abaixar-na-fala
+foto varias
+textos: Cancelar seleção | 3 camadas selecionadas | Agrupar | Opções de grupo | Vincular a um pai | Excluir camadas selecionadas | Opções de alinhamento | Zoom | Qualidade da pré-visualização | 100% | Modo de pré-visualização | Copiar e colar | Voltar | Reproduzir | Avançar | Desfazer | Refazer | Robo | Forma | Titulo | Foto | Clipe | Mais ações | Mover inícios dos clipes até o cursor de reprodução | Aparar início | Dividir no cursor de reprodução | Aparar fim | Adicionar uma transição entre os dois clipes | Alinhar inícios dos clipes | Distribuir inícios dos clipes | Alinhar finais dos clipes
+foto varias-menu
+foto tela-dividida
+foto tela-dividida-2
+importar vivo
+foto modelo-pasta
+textos: Voltar | truck | Vincular a um pai | Excluir camada | Menu da camada | Zoom | Qualidade da pré-visualização | 100% | Animar | Modo de pré-visualização | Copiar e colar | Voltar | Reproduzir | Avançar | Desfazer | Refazer | truck | Robo | Forma | Abrir partes | Mexa em cada peça do modelo | Explodir partes | Opacidade | Transformação | Predefinições | Efeitos | Velocidade | Aparar início | Dividir | Aparar fim | Volume | Buscar ferramenta
+01-02 02:54:51.639  7399  7613 I AMMedia : picture file:/sdcard/Android/data/app.abyssalmotion/files/foto.jpg 300x300 limit 1024
+01-02 02:54:52.530  7399  7613 I AMMedia : picture file:/sdcard/Android/data/app.abyssalmotion/files/foto.jpg 300x300 limit 1024
+01-02 02:54:52.798  7399  8696 I AMMedia : picture file:/sdcard/Android/data/app.abyssalmotion/files/foto.jpg 300x300 limit 4096
+01-02 02:54:53.516  7399  9887 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5502 triangles 0 pictures
+01-02 02:55:30.381  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:55:51.131  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:56:22.806  7399  7399 I AMTest  : media ready /sdcard/Android/data/app.abyssalmotion/files/demo.xml
+01-02 02:56:32.143  7399  7399 I AMTest  : import: (Veio em 3 partes. Toque em Abrir partes para mexer em cada uma., 3624)
+01-02 02:56:32.981  7399  9476 I AMMedia : model real:file:/sdcard/Android/data/app.abyssalmotion/files/robot.glb 5502 triangles 0 pictures
+01-02 02:56:33.116  7399  7454 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858591888-1/parte1-Cesium_Milk_Truck.glb 2088 triangles 1 pictures
+01-02 02:56:34.032  7399  7454 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858591996-2/parte2-Wheels.glb 768 triangles 1 pictures
+01-02 02:56:34.143  7399  9476 I AMMedia : model real:skin:file:/data/user/0/app.abyssalmotion/files/media/test-demo/model-1798858592076-3/parte3-Wheels_001.glb 768 triangles 1 pictures
+
+foto explodir
+textos: Voltar | Efeitos | Zoom | Qualidade da pré-visualização | 100% | Modo de pré-visualização | Copiar e colar | Voltar | Reproduzir | Avançar | Desfazer | Refazer | truck | Robo | Voltar | Adicionar quadro-chave | Suavização | Mais | Explodir partes | Predefinições | Ajuda para este efeito | Mais | Excluir | Progresso | 100% | Distância | 80% | Uma por uma | 0%
+foto modelo-pasta-dentro
+textos: Sair do grupo | Meu edit | truck | Configurações do projeto | Exportar grupo | Exportar | Qualidade da pré-visualização | 100% | Modo de pré-visualização | Copiar e colar | Voltar | Reproduzir | Avançar | Desfazer | Refazer | Wheels.001 | Wheels | Cesium_Milk_Truck | Adicionar camada | Adicionar
+foto modelo-pasta-parte
+acampamento vivo
+foto acampamento
+foto acampamento-tronco
+foto acampamento-arrastado
+foto acampamento-2
+pesada vivo
+foto pesada
+  Native Heap   177312   177276        0        0   180468   221636   190065    24902
+  Dalvik Heap    31029    30920        0        0    38780    50501    25925    24576
+        TOTAL   339268   303760    15324        0   480152   272137   215990    49478
+         Native Heap:   177276                         180468
+            Graphics:        0                              0
+           TOTAL PSS:   339268            TOTAL RSS:   480152      TOTAL SWAP (KB):        0
+
+pesada quadro 20 vivo
+pesada quadro 40 vivo
+pesada quadro 60 vivo
+foto pesada-2
+  Native Heap   163581   163544        0        0   166736   226436   194981    24870
+        TOTAL   326482   290816    15356        0   467496   277311   221280    49446
+         Native Heap:   163544                         166736
+            Graphics:        0                              0
+           TOTAL PSS:   326482            TOTAL RSS:   467496      TOTAL SWAP (KB):        0
+
+foto modelador
