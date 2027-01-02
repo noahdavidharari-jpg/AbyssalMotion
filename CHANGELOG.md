@@ -21,6 +21,11 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.13.1] - 2027-01-02
+
+### Added
+- A bin in the color grading desk deletes a step, and the menu deletes the whole grade of a layer.
+
 ## [6.13.0] - 2027-01-02
 
 ### Added

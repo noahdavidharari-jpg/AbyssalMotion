@@ -339,6 +339,13 @@ private fun GradeBar(state: EditorState, layer: Layer, steps: List<Int>, index: 
     var menu by remember { mutableStateOf(false) }
     val node = layer.effects.getOrNull(index)
     val off = node?.get("hidden") == "true"
+    fun remove(gone: List<Int>) {
+        state.editSelected { now -> gone.sortedDescending().fold(now) { l, at -> l.removeEffect(at) } }
+        if (gone.size >= steps.size) {
+            state.stepBack()
+            Toast.makeText(context, context.getString(R.string.grade_removed), Toast.LENGTH_SHORT).show()
+        }
+    }
     Row(Modifier.fillMaxWidth().height(44.dp).background(Am.TopBar).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BarIcon(PanelIcons.Back, stringResource(R.string.topbar_back)) { state.stepBack() }
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
@@ -361,6 +368,7 @@ private fun GradeBar(state: EditorState, layer: Layer, steps: List<Int>, index: 
         BarIcon(if (off) EffectIcons.EyeOff else EffectIcons.Eye, stringResource(if (off) R.string.grade_step_on else R.string.grade_step_off), enabled = node != null) {
             state.editSelected { it.withEffect(index) { n -> n.with("hidden", if (off) "false" else "true") } }
         }
+        BarIcon(app.absentmotion.ui.editor.ChromeIcons.Trash, stringResource(if (steps.size > 1) R.string.grade_remove_step else R.string.grade_remove), enabled = node != null) { remove(listOf(index)) }
         val on = target != null && layer.onKeyframe(target.ref)
         RecordingKeyframeButton(state, Modifier.size(36.dp, 42.dp), target != null, { state.toggleKeyframe() }) {
             val name = stringResource(if (on) R.string.a11y_remove_keyframe else R.string.a11y_add_keyframe)
@@ -388,9 +396,8 @@ private fun GradeBar(state: EditorState, layer: Layer, steps: List<Int>, index: 
                         menu = false
                     }
                     MenuRow(stringResource(R.string.grade_reset_all), enabled = usable, divider = true) { state.editSelected { it.withEffect(index) { gradeNode(emptyMap()) } }; menu = false }
-                    MenuRow(stringResource(R.string.grade_remove_step), enabled = node != null, divider = true) {
-                        state.editSelected { it.removeEffect(index) }
-                        if (steps.size < 2) state.stepBack()
+                    MenuRow(stringResource(if (steps.size > 1) R.string.grade_remove_all else R.string.grade_remove), enabled = steps.isNotEmpty(), divider = true) {
+                        remove(steps)
                         menu = false
                     }
                 }

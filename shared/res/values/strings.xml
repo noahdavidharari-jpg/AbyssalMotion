@@ -4694,4 +4694,7 @@
     <string name="tool_search_effects">Effects</string>
     <string name="tool_search_none">Nothing with “%1$s”</string>
     <string name="layer_tool_fill_short">Color</string>
+    <string name="grade_remove">Delete color grading</string>
+    <string name="grade_remove_all">Delete all steps</string>
+    <string name="grade_removed">Color grading deleted</string>
 </resources>

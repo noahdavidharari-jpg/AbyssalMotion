@@ -1,0 +1,1 @@
+A bin in the color grading desk deletes the grade of a layer.
