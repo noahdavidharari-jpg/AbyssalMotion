@@ -40,5 +40,5 @@ def alive(what):
     if not pid: say(adb('logcat', '-d', '-b', 'crash', '-t', '120')[-6000:])
     return bool(pid)
 def words(): say('textos:', ' | '.join(x for e in tree().iter('node') for x in [(e.get('text') or e.get('content-desc') or '').strip()] if x)[:1500])
-exec(open(f'{HERE}/' + ('medir.py' if os.path.exists(f'{HERE}/camp/medir') else 'roteiro.py')).read())
+exec(open(f'{HERE}/' + next((n for n in ('medir.py', 'curto.py') if os.path.exists(f'{HERE}/camp/' + n[:-3])), 'roteiro.py')).read())
 open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in sh('logcat -d', 90).splitlines() if re.search(r'AM[A-Z][a-z]|AndroidRuntime|DEBUG  |libc  |lowmemory|lmkd|ActivityManager: (Process|Killing)', l))[-200000:])
