@@ -999,8 +999,10 @@ fun lighterMeshes(mesh: Mesh): List<Mesh> {
     val made = ArrayList<Mesh>()
     var from = mesh
     for (share in LIGHTER) {
-        val next = decimated(from, max(LEAST_LIGHTENED, mesh.triangleCount / share))
-        if (next.triangleCount * 10 > from.triangleCount * 8) break
+        val wanted = max(LEAST_LIGHTENED, mesh.triangleCount / share)
+        val next = decimated(from, wanted)
+        // nothing left to give, or so much at once that the shape is gone
+        if (next.triangleCount * 10 > from.triangleCount * 8 || next.triangleCount * 2 < wanted) break
         made += next
         from = next
     }

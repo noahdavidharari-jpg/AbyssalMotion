@@ -21,6 +21,11 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - A group with a mask shows the layers beneath it through its transparent parts (#198, #226).
 - The effects library keeps smaller pictures in memory on phones with little memory (#225).
 
+## [6.12.1] - 2027-01-01
+
+### Changed
+- A lower preview quality cuts real work: while playing, 3D models are drawn with the triangles their size on the screen can show, shadows are kept between frames while nothing moves, and 90 effects that always ran at full size follow the preview's resolution. Exports are unchanged.
+
 ## [6.12.0] - 2027-01-01
 
 ### Added
