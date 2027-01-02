@@ -3686,6 +3686,7 @@ static void OpenRoom(const Layer& l, double timeMs, int depth, std::vector<Layer
     middle.endTime = l.endTime;
     middle.retiming.hostFps = l.retiming.hostFps;
     middle.roomy = true;
+    const int64_t room = l.room ? l.room : l.id;
     const float t = l.localTime(timeMs);
     middle.location.value = {-l.innerWidth / 2.0f - l.pivot.get(0, t, 0), -l.innerHeight / 2.0f - l.pivot.get(1, t, 0), 0};
     out->push_back(std::move(stand));
@@ -3701,6 +3702,7 @@ static void OpenRoom(const Layer& l, double timeMs, int depth, std::vector<Layer
         const bool nested = c.roomy;
         if (!c.parent) c.parent = hook;
         c.roomy = true;
+        c.room = room;
         if (nested && depth < 6) {
             const std::vector<Layer> one{c};
             if (OpensRoom(one, 0, timeMs) && !(i + 1 < inner.size() && inner[i + 1].clippingMask)) {

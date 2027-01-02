@@ -32,6 +32,9 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - The tools of a layer take less room on a phone, so about three rows of the timeline stay in sight.
 - The tools on the home screen are a grid with covers. Panels, sheets and buttons move more softly.
 
+### Fixed
+- Without a camera, a flat picture no longer comes between the parts of a 3D folder and hides some of them.
+
 ## [6.12.1] - 2027-01-01
 
 ### Changed

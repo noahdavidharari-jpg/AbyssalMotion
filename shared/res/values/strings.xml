@@ -4693,4 +4693,5 @@
     <string name="tool_search_project">Project</string>
     <string name="tool_search_effects">Effects</string>
     <string name="tool_search_none">Nothing with “%1$s”</string>
+    <string name="layer_tool_fill_short">Color</string>
 </resources>

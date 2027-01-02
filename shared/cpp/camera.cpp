@@ -843,7 +843,30 @@ bool SeeLayers(const std::vector<Layer>& layers, int width, int height, bool top
         const size_t end = k + 1 < starts.size() ? starts[k + 1] : copies.size();
         for (size_t i = starts[k]; i < end; i++) copies[i].sight.run = run;
     };
-    if (!orderDepth || (!camera && !orbit)) {
+    if (!camera && !orbit && std::any_of(layers.begin(), layers.end(), [](const Layer& l) { return l.room != 0; })) {
+        // a 3D folder stands among the flat layers as one thing: none of them comes between its parts
+        std::vector<std::pair<float, size_t>> unit(starts.size());
+        std::map<int64_t, std::pair<float, size_t>> rooms;
+        for (size_t k = 0; k < starts.size(); k++) {
+            const Layer& l = layers[starts[k]];
+            unit[k] = {depth[starts[k]], k};
+            if (!l.room) continue;
+            auto found = rooms.find(l.room);
+            if (found == rooms.end()) {
+                float d = unit[k].first;
+                for (size_t i = 0; i < layers.size(); i++) if (layers[i].id == l.room) { d = depth[i]; break; }
+                found = rooms.emplace(l.room, std::pair<float, size_t>{d, k}).first;
+            }
+            unit[k] = found->second;
+        }
+        const auto known = [](float a) { return std::isnan(a) ? -INFINITY : a; };
+        std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+            const float da = known(unit[a].first), db = known(unit[b].first);
+            if (da != db) return da > db;
+            if (unit[a].second != unit[b].second) return unit[a].second < unit[b].second;
+            return known(depth[starts[a]]) > known(depth[starts[b]]);
+        });
+    } else if (!orderDepth || (!camera && !orbit)) {
         std::stable_sort(order.begin(), order.end(), farther);
     } else {
         static thread_local std::vector<size_t> slots, sorted;

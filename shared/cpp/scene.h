@@ -273,6 +273,7 @@ struct Layer {
     bool nudged = false;  // pushed away from its place by a group that comes apart
     SkV3 nudge{0, 0, 0};
     float nudgeTurn = 0;
+    int64_t room = 0;  // the 3D folder that a layer came out of
     bool roomy = false;  // a group whose layers stand in the 3D space around it, and the layers that came out of one
     int sprites = 0;
     std::vector<std::pair<int, uint32_t>> tints;

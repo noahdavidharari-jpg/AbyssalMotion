@@ -4705,4 +4705,5 @@
     <string name="tool_search_project">Do projeto</string>
     <string name="tool_search_effects">Efeitos</string>
     <string name="tool_search_none">Nada com “%1$s”</string>
+    <string name="layer_tool_fill_short">Cor</string>
 </resources>

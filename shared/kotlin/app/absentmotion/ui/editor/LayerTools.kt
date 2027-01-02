@@ -515,7 +515,7 @@ internal fun moreTools(state: EditorState, still: app.absentmotion.model.Layer?,
         listOfNotNull(if (kind == "text") Tile(AdjustText) { state.panel = EditorPanel.AdjustText } else null)
 }
 
-private val ColorFill = Tool(R.string.layer_tool_fill_color, PanelIcons.PaintBucket, 18.1f)
+private val ColorFill = Tool(R.string.layer_tool_fill_short, PanelIcons.PaintBucket, 18.1f)
 private val BorderShadow = Tool(R.string.layer_tool_frame_shadow, PanelIcons.BorderShadow, 18.1f)
 private val Blending = Tool(R.string.layer_tool_opacity_blend, PanelIcons.Blending, 18.3f)
 internal val MoveTransform = Tool(R.string.layer_tool_transform, PanelIcons.MoveTransform, 18.1f)
